@@ -102,9 +102,9 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
 const LIST={
 lv:[
  ["🚀","Sākums",[
-  ["install","Instalē MYKARR","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Lejupielādē šeit</a> un uzinstalē. Ja telefons brīdina par nezināmu lietotni, nospied “Tik un tā instalēt”."],
+  ["install","Instalē MYKARR 1.1.0","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Lejupielādē šeit</a> un instalē, arī pāri vecajai versijai: dati paliks. Ja telefons brīdina par nezināmu lietotni, nospied “Tik un tā instalēt”."],
   ["intro","Izej cauri ievadam","Izvēlies valodu, pievieno savu auto un iestati eļļas un ziemas riepu atgādinājumus."],
-  ["account","Izveido kontu","Ar e-pastu vai Google. Pārbaudi, vai e-pastā atnāca kods un vai tas strādā.","Ievadi arī dzimšanas datumu."],
+  ["account","Izveido kontu vai piesakies","Ar e-pastu vai Google. Tas ir svarīgi: bez konta mēs neredzam, ka testē, un karte, kopīgošana un skenēšana nestrādā.","Ievadi arī dzimšanas datumu."],
   ["notif","Atļauj paziņojumus","Lai atgādinājumi tevi sasniegtu."]]],
  ["⛽","Degviela",[
   ["fuel","Pievieno uzpildi ar roku","Ievadi litrus, summu un staciju."],
@@ -116,12 +116,20 @@ lv:[
   ["specs","Atver “Mana auto dati”","Auto lapā apakšā. Pamēģini nokopēt kādu rindu vai visu."],
   ["done","Atzīmē atgādinājumu kā veiktu","Kartītē “Nākamais” nospied “Atzīmēt kā veiktu”."]]],
  ["🚗","Pārējais",[
-  ["ticket","Pievieno sodu","Pat izdomātu, ar apmaksas termiņu. Pēc tam vari to izdzēst."],
+  ["ticket","Pievieno vai noskenē sodu","Ja tev ir īsts sods (bilde vai PDF), nospied “Skenēt sodu”. Citādi pievieno izdomātu ar apmaksas termiņu un pēc tam izdzēs."],
   ["mod","Pievieno modifikāciju","Ar bildi pirms un pēc, ja tev ir kāds projekts."],
   ["mileage","Atjaunini nobraukumu","Auto lapā nospied uz nobraukuma rindas."],
   ["costs","Apskaties izmaksas","Cik auto izmaksājis šogad."]]],
+ ["🗺️","Karte",[
+  ["map","Atver Karti","Apakšā cilne “Karte”. Atrodi lētāko degvielu tuvumā: Filtri, saraksts un Navigēt."],
+  ["price","Apstiprini vai izlabo cenu","Kad esi pie DUS, atver staciju un nospied 👍, ja cena sakrīt, vai 👎, ja nesakrīt.","Darbojas 300 m attālumā no stacijas."],
+  ["rate","Novērtē vietu","DUS, automazgātavu vai servisu, kur esi bijis."],
+  ["suggest","Iesaki trūkstošu vietu","Pogā ar + kartes stūrī. Vai “Kaut kas nav pareizi?” vietas kartītē."]]],
+ ["👥","Kopā",[
+  ["share","Kopīgo auto","Ielūdz kādu pēc e-pasta savā auto lapā un pamēģiniet abi pievienot ierakstus."],
+  ["invite","Dalies ar ielūguma kodu","Profila apakšā, kartītē par draugu ielūgšanu."]]],
  ["👤","Profils un konts",[
-  ["profile","Aizpildi profilu","Segvārds, bilde, pilsēta. Par to ir nozīmīte!"],
+  ["profile","Aizpildi profilu","Segvārds, bilde, pilsēta un profila vāks. Par to ir nozīmīte!"],
   ["badges","Apskaties nozīmītes","Kuras jau esi ieguvis?"],
   ["signout","Izrakstīties un pieslēgties atpakaļ","Profils → Konts → Izrakstīties. Pēc pieslēgšanās visiem datiem jāatgriežas."],
   ["settings","Pamēģini iestatījumus","Tumšo režīmu, citu valodu un dublēšanu."]]],
@@ -130,9 +138,9 @@ lv:[
   ["twoweeks","Turpini lietot 2 nedēļas","Pieraksti uzpildes un servisus, kad tie notiek. Tā redzam, kā lietotne strādā ikdienā."]]]],
 en:[
  ["🚀","Getting started",[
-  ["install","Install MYKARR","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Download it here</a> and install it. If your phone warns about an unknown app, tap “Install anyway”."],
+  ["install","Install MYKARR 1.1.0","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Download it here</a> and install it, also over the old version: your data stays. If your phone warns about an unknown app, tap “Install anyway”."],
   ["intro","Go through the intro","Pick a language, add your car and set up the oil and winter tire reminders."],
-  ["account","Create an account","With email or Google. Check that the code arrives by email and works.","Enter your date of birth too."],
+  ["account","Create an account or sign in","With email or Google. This matters: without an account we can't see that you're testing, and the map, sharing and scanning don't work.","Enter your date of birth too."],
   ["notif","Allow notifications","So the reminders can reach you."]]],
  ["⛽","Fuel",[
   ["fuel","Add a fill-up by hand","Enter litres, amount and station."],
@@ -144,12 +152,20 @@ en:[
   ["specs","Open “My car's details”","At the bottom of the car page. Try copying one line or everything."],
   ["done","Mark a reminder as done","On the “Next up” card, tap “Mark as done”."]]],
  ["🚗","Everything else",[
-  ["ticket","Add a ticket","Even a made-up one, with a pay-by date. You can delete it afterwards."],
+  ["ticket","Add or scan a ticket","If you have a real one (photo or PDF), tap “Scan ticket”. Otherwise add a made-up one with a pay-by date and delete it afterwards."],
   ["mod","Add a modification","With before and after photos, if you have a project."],
   ["mileage","Update your mileage","On the car page, tap the mileage row."],
   ["costs","Check your costs","What your car has cost this year."]]],
+ ["🗺️","Map",[
+  ["map","Open the Map","The “Map” tab at the bottom. Find the cheapest fuel near you: Filters, the list and Navigate."],
+  ["price","Confirm or correct a price","At a fuel station, open it and tap 👍 if the price matches, or 👎 if it doesn't.","Works within 300 m of the station."],
+  ["rate","Rate a place","A fuel station, car wash or repair shop you've been to."],
+  ["suggest","Suggest a missing place","With the + button in the map corner. Or “Something wrong?” on a place's card."]]],
+ ["👥","Together",[
+  ["share","Share a car","Invite someone by email from your car's page, and both try adding records."],
+  ["invite","Share your invite code","At the bottom of the Profile tab, on the invite card."]]],
  ["👤","Profile and account",[
-  ["profile","Fill in your profile","Nickname, photo, city. There's a badge for it!"],
+  ["profile","Fill in your profile","Nickname, photo, city and a cover picture. There's a badge for it!"],
   ["badges","Look at your badges","Which ones have you earned already?"],
   ["signout","Sign out and back in","Profile → Account → Sign out. After signing in, all your data should come back."],
   ["settings","Try the settings","Dark mode, another language and backup."]]],
@@ -158,9 +174,9 @@ en:[
   ["twoweeks","Keep using it for 2 weeks","Log fill-ups and services as they happen. That's how we see how the app works day to day."]]]],
 ru:[
  ["🚀","Начало",[
-  ["install","Установи MYKARR","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Скачай здесь</a> и установи. Если телефон предупредит о неизвестном приложении, нажми «Всё равно установить»."],
+  ["install","Установи MYKARR 1.1.0","<a href=\"https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk\">Скачай здесь</a> и установи, можно поверх старой версии: данные останутся. Если телефон предупредит о неизвестном приложении, нажми «Всё равно установить»."],
   ["intro","Пройди вступление","Выбери язык, добавь свою машину и настрой напоминания о масле и зимних шинах."],
-  ["account","Создай аккаунт","Через e-mail или Google. Проверь, что код пришёл на почту и работает.","Введи и дату рождения."],
+  ["account","Создай аккаунт или войди","Через e-mail или Google. Это важно: без аккаунта мы не видим, что ты тестируешь, а карта, общий доступ и сканирование не работают.","Введи и дату рождения."],
   ["notif","Разреши уведомления","Чтобы напоминания до тебя доходили."]]],
  ["⛽","Топливо",[
   ["fuel","Добавь заправку вручную","Введи литры, сумму и заправку."],
@@ -172,12 +188,20 @@ ru:[
   ["specs","Открой «Данные моей машины»","Внизу страницы машины. Попробуй скопировать одну строку или всё."],
   ["done","Отметь напоминание как выполненное","В карточке «Следующее» нажми «Отметить как выполненное»."]]],
  ["🚗","Остальное",[
-  ["ticket","Добавь штраф","Хоть выдуманный, со сроком оплаты. Потом можно удалить."],
+  ["ticket","Добавь или отсканируй штраф","Если есть настоящий (фото или PDF), нажми «Сканировать штраф». Иначе добавь выдуманный со сроком оплаты и потом удали."],
   ["mod","Добавь модификацию","С фото до и после, если у тебя есть проект."],
   ["mileage","Обнови пробег","На странице машины нажми на строку с пробегом."],
   ["costs","Посмотри расходы","Сколько машина стоила в этом году."]]],
+ ["🗺️","Карта",[
+  ["map","Открой Карту","Вкладка «Карта» внизу. Найди самое дешёвое топливо рядом: Фильтры, список и «Маршрут»."],
+  ["price","Подтверди или исправь цену","На заправке открой её и нажми 👍, если цена совпадает, или 👎, если нет.","Работает в пределах 300 м от заправки."],
+  ["rate","Оцени место","Заправку, автомойку или сервис, где ты был."],
+  ["suggest","Предложи недостающее место","Кнопкой + в углу карты. Или «Что-то не так?» в карточке места."]]],
+ ["👥","Вместе",[
+  ["share","Поделись машиной","Пригласи кого-нибудь по e-mail со страницы машины и попробуйте оба добавить записи."],
+  ["invite","Поделись кодом приглашения","Внизу вкладки «Профиль», в карточке приглашения."]]],
  ["👤","Профиль и аккаунт",[
-  ["profile","Заполни профиль","Ник, фото, город. За это есть значок!"],
+  ["profile","Заполни профиль","Ник, фото, город и обложку. За это есть значок!"],
   ["badges","Посмотри значки","Какие ты уже получил?"],
   ["signout","Выйди и войди снова","Профиль → Аккаунт → Выйти. После входа все данные должны вернуться."],
   ["settings","Попробуй настройки","Тёмную тему, другой язык и резервную копию."]]],
