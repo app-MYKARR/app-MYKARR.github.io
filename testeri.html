@@ -86,7 +86,7 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
   <div class="end">
     <h2 data-t="eH">Gatavs? Pastāsti, kā gāja!</h2>
     <p data-t="eP">Katra atsauksme, pat īsa, palīdz MYKARR kļūt labākam.</p>
-    <a class="btn" href="/feedback" data-t="eB">Atstāt atsauksmi</a>
+    <a class="btn" href="/feedback" data-t="eB">Atstāt atsauksmi</a> <a class="btn" style="background:#5865F2;color:#fff" href="https://discord.gg/vzVGD6CJgU" data-t="dcB">Pievienojies Discord</a>
     <div><button class="reset" id="reset" data-t="reset">Sākt sarakstu no jauna</button></div>
   </div>
 </main>
@@ -134,7 +134,7 @@ lv:[
   ["signout","Izrakstīties un pieslēgties atpakaļ","Profils → Konts → Izrakstīties. Pēc pieslēgšanās visiem datiem jāatgriežas."],
   ["settings","Pamēģini iestatījumus","Tumšo režīmu, citu valodu un dublēšanu."]]],
  ["💬","Atsauksme",[
-  ["feedback","Atstāj atsauksmi","Kas patīk, kas kaitina, kas pietrūkst. <a href=\"/feedback\">Atsauksmju forma</a>."],
+  ["feedback","Atstāj atsauksmi","Kas patīk, kas kaitina, kas pietrūkst. <a href=\"/feedback\">Atsauksmju forma</a> vai <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
   ["twoweeks","Turpini lietot 2 nedēļas","Pieraksti uzpildes un servisus, kad tie notiek. Tā redzam, kā lietotne strādā ikdienā."]]]],
 en:[
  ["🚀","Getting started",[
@@ -170,7 +170,7 @@ en:[
   ["signout","Sign out and back in","Profile → Account → Sign out. After signing in, all your data should come back."],
   ["settings","Try the settings","Dark mode, another language and backup."]]],
  ["💬","Feedback",[
-  ["feedback","Leave feedback","What you like, what bugs you, what's missing. <a href=\"/feedback\">Feedback form</a>."],
+  ["feedback","Leave feedback","What you like, what bugs you, what's missing. <a href=\"/feedback\">Feedback form</a> or <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
   ["twoweeks","Keep using it for 2 weeks","Log fill-ups and services as they happen. That's how we see how the app works day to day."]]]],
 ru:[
  ["🚀","Начало",[
@@ -206,19 +206,19 @@ ru:[
   ["signout","Выйди и войди снова","Профиль → Аккаунт → Выйти. После входа все данные должны вернуться."],
   ["settings","Попробуй настройки","Тёмную тему, другой язык и резервную копию."]]],
  ["💬","Отзыв",[
-  ["feedback","Оставь отзыв","Что нравится, что раздражает, чего не хватает. <a href=\"/feedback\">Форма отзыва</a>."],
+  ["feedback","Оставь отзыв","Что нравится, что раздражает, чего не хватает. <a href=\"/feedback\">Форма отзыва</a> или <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
   ["twoweeks","Пользуйся 2 недели","Записывай заправки и сервис, когда они происходят. Так мы видим, как приложение работает каждый день."]]]]};
 
 const T={
 en:{hFb:"Feedback",h1:"Thanks for testing MYKARR! 🙌",lead:"This is your test list. Go through it at your own pace, tick off what you've done, and write anything that feels odd, broken or missing in the feedback form.",
 prog:"Done",bH:"Before you start",b1:"You need an Android phone. The iPhone version comes later.",b2:"Use MYKARR as you normally would, with your real car. The more real the data, the better the test.",
 b3:"Keep the app on your phone for <b>at least 2 weeks</b> and open it now and then.",b4:"Nothing is “wrong”. If something isn't clear, that's our mistake, and it's important to know.",
-eH:"Done? Tell us how it went!",eP:"Every piece of feedback, even a short one, helps make MYKARR better.",eB:"Leave feedback",reset:"Start the list over",
+eH:"Done? Tell us how it went!",eP:"Every piece of feedback, even a short one, helps make MYKARR better.",eB:"Leave feedback",dcB:"Join our Discord",reset:"Start the list over",
 lHome:"Home",lPriv:"Privacy Policy",lTerms:"Terms of Service"},
 ru:{hFb:"Отзывы",h1:"Спасибо, что тестируешь MYKARR! 🙌",lead:"Это твой список для теста. Иди по пунктам в своём темпе, отмечай сделанное, а всё, что кажется странным, сломанным или чего не хватает, пиши в отзывах.",
 prog:"Сделано",bH:"Перед началом",b1:"Нужен телефон на Android. Версия для iPhone будет позже.",b2:"Пользуйся MYKARR как обычно, со своей настоящей машиной. Чем реальнее данные, тем лучше тест.",
 b3:"Держи приложение на телефоне <b>минимум 2 недели</b> и заглядывай в него время от времени.",b4:"Здесь нет ничего «неправильного». Если что-то непонятно, это наша ошибка, и об этом важно знать.",
-eH:"Готово? Расскажи, как прошло!",eP:"Каждый отзыв, даже короткий, помогает сделать MYKARR лучше.",eB:"Оставить отзыв",reset:"Начать список заново",
+eH:"Готово? Расскажи, как прошло!",eP:"Каждый отзыв, даже короткий, помогает сделать MYKARR лучше.",eB:"Оставить отзыв",dcB:"Наш Discord",reset:"Начать список заново",
 lHome:"Главная",lPriv:"Политика конфиденциальности",lTerms:"Условия использования"}};
 const LV={};document.querySelectorAll('[data-t]').forEach(e=>LV[e.dataset.t]=e.innerHTML);T.lv=LV;
 

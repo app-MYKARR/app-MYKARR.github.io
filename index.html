@@ -20,8 +20,11 @@ header{border-bottom:1px solid var(--line)}
 .langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 header .bar{flex-wrap:nowrap;gap:10px}
 .fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
+.dclink{font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:#5865F2;padding:5px 12px;border-radius:8px;white-space:nowrap;flex:none}
+.btn.dc{background:#5865F2;color:#fff;margin-left:8px}
 .fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink{padding:5px 10px;font-size:13px}}
+@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink,.dclink{padding:5px 10px;font-size:13px}}
+@media (max-width:430px){.fblink{display:none}}
 .hero{background:var(--hero)}
 .hero .in{max-width:960px;margin:0 auto;padding:48px 20px 52px;display:flex;gap:36px;align-items:center;flex-wrap:wrap}
 .hero img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
@@ -69,6 +72,7 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
 <body>
 <header><div class="bar">
   <a class="logo" href="/">MY<span>KARR</span></a>
+  <a class="dclink" href="https://discord.gg/vzVGD6CJgU">Discord</a>
   <a class="fblink" href="/feedback" data-t="hFb">Atsauksmes</a>
   <div class="langs">
     <button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button>
@@ -142,12 +146,12 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
   <div class="fb">
     <h2 data-t="fbH">Tu esi viens no pirmajiem</h2>
     <p data-t="fbP">Pastāsti, kas patīk, kas kaitina un kā tev pietrūkst.</p>
-    <a class="btn" href="/feedback" data-t="fbB">Atstāt atsauksmi</a>
+    <a class="btn" href="/feedback" data-t="fbB">Atstāt atsauksmi</a><a class="btn dc" href="https://discord.gg/vzVGD6CJgU" data-t="dcB">Pievienojies Discord</a>
   </div>
 </main>
 
 <footer><div class="bar">
-  <nav><a href="/testeri" data-t="lTest">Testētājiem</a><a href="/feedback" data-t="lFb">Atsauksmes</a><a href="/privacy" data-t="lPriv">Privātuma politika</a><a href="/terms" data-t="lTerms">Lietošanas noteikumi</a><a href="/delete-account" data-t="lDel">Konta dzēšana</a></nav>
+  <nav><a href="/testeri" data-t="lTest">Testētājiem</a><a href="/feedback" data-t="lFb">Atsauksmes</a><a href="https://discord.gg/vzVGD6CJgU">Discord</a><a href="/privacy" data-t="lPriv">Privātuma politika</a><a href="/terms" data-t="lTerms">Lietošanas noteikumi</a><a href="/delete-account" data-t="lDel">Konta dzēšana</a></nav>
   <span>© 2026 Ralfs Karro · Mārupe</span>
 </div></footer>
 
@@ -173,7 +177,7 @@ r3h:"App Store",r3p:"MYKARR is coming to iOS too. Your account and data will wor
 r4h:"Car sharing",r4p:"One car, the whole family: shared records and reminders.",
 r5h:"Community",r5p:"Questions and answers, tutorials, and a marketplace for parts and cars with full service history.",
 r6h:"MYKARR plus",r6p:"Extra features for those who want more. The basic app always stays free.",
-fbH:"You're one of the first",fbP:"Tell us what you like, what bugs you and what you're missing.",fbB:"Leave feedback",
+fbH:"You're one of the first",fbP:"Tell us what you like, what bugs you and what you're missing.",fbB:"Leave feedback",dcB:"Join our Discord",
 tester:"🧪 I'm a tester",lTest:"For testers",hFb:"Feedback",lFb:"Feedback",lPriv:"Privacy Policy",lTerms:"Terms of Service",lDel:"Delete account"},
 ru:{beta:"Бета-тестирование",title:"Лучший друг твоей машины",sub:"Сервис, топливо, напоминания, штрафы и тюнинг в одном месте, плюс карта цен на топливо. Сфоткай чек или штраф, а MYKARR заполнит остальное.",dl:"Скачать для Android",meta:"Бета-версия 1.1.0 · APK-файл, около 72 МБ · Бесплатно",
 newH:"Что нового в 1.1.0",newP:"Карта цен на топливо, общие машины, сканирование штрафов, значки и многое другое. Установи поверх старой версии, данные останутся.",shotsH:"Взгляд изнутри",
@@ -195,7 +199,7 @@ r3h:"App Store",r3p:"MYKARR появится и на iOS. Твой аккаун�
 r4h:"Общая машина",r4p:"Одна машина, вся семья: общие записи и напоминания.",
 r5h:"Сообщество",r5p:"Вопросы и ответы, инструкции и рынок деталей и машин с полной историей обслуживания.",
 r6h:"MYKARR plus",r6p:"Дополнительные возможности для тех, кому нужно больше. Базовое приложение всегда останется бесплатным.",
-fbH:"Ты один из первых",fbP:"Расскажи, что нравится, что раздражает и чего тебе не хватает.",fbB:"Оставить отзыв",
+fbH:"Ты один из первых",fbP:"Расскажи, что нравится, что раздражает и чего тебе не хватает.",fbB:"Оставить отзыв",dcB:"Наш Discord",
 tester:"🧪 Я тестировщик",lTest:"Тестировщикам",hFb:"Отзывы",lFb:"Отзывы",lPriv:"Политика конфиденциальности",lTerms:"Условия использования",lDel:"Удаление аккаунта"}};
 const LV={};document.querySelectorAll('[data-t]').forEach(e=>LV[e.dataset.t]=e.innerHTML);T.lv=LV;
 function setLang(l){const d=T[l]||LV;document.querySelectorAll('[data-t]').forEach(e=>{if(d[e.dataset.t])e.innerHTML=d[e.dataset.t]});
