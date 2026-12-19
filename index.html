@@ -1,218 +1,423 @@
 <!DOCTYPE html>
-<html lang="lv">
+<html lang="lv" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MYKARR – tava auto labākais draugs</title>
-<meta name="description" content="MYKARR: serviss, degviela, atgādinājumi, sodi un tūnings vienuviet. Lejupielādē beta versiju Android telefonam.">
+<meta name="description" content="MYKARR: serviss, degviela, atgādinājumi, sodi un tūnings vienuviet, plus Latvijas degvielas cenu karte. Lejupielādē beta versiju Android telefonam.">
+<meta property="og:title" content="MYKARR – tava auto labākais draugs">
+<meta property="og:description" content="Serviss, degviela, atgādinājumi un degvielas cenu karte vienuviet.">
+<meta property="og:image" content="https://app-mykarr.github.io/img/whatsnew_lv.jpg">
 <link rel="icon" href="icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
 <style>
-:root{--accent:#0DD8BF;--accent-ink:#087a6c;--bg:#ffffff;--fg:#1b1f1e;--muted:#5d6866;--line:#e3e9e8;--card:#f5f8f8;--hero:#eafbf8}
-@media (prefers-color-scheme:dark){:root{--bg:#121514;--fg:#e8eeed;--muted:#9aa7a5;--line:#2a3130;--card:#1a1f1e;--accent-ink:#0DD8BF;--hero:#132321}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--accent-ink)}
-header{border-bottom:1px solid var(--line)}
-.bar{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.logo{font-weight:800;letter-spacing:.12em;color:var(--fg);text-decoration:none;margin-right:auto}
-.logo span{color:var(--accent)}
-.langs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;margin-left:4px}
-.langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-header .bar{flex-wrap:nowrap;gap:10px}
-.fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
-.fbpage{font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:#1877F2;padding:5px 12px;border-radius:8px;white-space:nowrap;flex:none}
-.dclink{font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:#5865F2;padding:5px 12px;border-radius:8px;white-space:nowrap;flex:none}
-.btn.dc{background:#5865F2;color:#fff;margin-left:8px}
-.fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink,.dclink,.fbpage{padding:5px 10px;font-size:13px}}
-@media (max-width:430px){.fblink{display:none}}
-@media (max-width:400px){.fbpage{display:none}}
-.hero{background:var(--hero)}
-.hero .in{max-width:960px;margin:0 auto;padding:48px 20px 52px;display:flex;gap:36px;align-items:center;flex-wrap:wrap}
-.hero img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.hero .txt{flex:1;min-width:260px}
-.pill{display:inline-block;background:var(--accent);color:#06312b;font-weight:700;font-size:13px;letter-spacing:.04em;padding:3px 10px;border-radius:99px;text-transform:uppercase}
-h1{font-size:38px;line-height:1.15;margin:12px 0 10px}
-.sub{font-size:18px;color:var(--muted);margin:0 0 22px}
-.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#06312b;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:14px;font-size:17px}
-.btn:hover{filter:brightness(1.05)}
-.btn2{display:inline-flex;align-items:center;gap:8px;margin-top:12px;border:2px solid var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;padding:10px 18px;border-radius:14px;font-size:15px}
-.btn2:hover{background:var(--accent);color:#06312b}
-.meta{font-size:14px;color:var(--muted);margin-top:10px}
-main{max-width:960px;margin:0 auto;padding:10px 20px 50px}
-h2{font-size:26px;margin:48px 0 6px}
-.lead{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:56px 0 40px}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:900px;height:900px;background:radial-gradient(circle,var(--glow),transparent 62%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative}
+.hero .sub{font-size:19px;color:var(--muted);margin:0 0 26px;max-width:560px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero .meta{font-size:14px;color:var(--muted);margin-top:14px}
+.hero .meta a{font-weight:700;text-decoration:none}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.stage{max-width:380px;margin:10px auto 0}}
+
+/* the phone over a gauge */
+.stage{position:relative;aspect-ratio:1/1.08;width:100%}
+.stage svg.gauge{position:absolute;inset:auto 0 0 0;width:100%;height:auto}
+.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:50%;aspect-ratio:9/16;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);background:var(--card)}
+.phone .screen{position:absolute;inset:0}
+.phone .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
+.phone .screen img.on{opacity:1}
+
+/* live prices strip */
+.live{padding:0 0 20px}
+.live .box{display:grid;grid-template-columns:auto repeat(3,1fr) auto;gap:14px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+.live .head{display:flex;flex-direction:column;justify-content:center;padding:0 8px}
+.live .head b{font-size:16px}
+.live .head span{font-size:13px;color:var(--muted)}
+.live .cell{background:var(--card2);border-radius:14px;padding:12px 14px;min-width:0}
+.live .g{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:7px;color:#fff}
+.live .p{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:4px;font-variant-numeric:tabular-nums}
+.live .p small{font-size:14px;color:var(--muted);font-weight:600}
+.live .w{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .go{display:flex;align-items:center}
+.live.hidden{display:none}
+@media (max-width:860px){.live .box{grid-template-columns:1fr 1fr 1fr}.live .head,.live .go{grid-column:1/-1}.live .go .btn{width:100%;justify-content:center}}
+@media (max-width:520px){.live .box{gap:8px;padding:12px}.live .cell{padding:10px}.live .p{font-size:18px}.live .p small{font-size:11px}.live .w{font-size:11px}}
+
+/* highlights: tabs + screenshot */
+.hl{display:grid;grid-template-columns:1fr 320px;gap:40px;align-items:center;margin-top:34px}
+.tabs{display:grid;gap:10px}
+.tab{display:flex;gap:16px;align-items:flex-start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;color:inherit;font:inherit;transition:border-color .2s,transform .2s}
+.tab:hover{transform:translateX(3px)}
+.tab.on{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.tab .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.tab b{display:block;font-size:17px}
+.tab span{color:var(--muted);font-size:15px}
+.shot{position:relative;aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s}
+.shot img.on{opacity:1}
+@media (max-width:860px){.hl{grid-template-columns:1fr}.shot{max-width:300px;margin:0 auto;order:-1}}
+
+/* feature grid */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 .card .ic{font-size:26px;line-height:1}
-.card h3{margin:10px 0 4px;font-size:17px}
+.card h3{margin:12px 0 4px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:15px}
-ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
-ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;background:var(--card);border:1px solid var(--line);border-radius:14px}
-ol.steps li::before{content:counter(s);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#06312b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
-.note{border-left:4px solid var(--accent);background:var(--card);padding:12px 16px;border-radius:8px;margin-top:14px;font-size:15px}
-.road{display:grid;gap:10px}
-.road .row{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
-.tag{flex:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 9px;border-radius:99px;margin-top:2px;white-space:nowrap}
-.tag.now{background:var(--accent);color:#06312b}
-.tag.soon{background:#ffe08a;color:#4a3800}
-.tag.later{background:var(--line);color:var(--muted)}
-.tag.done{background:#caecc8;color:#1d4a1b}
-.card .new{display:inline-block;margin-left:8px;vertical-align:middle;background:var(--accent);color:#06312b;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:99px;text-transform:uppercase}
-.wn{margin:0 0 6px}.wn img{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);display:block}
-.shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;margin:0 -2px}
-.shots img{flex:none;width:220px;height:auto;border-radius:16px;scroll-snap-align:start;border:1px solid var(--line)}
+.new{display:inline-block;margin-left:8px;vertical-align:middle;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:99px;text-transform:uppercase}
+
+/* map teaser */
+.teaser{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,#0f1a1e,#121722);min-height:300px;display:flex;align-items:center}
+html[data-theme="light"] .teaser{background:linear-gradient(135deg,#e7f6f3,#eef2f8)}
+.teaser .pins{position:absolute;inset:0;pointer-events:none}
+.teaser .pin{position:absolute;padding:4px 9px;border-radius:99px;color:#fff;font-weight:800;font-size:13px;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.teaser .txt{position:relative;padding:36px;max-width:520px}
+.teaser .txt::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg2) 30%,transparent);opacity:.85;border-radius:26px;z-index:-1}
+
+/* what's new, install, roadmap */
+.wn img{width:100%;border-radius:20px;border:1px solid var(--line);display:block;margin-top:24px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+ol.steps li{counter-increment:s;position:relative;padding:54px 18px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.note{border-left:4px solid var(--accent);background:var(--card);padding:14px 18px;border-radius:10px;margin-top:14px;font-size:15px}
+.road{display:grid;gap:10px;margin-top:26px}
+.road .row{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .road b{display:block}
 .road span.d{color:var(--muted);font-size:15px}
-.fb{text-align:center;background:var(--hero);border-radius:20px;padding:30px 20px;margin-top:48px}
-.fb h2{margin-top:0}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer .bar{justify-content:space-between}
-footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
+.tag{flex:none;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 9px;border-radius:99px;margin-top:2px;white-space:nowrap}
+.tag.done{background:color-mix(in srgb,var(--green) 25%,transparent);color:var(--green)}
+.tag.now{background:var(--accent);color:var(--on-accent)}
+.tag.soon{background:color-mix(in srgb,var(--orange) 25%,transparent);color:var(--orange)}
+.tag.later{background:var(--card2);color:var(--muted)}
+
+/* community */
+.comm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:26px}
+.comm a{display:block;text-decoration:none;color:inherit;border-radius:18px;padding:22px;border:1px solid var(--line);background:var(--card);transition:transform .2s}
+.comm a:hover{transform:translateY(-3px)}
+.comm .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:12px}
+.comm .ic svg{width:24px;height:24px}
+.comm b{font-size:18px;display:block}
+.comm span{color:var(--muted);font-size:15px}
+.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
-<header><div class="bar">
-  <a class="logo" href="/">MY<span>KARR</span></a>
-  <a class="dclink" href="https://discord.gg/vzVGD6CJgU">Discord</a>
-  <a class="fbpage" href="https://www.facebook.com/profile.php?id=61597390247213">Facebook</a>
-  <a class="fblink" href="/feedback" data-t="hFb">Atsauksmes</a>
-  <div class="langs">
-    <button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav">
+    <a href="map" data-t="navMap">Karte</a>
+    <a href="#features" data-t="navFeatures">Iespējas</a>
+    <a href="#install" data-t="navInstall">Instalēšana</a>
+    <a href="testeri" data-t="navTesters">Testētājiem</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="social">
+    <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
+    <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
   </div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
+  <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
 </div></header>
 
-<section class="hero"><div class="in">
-  <img src="icon.png" alt="MYKARR">
-  <div class="txt">
-    <span class="pill" data-t="beta">Beta testēšana</span>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="pill"><span class="dot"></span><span data-t="beta">Beta · Android</span></span>
     <h1 data-t="title">Tava auto labākais draugs</h1>
-    <p class="sub" data-t="sub">Serviss, degviela, atgādinājumi, sodi un tūnings vienuviet, plus degvielas cenu karte. Nofotografē čeku vai sodu, un MYKARR aizpildīs pārējo.</p>
-    <a class="btn" href="https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42L11 13.59V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5z"/></svg>
-      <span data-t="dl">Lejupielādēt Android versiju</span>
-    </a>
-    <div class="meta" data-t="meta">Beta versija 1.1.0 · APK fails, apm. 72 MB · Bez maksas</div>
-    <a class="btn2" href="/testeri" data-t="tester">🧪 Esmu testeris</a>
+    <p class="sub" data-t="sub">Serviss, degviela, atgādinājumi, sodi un tūnings vienuviet, plus visas Latvijas degvielas cenu karte. Nofotografē čeku vai sodu, un MYKARR aizpildīs pārējo.</p>
+    <div class="ctas">
+      <a class="btn" href="https://github.com/app-MYKARR/app-MYKARR.github.io/releases/latest/download/mykarr.apk">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42L11 13.59V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 0 0 2h14a1 1 0 1 0 0-2H5z"/></svg>
+        <span data-t="dl">Lejupielādēt Android versiju</span>
+      </a>
+      <a class="btn ghost" href="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"/></svg>
+        <span data-t="openMap">Atvērt cenu karti</span>
+      </a>
+    </div>
+    <div class="meta"><span data-t="meta">Versija 1.1.0 · apm. 72 MB · Bez maksas</span> · <a href="testeri" data-t="tester">🧪 Esmu testeris</a></div>
+  </div>
+  <div class="stage" aria-hidden="true">
+    <svg class="gauge" viewBox="0 0 600 330" id="gauge"></svg>
+    <div class="phone"><div class="screen">
+      <img class="on" data-img="home" src="img/home_lv.jpg" alt="">
+      <img data-img="map" src="img/map_lv.jpg" alt="">
+      <img data-img="station" src="img/station_lv.jpg" alt="">
+      <img data-img="reminders" src="img/reminders_lv.jpg" alt="">
+      <img data-img="badges" src="img/badges_lv.jpg" alt="">
+    </div></div>
   </div>
 </div></section>
 
-<main>
-  <h2 data-t="newH">Kas jauns versijā 1.1.0</h2>
-  <p class="lead" data-t="newP">Degvielas cenu karte, auto kopīgošana, sodu skenēšana, nozīmītes un vēl. Instalē pāri vecajai versijai, tavi dati paliks.</p>
-  <div class="wn"><img data-img="whatsnew" src="img/whatsnew_lv.jpg" alt="MYKARR 1.1.0" loading="lazy"></div>
+<div class="live hidden" id="live"><div class="wrap"><div class="box">
+  <div class="head"><b data-t="liveH">Lētākās cenas tagad</b><span id="liveCount"></span></div>
+  <div class="cell" data-grade="95"></div>
+  <div class="cell" data-grade="diesel"></div>
+  <div class="cell" data-grade="lpg"></div>
+  <div class="go"><a class="btn" href="map" data-t="liveGo">Uz karti →</a></div>
+</div></div></div>
 
-  <h2 data-t="shotsH">Ieskats lietotnē</h2>
-  <div class="shots">
-    <img data-img="map" src="img/map_lv.jpg" alt="" loading="lazy">
-    <img data-img="station" src="img/station_lv.jpg" alt="" loading="lazy">
-    <img data-img="reminders" src="img/reminders_lv.jpg" alt="" loading="lazy">
-    <img data-img="home" src="img/home_lv.jpg" alt="" loading="lazy">
-    <img data-img="badges" src="img/badges_lv.jpg" alt="" loading="lazy">
+<section id="features"><div class="wrap">
+  <div class="rv">
+    <div class="kicker" data-t="hlK">Ko MYKARR prot</div>
+    <h2 data-t="whatH">Viss par tavu auto vienuviet</h2>
+    <p class="lead" data-t="whatP">Strādā arī bez interneta un bez konta. Ar kontu tavi dati ir drošībā mākonī un tos var kopīgot ar ģimeni.</p>
+  </div>
+  <div class="hl rv">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-shot="map"><span class="ic">⛽</span><div><b data-t="f7h">Degvielas cenu karte</b><span data-t="f7p">Visas Latvijas DUS ar cenām no autovadītājiem un DUS tīkliem. Lētākā stacija tuvumā un Navigēt.</span></div></button>
+      <button class="tab" data-shot="station"><span class="ic">📍</span><div><b data-t="f8h">Ne tikai degviela</b><span data-t="f8p">Automazgātavas, uzlādes stacijas, servisi, detaļu un riepu veikali ar vērtējumiem un darba laikiem.</span></div></button>
+      <button class="tab" data-shot="reminders"><span class="ic">🔔</span><div><b data-t="f2h">Nekad nepalaid garām</b><span data-t="f2p">apkopes, apdrošināšanu un sodu termiņus ar mūsu atgādinājumiem.</span></div></button>
+      <button class="tab" data-shot="home"><span class="ic">📸</span><div><b data-t="f1h">Nofočē, mēs aizpildīsim</b><span data-t="f1p">degvielas čekus, servisa rēķinus, auto detaļas un tagad arī sodus.</span></div></button>
+      <button class="tab" data-shot="badges"><span class="ic">🏅</span><div><b data-t="f10h">Nozīmītes</b><span data-t="f10p">Par auto kopšanu un palīdzību citiem. Atblokē profila vākus un ielūdz draugus.</span></div></button>
+    </div>
+    <div class="shot" id="shot">
+      <img class="on" data-img="map" src="img/map_lv.jpg" alt="" data-name="map">
+      <img data-img="station" src="img/station_lv.jpg" alt="" data-name="station" loading="lazy">
+      <img data-img="reminders" src="img/reminders_lv.jpg" alt="" data-name="reminders" loading="lazy">
+      <img data-img="home" src="img/home_lv.jpg" alt="" data-name="home" loading="lazy">
+      <img data-img="badges" src="img/badges_lv.jpg" alt="" data-name="badges" loading="lazy">
+    </div>
   </div>
 
-  <h2 data-t="whatH">Ko MYKARR prot</h2>
-  <p class="lead" data-t="whatP">Viss, kas saistīts ar tavu auto, vienā vietā. Strādā arī bez interneta un bez konta.</p>
   <div class="grid">
-    <div class="card"><div class="ic">⛽</div><h3><span data-t="f7h">Degvielas cenu karte</span><span class="new" data-t="nw1">Jauns</span></h3><p data-t="f7p">Visas Latvijas DUS ar cenām no autovadītājiem un DUS tīkliem. Lētākā stacija tuvumā un Navigēt.</p></div>
-    <div class="card"><div class="ic">🗺️</div><h3><span data-t="f8h">Ne tikai degviela</span><span class="new" data-t="nw2">Jauns</span></h3><p data-t="f8p">Automazgātavas, uzlādes stacijas, servisi, detaļu un riepu veikali ar vērtējumiem un darba laikiem.</p></div>
-    <div class="card"><div class="ic">👨‍👩‍👧</div><h3><span data-t="f9h">Brauciet kopā</span><span class="new" data-t="nw3">Jauns</span></h3><p data-t="f9p">Kopīgo auto ar ģimeni, redzi, kurš ko pievienoja, un nodod auto ar visu vēsturi.</p></div>
-    <div class="card"><div class="ic">📸</div><h3 data-t="f1h">Nofočē, mēs aizpildīsim</h3><p data-t="f1p">degvielas čekus, servisa rēķinus, auto detaļas un tagad arī sodus.</p></div>
-    <div class="card"><div class="ic">🔔</div><h3 data-t="f2h">Nekad nepalaid garām</h3><p data-t="f2p">apkopes, apdrošināšanu un sodu termiņus ar mūsu atgādinājumiem.</p></div>
-    <div class="card"><div class="ic">💶</div><h3 data-t="f5h">Izdevumi</h3><p data-t="f5p">ērti pārskatāmi un viegli saprotami.</p></div>
-    <div class="card"><div class="ic">📋</div><h3 data-t="f3h">Tava auto dati</h3><p data-t="f3p">vienā vietā. Atver, apskaties, nokopē!</p></div>
-    <div class="card"><div class="ic">🔧</div><h3 data-t="f6h">Tūnings un projekti</h3><p data-t="f6p">Detaļas, bildes pirms un pēc, un cik esi ieguldījis savā projektā.</p></div>
-    <div class="card"><div class="ic">🏅</div><h3><span data-t="f10h">Nozīmītes</span><span class="new" data-t="nw4">Jauns</span></h3><p data-t="f10p">Par auto kopšanu un palīdzību citiem. Atblokē profila vākus un ielūdz draugus.</p></div>
+    <div class="card rv"><div class="ic">👨‍👩‍👧</div><h3><span data-t="f9h">Brauciet kopā</span><span class="new" data-t="nw">Jauns</span></h3><p data-t="f9p">Kopīgo auto ar ģimeni, redzi, kurš ko pievienoja, un nodod auto ar visu vēsturi.</p></div>
+    <div class="card rv"><div class="ic">💶</div><h3 data-t="f5h">Izdevumi</h3><p data-t="f5p">ērti pārskatāmi un viegli saprotami.</p></div>
+    <div class="card rv"><div class="ic">📋</div><h3 data-t="f3h">Tava auto dati</h3><p data-t="f3p">vienā vietā. Atver, apskaties, nokopē!</p></div>
+    <div class="card rv"><div class="ic">🔧</div><h3 data-t="f6h">Tūnings un projekti</h3><p data-t="f6p">Detaļas, bildes pirms un pēc, un cik esi ieguldījis savā projektā.</p></div>
+    <div class="card rv"><div class="ic">🚓</div><h3 data-t="f11h">Sodi</h3><p data-t="f11p">Nofotografē sodu: summa, atlaides termiņš un apmaksas datums aizpildās paši.</p></div>
+    <div class="card rv"><div class="ic">🖼️</div><h3 data-t="f12h">Profila vāki</h3><p data-t="f12p">30 mēraparātu vāks, ko atver nozīmītes. Daži ir slepeni.</p></div>
   </div>
+</div></section>
 
-  <h2 data-t="howH">Kā uzinstalēt</h2>
-  <p class="lead" data-t="howP">MYKARR vēl nav Google Play veikalā, tāpēc beta versiju instalē no faila. Tas aizņem minūti.</p>
-  <ol class="steps">
+<section class="alt"><div class="wrap">
+  <div class="teaser rv">
+    <div class="pins" id="pins"></div>
+    <div class="txt">
+      <div class="kicker" data-t="mapK">Jauns: karte tīmeklī</div>
+      <h2 data-t="mapH">Degvielas cenas, arī bez lietotnes</h2>
+      <p class="lead" data-t="mapP">Apskati visas Latvijas DUS cenas, mazgātavas, uzlādes stacijas un servisus tieši pārlūkā. Cenas ziņot un apstiprināt var lietotnē.</p>
+      <p style="margin-top:22px"><a class="btn" href="map" data-t="mapB">Atvērt karti</a></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="rv">
+    <div class="kicker" data-t="newK">Versija 1.1.0</div>
+    <h2 data-t="newH">Kas jauns</h2>
+    <p class="lead" data-t="newP">Degvielas cenu karte, auto kopīgošana, sodu skenēšana, nozīmītes un vēl. Instalē pāri vecajai versijai, tavi dati paliks.</p>
+  </div>
+  <div class="wn rv"><img data-img="whatsnew" src="img/whatsnew_lv.jpg" alt="MYKARR 1.1.0" loading="lazy"></div>
+</div></section>
+
+<section class="alt" id="install"><div class="wrap">
+  <div class="rv">
+    <div class="kicker" data-t="howK">Instalēšana</div>
+    <h2 data-t="howH">Uzinstalē minūtes laikā</h2>
+    <p class="lead" data-t="howP">MYKARR vēl nav Google Play veikalā, tāpēc beta versiju instalē no faila.</p>
+  </div>
+  <ol class="steps rv">
     <li data-t="s1">Atver šo lapu telefonā un nospied <b>Lejupielādēt Android versiju</b>.</li>
     <li data-t="s2">Kad lejupielāde beigusies, atver failu <b>mykarr.apk</b>.</li>
     <li data-t="s3">Ja telefons jautā, atļauj instalēt lietotnes no šī avota (piemēram, Chrome), un atgriezies.</li>
     <li data-t="s4">Nospied <b>Instalēt</b>. Gatavs... MYKARR ir tavā telefonā!</li>
   </ol>
-  <div class="note" data-t="note">Google Play Protect var brīdināt par “nezināmu lietotni”, jo MYKARR vēl nav veikalā. Nospied <b>Sīkāka informācija → Tik un tā instalēt</b>. Kad iznāks jauna versija, vienkārši lejupielādē un instalē to pāri vecajai, tavi dati paliks.</div>
+  <div class="note rv" data-t="note">Google Play Protect var brīdināt par “nezināmu lietotni”, jo MYKARR vēl nav veikalā. Nospied <b>Sīkāka informācija → Tik un tā instalēt</b>. Kad iznāks jauna versija, vienkārši lejupielādē un instalē to pāri vecajai, tavi dati paliks.</div>
+</div></section>
 
-  <h2 data-t="roadH">Kas būs tālāk</h2>
-  <p class="lead" data-t="roadP">MYKARR aug kopā ar saviem pirmajiem lietotājiem. Lūk, plāns:</p>
-  <div class="road">
-    <div class="row"><span class="tag done" data-t="tDone">Gatavs</span><div><b data-t="r7h">Degvielas cenu karte un auto kopīgošana</b><span class="d" data-t="r7p">Iznāca versijā 1.1.0.</span></div></div>
+<section><div class="wrap">
+  <div class="rv">
+    <div class="kicker" data-t="roadK">Plāns</div>
+    <h2 data-t="roadH">Kas būs tālāk</h2>
+    <p class="lead" data-t="roadP">MYKARR aug kopā ar saviem pirmajiem lietotājiem.</p>
+  </div>
+  <div class="road rv">
+    <div class="row"><span class="tag done" data-t="tDone">Gatavs</span><div><b data-t="r7h">Degvielas cenu karte un auto kopīgošana</b><span class="d" data-t="r7p">Iznāca versijā 1.1.0. Karte tagad ir arī tīmeklī.</span></div></div>
     <div class="row"><span class="tag now" data-t="tNow">Tagad</span><div><b data-t="r1h">Beta testēšana</b><span class="d" data-t="r1p">Pirmie draugi un auto entuziasti testē lietotni un saka, kas jāuzlabo.</span></div></div>
     <div class="row"><span class="tag soon" data-t="tSoon">Drīzumā</span><div><b data-t="r2h">Google Play veikals</b><span class="d" data-t="r2p">Instalēšana un atjauninājumi ar vienu pieskārienu.</span></div></div>
     <div class="row"><span class="tag soon" data-t="tSoon2">Drīzumā</span><div><b data-t="r3h">App Store</b><span class="d" data-t="r3p">MYKARR nāks arī uz iOS. Tavs konts un dati būs pieejami abos.</span></div></div>
+    <div class="row"><span class="tag later" data-t="tLater1">Vēlāk</span><div><b data-t="r8h">MYKARR tīmeklī</b><span class="d" data-t="r8p">Pieslēdzies ar to pašu kontu un pārvaldi savus auto arī no datora.</span></div></div>
     <div class="row"><span class="tag later" data-t="tLater2">Vēlāk</span><div><b data-t="r5h">Kopiena</b><span class="d" data-t="r5p">Jautājumi un atbildes, pamācības un tirgus detaļām un auto ar pilnu servisa vēsturi.</span></div></div>
-    <div class="row"><span class="tag later" data-t="tLater3">Vēlāk</span><div><b data-t="r6h">MYKARR plus</b><span class="d" data-t="r6p">Papildu iespējas tiem, kam vajag vairāk. Pamata lietotne vienmēr paliks bez maksas.</span></div></div>
   </div>
+</div></section>
 
-  <div class="fb">
+<section class="alt"><div class="wrap">
+  <div class="rv">
+    <div class="kicker" data-t="comK">Kopiena</div>
     <h2 data-t="fbH">Tu esi viens no pirmajiem</h2>
-    <p data-t="fbP">Pastāsti, kas patīk, kas kaitina un kā tev pietrūkst.</p>
-    <a class="btn" href="/feedback" data-t="fbB">Atstāt atsauksmi</a><a class="btn dc" href="https://discord.gg/vzVGD6CJgU" data-t="dcB">Pievienojies Discord</a>
+    <p class="lead" data-t="fbP">Pastāsti, kas patīk, kas kaitina un kā tev pietrūkst.</p>
   </div>
-</main>
+  <div class="comm rv">
+    <a href="https://discord.gg/vzVGD6CJgU"><div class="ic" style="background:#5865F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></div><b>Discord</b><span data-t="cDc">Jaunumi, idejas un kļūdu ziņojumi. Runā ar mums tieši.</span></a>
+    <a href="https://www.facebook.com/profile.php?id=61597390247213"><div class="ic" style="background:#1877F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></div><b>Facebook</b><span data-t="cFb">Seko jaunumiem un jaunām versijām.</span></a>
+    <a href="feedback"><div class="ic" style="background:var(--accent);color:var(--on-accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z"/></svg></div><b data-t="cFbH">Atsauksmes</b><span data-t="cFbP">Aizpildi īsu formu. Lasām katru.</span></a>
+  </div>
+</div></section>
 
-<footer><div class="bar">
-  <nav><a href="/testeri" data-t="lTest">Testētājiem</a><a href="/feedback" data-t="lFb">Atsauksmes</a><a href="https://discord.gg/vzVGD6CJgU">Discord</a><a href="https://www.facebook.com/profile.php?id=61597390247213">Facebook</a><a href="/privacy" data-t="lPriv">Privātuma politika</a><a href="/terms" data-t="lTerms">Lietošanas noteikumi</a><a href="/delete-account" data-t="lDel">Konta dzēšana</a></nav>
+<footer><div class="in">
+  <nav><a href="map" data-t="navMap2">Karte</a><a href="testeri" data-t="lTest">Testētājiem</a><a href="feedback" data-t="lFb">Atsauksmes</a><a href="privacy" data-t="lPriv">Privātuma politika</a><a href="terms" data-t="lTerms">Lietošanas noteikumi</a><a href="delete-account" data-t="lDel">Konta dzēšana</a></nav>
   <span>© 2026 Ralfs Karro · Mārupe</span>
 </div></footer>
 
+<script src="assets/site.js"></script>
 <script>
-const T={
-en:{beta:"Beta testing",title:"Your car's best mate",sub:"Services, fuel, reminders, tickets and builds in one place, plus a fuel price map. Snap a receipt or a ticket and MYKARR fills in the rest.",dl:"Download for Android",meta:"Beta version 1.1.0 · APK file, about 72 MB · Free",
-newH:"What's new in 1.1.0",newP:"A fuel price map, car sharing, ticket scanning, badges and more. Install it over the old version, your data stays.",shotsH:"A look inside",
-f7h:"Fuel price map",f7p:"Every fuel station in Latvia with prices from drivers and fuel chains. The cheapest station nearby, and Navigate.",f8h:"Not just fuel",f8p:"Car washes, EV chargers, repair shops, parts and tyre shops, with ratings and opening hours.",f9h:"Drive together",f9p:"Share a car with your family, see who added what, and hand a car over with its whole history.",f10h:"Badges",f10p:"For looking after your car and helping others. Unlock profile covers and invite friends.",nw1:"New",nw2:"New",nw3:"New",nw4:"New",tDone:"Done",r7h:"Fuel price map and car sharing",r7p:"Arrived in version 1.1.0.",
-whatH:"What MYKARR does",whatP:"Everything about your car in one place. Works without internet and without an account too.",
-f1h:"Snap it, we'll read",f1p:"fuel receipts, service invoices, car parts and now tickets too.",
+MK = window.MK || {};
+MK.texts = {
+en:{navMap:"Map",navMap2:"Map",navFeatures:"Features",navInstall:"Install",navTesters:"For testers",
+beta:"Beta · Android",title:"Your car's best mate",sub:"Services, fuel, reminders, tickets and builds in one place, plus a fuel price map for all of Latvia. Snap a receipt or a ticket and MYKARR fills in the rest.",
+dl:"Download for Android",openMap:"Open the price map",meta:"Version 1.1.0 · about 72 MB · Free",tester:"🧪 I'm a tester",
+liveH:"Cheapest right now",liveGo:"Open the map →",
+hlK:"What MYKARR does",whatH:"Everything about your car in one place",whatP:"Works without internet and without an account. With an account your data is safe in the cloud and you can share it with your family.",
+f7h:"Fuel price map",f7p:"Every fuel station in Latvia with prices from drivers and fuel chains. The cheapest station nearby, and Navigate.",
+f8h:"Not just fuel",f8p:"Car washes, EV chargers, repair shops, parts and tyre shops, with ratings and opening hours.",
 f2h:"Never miss",f2p:"a service, insurance or ticket deadline again, thanks to our reminders.",
-f3h:"Your car's details",f3p:"all in one place. Open, look, copy!",
-f4h:"Fuel",f4p:"fill-ups, average consumption and the best-value stations.",
-f5h:"Expenses",f5p:"easy to look through and simple to understand.",
+f1h:"Snap it, we'll read",f1p:"fuel receipts, service invoices, car parts and now tickets too.",
+f10h:"Badges",f10p:"For looking after your car and helping others. Unlock profile covers and invite friends.",
+f9h:"Drive together",f9p:"Share a car with your family, see who added what, and hand a car over with its whole history.",nw:"New",
+f5h:"Expenses",f5p:"easy to look through and simple to understand.",f3h:"Your car's details",f3p:"all in one place. Open, look, copy!",
 f6h:"Builds and projects",f6p:"Parts, before and after photos, and how much you've put into your project.",
-howH:"How to install",howP:"MYKARR isn't on Google Play yet, so the beta installs from a file. It takes a minute.",
+f11h:"Tickets",f11p:"Snap a ticket: the amount, the discount deadline and the due date fill themselves in.",
+f12h:"Profile covers",f12p:"30 gauge covers unlocked by badges. Some of them are secret.",
+mapK:"New: the map on the web",mapH:"Fuel prices, even without the app",mapP:"See prices at every station in Latvia, plus car washes, EV chargers and repair shops, right in your browser. Reporting and confirming prices happens in the app.",mapB:"Open the map",
+newK:"Version 1.1.0",newH:"What's new",newP:"A fuel price map, car sharing, ticket scanning, badges and more. Install it over the old version, your data stays.",
+howK:"Install",howH:"Installed in a minute",howP:"MYKARR isn't on Google Play yet, so the beta installs from a file.",
 s1:"Open this page on your phone and tap <b>Download for Android</b>.",s2:"When the download finishes, open <b>mykarr.apk</b>.",s3:"If your phone asks, allow installing apps from this source (for example Chrome), then go back.",s4:"Tap <b>Install</b>. Done... MYKARR is on your phone!",
 note:"Google Play Protect may warn about an “unknown app” because MYKARR isn't in the store yet. Tap <b>More details → Install anyway</b>. When a new version comes out, just download it and install over the old one. Your data stays.",
-roadH:"What's next",roadP:"MYKARR grows together with its first users. Here's the plan:",tNow:"Now",tSoon:"Soon",tSoon2:"Soon",tLater:"Later",tLater2:"Later",tLater3:"Later",
+roadK:"The plan",roadH:"What's next",roadP:"MYKARR grows together with its first users.",tDone:"Done",tNow:"Now",tSoon:"Soon",tSoon2:"Soon",tLater1:"Later",tLater2:"Later",
+r7h:"Fuel price map and car sharing",r7p:"Arrived in version 1.1.0. The map is on the web now too.",
 r1h:"Beta testing",r1p:"The first friends and car enthusiasts test the app and tell us what to improve.",
-r2h:"Google Play",r2p:"Install and update with one tap.",
-r3h:"App Store",r3p:"MYKARR is coming to iOS too. Your account and data will work on both.",
-r4h:"Car sharing",r4p:"One car, the whole family: shared records and reminders.",
+r2h:"Google Play",r2p:"Install and update with one tap.",r3h:"App Store",r3p:"MYKARR is coming to iOS too. Your account and data will work on both.",
+r8h:"MYKARR on the web",r8p:"Sign in with the same account and look after your cars from a computer too.",
 r5h:"Community",r5p:"Questions and answers, tutorials, and a marketplace for parts and cars with full service history.",
-r6h:"MYKARR plus",r6p:"Extra features for those who want more. The basic app always stays free.",
-fbH:"You're one of the first",fbP:"Tell us what you like, what bugs you and what you're missing.",fbB:"Leave feedback",dcB:"Join our Discord",
-tester:"🧪 I'm a tester",lTest:"For testers",hFb:"Feedback",lFb:"Feedback",lPriv:"Privacy Policy",lTerms:"Terms of Service",lDel:"Delete account"},
-ru:{beta:"Бета-тестирование",title:"Лучший друг твоей машины",sub:"Сервис, топливо, напоминания, штрафы и тюнинг в одном месте, плюс карта цен на топливо. Сфоткай чек или штраф, а MYKARR заполнит остальное.",dl:"Скачать для Android",meta:"Бета-версия 1.1.0 · APK-файл, около 72 МБ · Бесплатно",
-newH:"Что нового в 1.1.0",newP:"Карта цен на топливо, общие машины, сканирование штрафов, значки и многое другое. Установи поверх старой версии, данные останутся.",shotsH:"Взгляд изнутри",
-f7h:"Карта цен на топливо",f7p:"Все заправки Латвии с ценами от водителей и сетей АЗС. Самая дешёвая заправка рядом и кнопка «Маршрут».",f8h:"Не только топливо",f8p:"Автомойки, зарядки для электромобилей, автосервисы, магазины запчастей и шин — с оценками и часами работы.",f9h:"Ездите вместе",f9p:"Делись машиной с семьёй, смотри, кто что добавил, и передавай машину со всей историей.",f10h:"Значки",f10p:"За уход за машиной и помощь другим. Открывай обложки профиля и приглашай друзей.",nw1:"Новое",nw2:"Новое",nw3:"Новое",nw4:"Новое",tDone:"Готово",r7h:"Карта цен на топливо и общие машины",r7p:"Появились в версии 1.1.0.",
-whatH:"Что умеет MYKARR",whatP:"Всё о твоей машине в одном месте. Работает и без интернета, и без аккаунта.",
-f1h:"Сфоткай, а мы прочитаем",f1p:"чеки с заправки, счета из сервиса, детали машины, а теперь и штрафы.",
+comK:"Community",fbH:"You're one of the first",fbP:"Tell us what you like, what bugs you and what you're missing.",
+cDc:"News, ideas and bug reports. Talk to us directly.",cFb:"Follow news and new versions.",cFbH:"Feedback",cFbP:"Fill in a short form. We read every one.",
+lTest:"For testers",lFb:"Feedback",lPriv:"Privacy Policy",lTerms:"Terms of Service",lDel:"Delete account",
+countFmt:"{n} stations with prices",confirmed:"confirmed",published:"published by the chain",noPrice:"no price yet"},
+ru:{navMap:"Карта",navMap2:"Карта",navFeatures:"Возможности",navInstall:"Установка",navTesters:"Тестировщикам",
+beta:"Бета · Android",title:"Лучший друг твоей машины",sub:"Сервис, топливо, напоминания, штрафы и тюнинг в одном месте, плюс карта цен на топливо по всей Латвии. Сфоткай чек или штраф, а MYKARR заполнит остальное.",
+dl:"Скачать для Android",openMap:"Открыть карту цен",meta:"Версия 1.1.0 · около 72 МБ · Бесплатно",tester:"🧪 Я тестировщик",
+liveH:"Самые дешёвые сейчас",liveGo:"На карту →",
+hlK:"Что умеет MYKARR",whatH:"Всё о твоей машине в одном месте",whatP:"Работает и без интернета, и без аккаунта. С аккаунтом данные в безопасности в облаке, и ими можно делиться с семьёй.",
+f7h:"Карта цен на топливо",f7p:"Все заправки Латвии с ценами от водителей и сетей АЗС. Самая дешёвая заправка рядом и кнопка «Маршрут».",
+f8h:"Не только топливо",f8p:"Автомойки, зарядки для электромобилей, автосервисы, магазины запчастей и шин — с оценками и часами работы.",
 f2h:"Больше не пропустишь",f2p:"ни сервиса, ни страховки, ни срока оплаты штрафа с нашими напоминаниями.",
-f3h:"Данные твоей машины",f3p:"в одном месте. Открой, посмотри, скопируй!",
-f4h:"Топливо",f4p:"заправки, средний расход и самые выгодные АЗС.",
-f5h:"Расходы",f5p:"удобно просматривать и легко понять.",
+f1h:"Сфоткай, а мы прочитаем",f1p:"чеки с заправки, счета из сервиса, детали машины, а теперь и штрафы.",
+f10h:"Значки",f10p:"За уход за машиной и помощь другим. Открывай обложки профиля и приглашай друзей.",
+f9h:"Ездите вместе",f9p:"Делись машиной с семьёй, смотри, кто что добавил, и передавай машину со всей историей.",nw:"Новое",
+f5h:"Расходы",f5p:"удобно просматривать и легко понять.",f3h:"Данные твоей машины",f3p:"в одном месте. Открой, посмотри, скопируй!",
 f6h:"Тюнинг и проекты",f6p:"Детали, фото до и после, и сколько ты вложил в свой проект.",
-howH:"Как установить",howP:"MYKARR пока нет в Google Play, поэтому бета ставится из файла. Это займёт минуту.",
+f11h:"Штрафы",f11p:"Сфоткай штраф: сумма, срок скидки и дата оплаты заполнятся сами.",
+f12h:"Обложки профиля",f12p:"30 обложек-приборов, которые открывают значки. Некоторые секретные.",
+mapK:"Новое: карта в браузере",mapH:"Цены на топливо даже без приложения",mapP:"Смотри цены на всех заправках Латвии, а также автомойки, зарядки и автосервисы прямо в браузере. Сообщать и подтверждать цены можно в приложении.",mapB:"Открыть карту",
+newK:"Версия 1.1.0",newH:"Что нового",newP:"Карта цен на топливо, общие машины, сканирование штрафов, значки и многое другое. Установи поверх старой версии, данные останутся.",
+howK:"Установка",howH:"Установка за минуту",howP:"MYKARR пока нет в Google Play, поэтому бета ставится из файла.",
 s1:"Открой эту страницу на телефоне и нажми <b>Скачать для Android</b>.",s2:"Когда загрузка закончится, открой <b>mykarr.apk</b>.",s3:"Если телефон спросит, разреши установку приложений из этого источника (например, Chrome) и вернись назад.",s4:"Нажми <b>Установить</b>. Готово... MYKARR у тебя на телефоне!",
 note:"Google Play Protect может предупредить о «неизвестном приложении», потому что MYKARR ещё нет в магазине. Нажми <b>Подробнее → Всё равно установить</b>. Когда выйдет новая версия, просто скачай её и установи поверх старой. Твои данные останутся.",
-roadH:"Что дальше",roadP:"MYKARR растёт вместе со своими первыми пользователями. Вот план:",tNow:"Сейчас",tSoon:"Скоро",tSoon2:"Скоро",tLater:"Позже",tLater2:"Позже",tLater3:"Позже",
+roadK:"План",roadH:"Что дальше",roadP:"MYKARR растёт вместе со своими первыми пользователями.",tDone:"Готово",tNow:"Сейчас",tSoon:"Скоро",tSoon2:"Скоро",tLater1:"Позже",tLater2:"Позже",
+r7h:"Карта цен на топливо и общие машины",r7p:"Появились в версии 1.1.0. Карта теперь есть и в браузере.",
 r1h:"Бета-тестирование",r1p:"Первые друзья и автолюбители тестируют приложение и подсказывают, что улучшить.",
-r2h:"Google Play",r2p:"Установка и обновления в одно касание.",
-r3h:"App Store",r3p:"MYKARR появится и на iOS. Твой аккаунт и данные будут работать на обоих.",
-r4h:"Общая машина",r4p:"Одна машина, вся семья: общие записи и напоминания.",
+r2h:"Google Play",r2p:"Установка и обновления в одно касание.",r3h:"App Store",r3p:"MYKARR появится и на iOS. Твой аккаунт и данные будут работать на обоих.",
+r8h:"MYKARR в браузере",r8p:"Входи с тем же аккаунтом и управляй машинами и с компьютера.",
 r5h:"Сообщество",r5p:"Вопросы и ответы, инструкции и рынок деталей и машин с полной историей обслуживания.",
-r6h:"MYKARR plus",r6p:"Дополнительные возможности для тех, кому нужно больше. Базовое приложение всегда останется бесплатным.",
-fbH:"Ты один из первых",fbP:"Расскажи, что нравится, что раздражает и чего тебе не хватает.",fbB:"Оставить отзыв",dcB:"Наш Discord",
-tester:"🧪 Я тестировщик",lTest:"Тестировщикам",hFb:"Отзывы",lFb:"Отзывы",lPriv:"Политика конфиденциальности",lTerms:"Условия использования",lDel:"Удаление аккаунта"}};
-const LV={};document.querySelectorAll('[data-t]').forEach(e=>LV[e.dataset.t]=e.innerHTML);T.lv=LV;
-function setLang(l){const d=T[l]||LV;document.querySelectorAll('[data-t]').forEach(e=>{if(d[e.dataset.t])e.innerHTML=d[e.dataset.t]});
-document.querySelectorAll('[data-img]').forEach(i=>i.src='img/'+i.dataset.img+'_'+(l==='en'?'en':'lv')+'.jpg');
-document.documentElement.lang=l;document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.set===l));
-try{localStorage.setItem('lang',l)}catch(e){}}
-document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
-// Latvian by default; a language the visitor picked is remembered.
-let start='lv';try{start=localStorage.getItem('lang')||'lv'}catch(e){}
-setLang(start);
+comK:"Сообщество",fbH:"Ты один из первых",fbP:"Расскажи, что нравится, что раздражает и чего тебе не хватает.",
+cDc:"Новости, идеи и сообщения об ошибках. Пиши нам напрямую.",cFb:"Следи за новостями и новыми версиями.",cFbH:"Отзывы",cFbP:"Заполни короткую форму. Мы читаем каждый отзыв.",
+lTest:"Тестировщикам",lFb:"Отзывы",lPriv:"Политика конфиденциальности",lTerms:"Условия использования",lDel:"Удаление аккаунта",
+countFmt:"{n} заправок с ценами",confirmed:"подтверждено",published:"цена сети",noPrice:"цены пока нет"},
+lvExtra:{countFmt:"{n} DUS ar cenām",confirmed:"apstiprināta",published:"tīkla publicēta",noPrice:"cenas vēl nav"}
+};
+
+// ---- the gauge behind the phone: ticks, labels and a needle that sweeps
+(function () {
+  const svg = document.getElementById('gauge');
+  const cx = 300, cy = 315, r = 270, a0 = Math.PI * 1.06, a1 = Math.PI * 1.94;
+  const ang = (f) => a0 + (a1 - a0) * f;
+  const pt = (a, rr) => [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr];
+  let s = '<defs><radialGradient id="gg"><stop offset="0" stop-color="#0DD8BF" stop-opacity=".22"/><stop offset="1" stop-color="#0DD8BF" stop-opacity="0"/></radialGradient></defs>';
+  s += '<circle cx="300" cy="315" r="300" fill="url(#gg)"/>';
+  const [sx, sy] = pt(a0, r), [ex, ey] = pt(a1, r);
+  s += `<path d="M${sx} ${sy} A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>`;
+  const [rx, ry] = pt(ang(220 / 260), r);
+  s += `<path d="M${rx} ${ry} A${r} ${r} 0 0 1 ${ex} ${ey}" fill="none" stroke="#e5484d" stroke-width="10" stroke-linecap="round"/>`;
+  for (let i = 0; i <= 26; i++) {
+    const a = ang(i / 26), big = i % 2 === 0;
+    const [x1, y1] = pt(a, r - (big ? 30 : 16)), [x2, y2] = pt(a, r - 6);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${i >= 22 ? '#e5484d' : 'var(--muted)'}" stroke-width="${big ? 3.5 : 2}" opacity=".8"/>`;
+    if (big) { const [tx, ty] = pt(a, r - 56); s += `<text x="${tx}" y="${ty + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="${i >= 22 ? '#e5484d' : 'var(--muted)'}" opacity=".85">${i * 10}</text>`; }
+  }
+  s += '<g id="needle"><path d="M300 305 L300 75 L306 305 Z" fill="#ff5722"/><path d="M294 305 L300 75 L300 305 Z" fill="#ff7a50"/></g><circle cx="300" cy="315" r="20" fill="var(--card2)" stroke="var(--line)" stroke-width="2"/>';
+  svg.innerHTML = s;
+  const needle = document.getElementById('needle');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = null;
+  function frame(t) {
+    if (t0 === null) t0 = t;
+    const k = (t - t0) / 1000;
+    const sweep = Math.min(1, k / 1.6);
+    const ease = 1 - Math.pow(1 - sweep, 3);
+    const v = ease * 0.62 + (sweep >= 1 ? Math.sin((k - 1.6) * 0.9) * 0.05 : 0); // 0..1 of the dial
+    const deg = ((a0 + (a1 - a0) * v) * 180 / Math.PI) + 90;
+    needle.setAttribute('transform', `rotate(${deg} 300 315)`);
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  if (reduce) { needle.setAttribute('transform', `rotate(${((a0 + (a1 - a0) * .62) * 180 / Math.PI) + 90} 300 315)`); } else requestAnimationFrame(frame);
+})();
+
+// ---- the phone changes screen every few seconds
+(function () {
+  const imgs = [...document.querySelectorAll('.phone .screen img')];
+  let i = 0;
+  setInterval(() => { imgs[i].classList.remove('on'); i = (i + 1) % imgs.length; imgs[i].classList.add('on'); }, 3200);
+})();
+
+// ---- highlight tabs switch the screenshot
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t === b));
+  document.querySelectorAll('#shot img').forEach((im) => im.classList.toggle('on', im.dataset.name === b.dataset.shot));
+});
+
+// ---- decorative price pins in the map teaser
+(function () {
+  const pins = [['1.539', '#2fbf71', 58, 22], ['1.579', '#f08c2a', 72, 60], ['1.499', '#2fbf71', 86, 34], ['1.649', '#e5484d', 64, 78], ['1.559', '#2fbf71', 90, 70], ['1.619', '#f08c2a', 78, 14]];
+  document.getElementById('pins').innerHTML = pins.map((p, i) =>
+    `<span class="pin" style="background:${p[1]};left:${p[2]}%;top:${p[3]}%;animation-delay:${i * .4}s">${p[0]}</span>`).join('');
+})();
+
+// ---- live cheapest prices from the same server as the app
+async function live() {
+  let data;
+  try { data = await MK.loadFuel(); } catch (e) { return; }
+  const box = document.getElementById('live');
+  const real = (p) => !MK.isGuess(p) && p.source !== 'unconfirmed';
+  let any = false;
+  const render = () => {
+    const count = Object.keys(data.priced).filter((id) => Object.values(data.priced[id]).some(real)).length;
+    document.getElementById('liveCount').textContent = MK.t('countFmt').replace('{n}', count);
+    document.querySelectorAll('#live .cell').forEach((cell) => {
+      const g = cell.dataset.grade;
+      let best = null;
+      for (const [id, grades] of Object.entries(data.priced)) {
+        const p = grades[g];
+        if (p && real(p) && data.byId.get(id) && (!best || p.price < best.p.price)) best = { p, s: data.byId.get(id) };
+      }
+      const label = `<span class="g" style="background:${MK.gradeColor(g)}">${MK.gradeLabel(g)}</span>`;
+      if (!best) { cell.innerHTML = `${label}<div class="p"><small>${MK.t('noPrice')}</small></div>`; return; }
+      any = true;
+      const town = (best.s.address || '').split(',').pop().trim();
+      const name = best.s.brand || best.s.name || '';
+      cell.innerHTML = `${label}<div class="p">${Number(best.p.price).toFixed(3)} <small>€/l</small></div>` +
+        `<div class="w">${name}${town ? ' · ' + town : ''}</div>`;
+    });
+    box.classList.toggle('hidden', !any);
+  };
+  render();
+  document.addEventListener('mk:lang', render);
+}
+live();
 </script>
 </body>
 </html>

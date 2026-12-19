@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="lv" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Degvielas cenu karte – MYKARR</title>
+<meta name="description" content="Visas Latvijas degvielas uzpildes stacijas ar cenām no autovadītājiem un DUS tīkliem, plus automazgātavas, uzlādes stacijas un servisi.">
+<link rel="icon" href="icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/map.css">
+</head>
+<body class="mapbody">
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav">
+    <a href="/" data-t="navHome">Sākums</a>
+    <a href="map" class="on" data-t="navMap">Karte</a>
+    <a href="testeri" data-t="navTesters">Testētājiem</a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn small" href="/#install" data-t="getApp">Lejupielādēt lietotni</a>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
+  <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
+</div></header>
+
+<div id="map" aria-label="Karte"></div>
+
+<aside class="panel" id="panel">
+  <div class="grab" id="grab" aria-hidden="true"></div>
+  <div class="ptop">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" data-tp="search" placeholder="Meklēt staciju, tīklu vai ielu">
+    </div>
+    <div class="chips" id="layers"></div>
+    <div class="chips grades" id="grades"></div>
+    <div class="row2">
+      <label class="switch"><input type="checkbox" id="onlyPriced"><span></span><b data-t="onlyPriced">Tikai ar cenu</b></label>
+      <button class="btn small" id="cheapBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h11M4 12h7M4 17h4M17 6v12m0 0 3-3m-3 3-3-3"/></svg>
+        <span data-t="cheapest">Lētākās tuvumā</span>
+      </button>
+    </div>
+  </div>
+  <div class="pbody" id="pbody"></div>
+</aside>
+
+<div class="legend" id="legend"></div>
+<button class="locate" id="locate" aria-label="Mana atrašanās vieta" title="Mana atrašanās vieta">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/map-texts.js"></script>
+<script src="assets/map.js"></script>
+</body>
+</html>

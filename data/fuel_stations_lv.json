@@ -1,0 +1,7199 @@
+[
+ {
+  "id": "n10018929478",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Cietokšņa iela 82, Daugavpils",
+  "lat": 55.878956,
+  "lon": 26.505557,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1002495734",
+  "name": "Šleins SIA",
+  "brand": "",
+  "address": "Smiltenāju iela 11, Ikšķile",
+  "lat": 56.842878,
+  "lon": 24.505191,
+  "hours": "Mo-Su 07:00-21:00",
+  "fuels": []
+ },
+ {
+  "id": "n10048134453",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Šampētera iela 180, Rīga",
+  "lat": 56.930408,
+  "lon": 24.013839,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n10099082113",
+  "name": "Straujupīte",
+  "brand": "Straujupīte",
+  "address": "",
+  "lat": 56.916253,
+  "lon": 23.322687,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n10157783119",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Stropica",
+  "lat": 55.92951,
+  "lon": 26.636147,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n10200187290",
+  "name": "LN",
+  "brand": "",
+  "address": "Ainaži",
+  "lat": 57.873897,
+  "lon": 24.379953,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1035682785",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Augusta Deglava iela 51A, Rīga",
+  "lat": 56.950962,
+  "lon": 24.174595,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1055364535",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Gunāra Astras iela 7, Rīga",
+  "lat": 56.957747,
+  "lon": 24.18921,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n11041850492",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Pulvera iela 10B, Liepāja",
+  "lat": 56.539123,
+  "lon": 21.032608,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n11096525835",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "Valmiermuiža",
+  "lat": 57.555198,
+  "lon": 25.443412,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n11281758661",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Dzirnavu iela 1B, Ape",
+  "lat": 57.539421,
+  "lon": 26.692387,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n11733515169",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.276967,
+  "lon": 24.363127,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n11823048265",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "18. novembra iela 335D, Daugavpils",
+  "lat": 55.895234,
+  "lon": 26.604594,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n12057386871",
+  "name": "Kurzemes sēklas",
+  "brand": "",
+  "address": "Egļu iela 2, Talsi",
+  "lat": 57.236414,
+  "lon": 22.578965,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1206244960",
+  "name": "",
+  "brand": "DUS Lateva",
+  "address": "Kolka",
+  "lat": 57.743202,
+  "lon": 22.583983,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n12143806450",
+  "name": "Virši Valmiera 2",
+  "brand": "Virši",
+  "address": "Brandeļi",
+  "lat": 57.518953,
+  "lon": 25.357557,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n1229496097",
+  "name": "",
+  "brand": "Pro gāze",
+  "address": "Mūkusalas iela 75A, Rīga",
+  "lat": 56.921382,
+  "lon": 24.108733,
+  "hours": "",
+  "fuels": [
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n12347144103",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Varoņu iela 6, Jēkabpils",
+  "lat": 56.51488,
+  "lon": 25.866658,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n12347144106",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Varoņu iela 10, Jēkabpils",
+  "lat": 56.513528,
+  "lon": 25.868619,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n12495901996",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Atbrīvošanas aleja 174A, Rēzekne",
+  "lat": 56.526249,
+  "lon": 27.344124,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n12625675004",
+  "name": "Virši Iecava",
+  "brand": "Virši",
+  "address": "Rīgas iela 2B, Iecava",
+  "lat": 56.592771,
+  "lon": 24.191067,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n12718556339",
+  "name": "",
+  "brand": "Virši-A",
+  "address": "Kārklu iela 22, Daugavpils",
+  "lat": 55.888008,
+  "lon": 26.520211,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1296804106",
+  "name": "Virši Dobele",
+  "brand": "Virši",
+  "address": "Brīvības iela 60, Dobele",
+  "lat": 56.627856,
+  "lon": 23.298078,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n130689745",
+  "name": "Ingrida",
+  "brand": "",
+  "address": "Latgales iela 18, Krāslava",
+  "lat": 55.89527,
+  "lon": 27.182125,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n130690255",
+  "name": "Varpa",
+  "brand": "",
+  "address": "Indras iela 30A, Krāslava",
+  "lat": 55.900463,
+  "lon": 27.191274,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n130691030",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vasarnieku iela 6, Krāslava",
+  "lat": 55.905769,
+  "lon": 27.179536,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1315410789",
+  "name": "Neste Saldus II",
+  "brand": "Neste",
+  "address": "Jelgavas iela 3, Saldus",
+  "lat": 56.666691,
+  "lon": 22.495358,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1326574462",
+  "name": "Virāža A",
+  "brand": "Virāža A",
+  "address": "Lauku iela 59A, Liepāja",
+  "lat": 56.495454,
+  "lon": 21.024535,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1327794885",
+  "name": "",
+  "brand": "",
+  "address": "Silenes iela 1, Daugavpils",
+  "lat": 55.855284,
+  "lon": 26.543315,
+  "hours": "",
+  "fuels": [
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n13378941644",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Viļņu iela 18, Salacgrīva",
+  "lat": 57.759415,
+  "lon": 24.359951,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1340401003",
+  "name": "Nivals",
+  "brand": "",
+  "address": "",
+  "lat": 57.515993,
+  "lon": 24.668324,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1364003805",
+  "name": "LPG Autogāze",
+  "brand": "",
+  "address": "Kurzemes prospekts 15A, Rīga",
+  "lat": 56.961493,
+  "lon": 24.034972,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n139336725",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Sporta iela 14, Krāslava",
+  "lat": 55.897379,
+  "lon": 27.187356,
+  "hours": "07:00-20:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n139338027",
+  "name": "IVI",
+  "brand": "",
+  "address": "Vasarnieku iela 11, Krāslava",
+  "lat": 55.906071,
+  "lon": 27.180117,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n13936757391",
+  "name": "Latvijas propāna gāze",
+  "brand": "Latvijas propāna gāze",
+  "address": "Berģi",
+  "lat": 57.002359,
+  "lon": 24.285398,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1398956615",
+  "name": "Neste",
+  "brand": "Independent",
+  "address": "Pils iela 9C, Alūksne",
+  "lat": 57.429684,
+  "lon": 27.038955,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n14022401453",
+  "name": "",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.536203,
+  "lon": 21.140317,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1405578753",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Brīvības gatve 438E, Rīga",
+  "lat": 56.995248,
+  "lon": 24.261987,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1410181687",
+  "name": "",
+  "brand": "Ingrida",
+  "address": "18. novembra iela 203A, Daugavpils",
+  "lat": 55.88415,
+  "lon": 26.56572,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n1410182857",
+  "name": "",
+  "brand": "",
+  "address": "Nīcgales muiža",
+  "lat": 56.145007,
+  "lon": 26.344569,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1416448089",
+  "name": "Latvijas nafta",
+  "brand": "Latvijas nafta",
+  "address": "Latgales iela 255, Ludza",
+  "lat": 56.529748,
+  "lon": 27.737655,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n14374007692",
+  "name": "Circle K Jelgava 4",
+  "brand": "Circle K",
+  "address": "Miera iela 3B, Jelgava",
+  "lat": 56.630566,
+  "lon": 23.734903,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1440683839",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Emmas iela 45, Rīga",
+  "lat": 57.0339,
+  "lon": 24.117739,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1482239117",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Dobeles šoseja 61, Jelgava",
+  "lat": 56.652746,
+  "lon": 23.673741,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1558659954",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vidzemes iela 29, Salacgrīva",
+  "lat": 57.743534,
+  "lon": 24.360639,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1588926696",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Muitas iela 4, Rīga",
+  "lat": 56.952595,
+  "lon": 24.100599,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1593822700",
+  "name": "Kool Platene",
+  "brand": "Kool",
+  "address": "",
+  "lat": 57.397714,
+  "lon": 21.695121,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1603682405",
+  "name": "LPG",
+  "brand": "LPG",
+  "address": "Duntes iela 13, Rīga",
+  "lat": 56.981021,
+  "lon": 24.135636,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1655515832",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Brāļu Kaudzīšu iela 29, Rīga",
+  "lat": 56.938395,
+  "lon": 24.215903,
+  "hours": "06:30-22:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1666785020",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kārļa Ulmaņa gatve 110, Rīga",
+  "lat": 56.934427,
+  "lon": 24.006342,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1692696452",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kārļa Ulmaņa gatve 117, Rīga",
+  "lat": 56.93369,
+  "lon": 24.004017,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1700398534",
+  "name": "Sezams",
+  "brand": "",
+  "address": "Strēlnieku iela 66, Sigulda",
+  "lat": 57.148833,
+  "lon": 24.870074,
+  "hours": "Mo-Sa 07:00-19:00; Su 09:00-18:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1700757724",
+  "name": "Eko gāze",
+  "brand": "",
+  "address": "",
+  "lat": 56.922499,
+  "lon": 24.179709,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1704258911",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Stacijas iela 66, Daugavpils",
+  "lat": 55.881719,
+  "lon": 26.517958,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1714412615",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Dzirnavu iela 127, Rīga",
+  "lat": 56.947764,
+  "lon": 24.125833,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1722114597",
+  "name": "",
+  "brand": "",
+  "address": "Ventas iela 16A, Sigulda",
+  "lat": 57.143738,
+  "lon": 24.854118,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n181297440",
+  "name": "Astarte",
+  "brand": "Astarte",
+  "address": "Lielā iela 40, Jelgava",
+  "lat": 56.650848,
+  "lon": 23.707953,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1834875711",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Sunīši",
+  "lat": 56.973948,
+  "lon": 24.341329,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n185555364",
+  "name": "Latvijas Nafta 63. Degvielas Uzpildes Stacija",
+  "brand": "Latvijas nafta",
+  "address": "Daugavpils iela 18, Dagda",
+  "lat": 56.091121,
+  "lon": 27.522009,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1889511240",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "18. novembra iela 119, Daugavpils",
+  "lat": 55.875697,
+  "lon": 26.547108,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1889513772",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Jelgavas iela 2G, Daugavpils",
+  "lat": 55.866476,
+  "lon": 26.572607,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n1889516192",
+  "name": "Neste Daugavpils II",
+  "brand": "Neste",
+  "address": "Dostojevska iela 6, Daugavpils",
+  "lat": 55.865156,
+  "lon": 26.50182,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1926548923",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Latgales iela 427B, Rīga",
+  "lat": 56.89749,
+  "lon": 24.210632,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1942498573",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Nometņu iela 99D, Daugavpils",
+  "lat": 55.864842,
+  "lon": 26.581246,
+  "hours": "Mo-Sa 07:00-22:00; Su 07:00-20:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1950629626",
+  "name": "",
+  "brand": "Gotika auto",
+  "address": "Ropaži",
+  "lat": 56.96998,
+  "lon": 24.637472,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1957966078",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.53595,
+  "lon": 27.682028,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n1964893561",
+  "name": "Circle K",
+  "brand": "",
+  "address": "Jāņa Čakstes iela 1, Dobele",
+  "lat": 56.626084,
+  "lon": 23.288124,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n1970049777",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Eksporta iela 1C, Rīga",
+  "lat": 56.955496,
+  "lon": 24.097442,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n199962065",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Berģi",
+  "lat": 57.005458,
+  "lon": 24.291795,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2014930325",
+  "name": "Astarte",
+  "brand": "Astarte",
+  "address": "Dambja iela 25, Jelgava",
+  "lat": 56.64228,
+  "lon": 23.697417,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2019497158",
+  "name": "Latvijas propāna gāze",
+  "brand": "",
+  "address": "Ganību dambis 29C, Rīga",
+  "lat": 56.987842,
+  "lon": 24.121086,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2024643308",
+  "name": "Viada 1",
+  "brand": "Viada",
+  "address": "Rūpniecības iela 20D, Jelgava",
+  "lat": 56.637067,
+  "lon": 23.71198,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2058290263",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Bauska",
+  "lat": 56.418216,
+  "lon": 24.181745,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2073676377",
+  "name": "PitStop",
+  "brand": "",
+  "address": "Līvbērze",
+  "lat": 56.695273,
+  "lon": 23.485897,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2087383303",
+  "name": "Neste truck",
+  "brand": "Neste",
+  "address": "Mazjumpravas iela 80, Rīga",
+  "lat": 56.887812,
+  "lon": 24.231267,
+  "hours": "24/7",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2109114964",
+  "name": "Virāža A",
+  "brand": "",
+  "address": "Rīgas iela 48A, Jelgava",
+  "lat": 56.668901,
+  "lon": 23.761593,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2109302510",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.893277,
+  "lon": 24.075584,
+  "hours": "",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2154753981",
+  "name": "KOOL",
+  "brand": "",
+  "address": "Latgales iela 446B, Rīga",
+  "lat": 56.889657,
+  "lon": 24.226851,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2185068057",
+  "name": "Viada",
+  "brand": "AS VIADA Baltija",
+  "address": "Zemgales iela 25, Tukums",
+  "lat": 56.957358,
+  "lon": 23.177043,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2185136637",
+  "name": "MC",
+  "brand": "",
+  "address": "Lielā iela 38B, Tukums",
+  "lat": 56.962573,
+  "lon": 23.138176,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2188153784",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Kurzemes iela 55, Tukums",
+  "lat": 56.971206,
+  "lon": 23.139484,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2264114397",
+  "name": "Virši Aizpute",
+  "brand": "Virši",
+  "address": "Kalvenes iela 75, Aizpute",
+  "lat": 56.70494,
+  "lon": 21.626087,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2278539891",
+  "name": "",
+  "brand": "",
+  "address": "Apvedceļš 11, Saldus",
+  "lat": 56.682655,
+  "lon": 22.471466,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2287712268",
+  "name": "Gotika auto",
+  "brand": "",
+  "address": "Jelgavas iela 1B, Bēne",
+  "lat": 56.481962,
+  "lon": 23.05364,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2339200555",
+  "name": "Kings",
+  "brand": "",
+  "address": "",
+  "lat": 56.590216,
+  "lon": 21.419527,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2361382003",
+  "name": "stārastāni",
+  "brand": "",
+  "address": "Rūpniecības iela 5, Nereta",
+  "lat": 56.210937,
+  "lon": 25.310121,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n2363297945",
+  "name": "Astarte",
+  "brand": "",
+  "address": "Augšzemes iela 60, Aknīste",
+  "lat": 56.155611,
+  "lon": 25.761374,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2368293246",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "",
+  "lat": 56.953817,
+  "lon": 24.55491,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n2405049925",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Gulbenes iela 1C, Alūksne",
+  "lat": 57.413848,
+  "lon": 27.042251,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n2417779392",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vizbuļu iela 8A, Daugavpils",
+  "lat": 55.914378,
+  "lon": 26.48332,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2441080606",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Zemkopības institūts",
+  "lat": 56.627857,
+  "lon": 25.118668,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n2466707044",
+  "name": "marine fuel",
+  "brand": "",
+  "address": "",
+  "lat": 56.933783,
+  "lon": 24.138596,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n2473191228",
+  "name": "",
+  "brand": "",
+  "address": "Lauku šķērsiela 7, Zilupe",
+  "lat": 56.382281,
+  "lon": 28.111635,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n251468803",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Upesgrīvas iela 1, Mārupe",
+  "lat": 56.92624,
+  "lon": 24.039337,
+  "hours": "Mo-Su,PH 06:00-24:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n251468948",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Kārļa Ulmaņa gatve 67, Rīga",
+  "lat": 56.927278,
+  "lon": 24.049714,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n260354672",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Lielirbes iela 30, Rīga",
+  "lat": 56.931021,
+  "lon": 24.034087,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n265709380",
+  "name": "Straujupīte",
+  "brand": "Straujupīte",
+  "address": "Lāčplēša iela 4, Ventspils",
+  "lat": 57.387375,
+  "lon": 21.5813,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n266487279",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.632379,
+  "lon": 25.715274,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n266644053",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "Jūrmalas gatve 144, Rīga",
+  "lat": 56.953153,
+  "lon": 23.981659,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n267939111",
+  "name": "Viada, Lidosta",
+  "brand": "Viada",
+  "address": "Dzirnieku iela 1, Lidosta \"Rīga\"",
+  "lat": 56.921453,
+  "lon": 23.991801,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n272057004",
+  "name": "",
+  "brand": "",
+  "address": "Rīgas iela 243, Jēkabpils",
+  "lat": 56.516742,
+  "lon": 25.853673,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n272408698",
+  "name": "KOOL Sauleskalns",
+  "brand": "KOOL",
+  "address": "Sauleskalna iela 2, Sauleskalns",
+  "lat": 56.806334,
+  "lon": 26.075751,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n281098847",
+  "name": "King",
+  "brand": "",
+  "address": "Kalēti",
+  "lat": 56.360088,
+  "lon": 21.487004,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n283639209",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Ventspils iela 28, Daugavpils",
+  "lat": 55.874447,
+  "lon": 26.545038,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n292822242",
+  "name": "Staujupīte",
+  "brand": "",
+  "address": "Jenotu iela 19, Rīga",
+  "lat": 56.948732,
+  "lon": 24.185791,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n293161136",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Brikšķu iela 2, Jūrmala",
+  "lat": 56.960504,
+  "lon": 23.621097,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n293405759",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "Piņķi",
+  "lat": 56.95483,
+  "lon": 23.917938,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n293876120",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Amatnieki",
+  "lat": 56.969664,
+  "lon": 24.340196,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n294935736",
+  "name": "Virši Baldone",
+  "brand": "Virši",
+  "address": "Rīgas iela 2, Baldone",
+  "lat": 56.743452,
+  "lon": 24.355395,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n298801996",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 57.126967,
+  "lon": 24.704066,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n298816044",
+  "name": "Circle K automāts",
+  "brand": "",
+  "address": "Vidzemes šoseja 12, Sigulda",
+  "lat": 57.145098,
+  "lon": 24.857171,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n300567945",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "Stalbe",
+  "lat": 57.377287,
+  "lon": 25.042331,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n3036769749",
+  "name": "",
+  "brand": "",
+  "address": "Lomoši",
+  "lat": 56.35612,
+  "lon": 28.153177,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n304083348",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Jūrmalas gatve 4, Rīga",
+  "lat": 56.951499,
+  "lon": 24.060477,
+  "hours": "Mo-Su 06:00-23:00",
+  "fuels": []
+ },
+ {
+  "id": "n305692237",
+  "name": "Astarte",
+  "brand": "",
+  "address": "Stukmaņi",
+  "lat": 56.599459,
+  "lon": 25.65076,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n308921921",
+  "name": "Gāze",
+  "brand": "",
+  "address": "",
+  "lat": 57.512853,
+  "lon": 25.392847,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n321488589",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rankas iela 2, Rīga",
+  "lat": 56.980017,
+  "lon": 24.115347,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n33702046",
+  "name": "Virši A",
+  "brand": "Virši",
+  "address": "Stacijas iela 2, Smiltene",
+  "lat": 57.427943,
+  "lon": 25.898156,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n339851476",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Vienības gatve 77, Rīga",
+  "lat": 56.916855,
+  "lon": 24.087309,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n342859364",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Pionieru iela 2, Bauska",
+  "lat": 56.406669,
+  "lon": 24.188378,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n343235996",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Elejas iela 1, Bauska",
+  "lat": 56.399317,
+  "lon": 24.177231,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n353809240",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.314428,
+  "lon": 24.331514,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n353811719",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Iecava",
+  "lat": 56.604622,
+  "lon": 24.208252,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n3623043672",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Kuldīgas iela 84A, Saldus",
+  "lat": 56.680936,
+  "lon": 22.473407,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n367181741",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Brīvības iela 68, Gulbene",
+  "lat": 57.175237,
+  "lon": 26.746119,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n368399843",
+  "name": "Virši Jelgava 3",
+  "brand": "Virši",
+  "address": "Rūpniecības iela 75A, Jelgava",
+  "lat": 56.636425,
+  "lon": 23.707805,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n3776173476",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Kurzemes prospekts 15A, Rīga",
+  "lat": 56.961729,
+  "lon": 24.035414,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98"
+  ]
+ },
+ {
+  "id": "n389640635",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Rīgas gatve 45, Ādaži",
+  "lat": 57.079052,
+  "lon": 24.317651,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n4044224233",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Grīnvalti",
+  "lat": 56.463766,
+  "lon": 21.012229,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n410619902",
+  "name": "Astarte Nafta",
+  "brand": "",
+  "address": "Rīgas iela 3, Tīreļi",
+  "lat": 56.842324,
+  "lon": 23.586835,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n4146397916",
+  "name": "LPG",
+  "brand": "Latvijas Propāna gāze",
+  "address": "Slokas iela 46, Jūrmala",
+  "lat": 56.963211,
+  "lon": 23.771411,
+  "hours": "8:00-20:00",
+  "fuels": []
+ },
+ {
+  "id": "n417021448",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Rīgas iela 31, Pļaviņas",
+  "lat": 56.610616,
+  "lon": 25.693268,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n417078525",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rīgas iela 247, Jēkabpils",
+  "lat": 56.518055,
+  "lon": 25.852094,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n417161545",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Zīlānu iela 145, Zīlāni",
+  "lat": 56.513134,
+  "lon": 25.930414,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n417640845",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Rīgas iela 52, Viļāni",
+  "lat": 56.564769,
+  "lon": 26.933769,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n417997614",
+  "name": "Kool",
+  "brand": "",
+  "address": "Rīgas iela 47A, Rēzekne",
+  "lat": 56.51923,
+  "lon": 27.320503,
+  "hours": "Mo-Su 06:00-22:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n418065678",
+  "name": "Viada",
+  "brand": "",
+  "address": "Daugavpils iela 3, Rēzekne",
+  "lat": 56.4987,
+  "lon": 27.329783,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n418065679",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Daugavpils iela 3, Rēzekne",
+  "lat": 56.498669,
+  "lon": 27.330141,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n418397456",
+  "name": "Circle K",
+  "brand": "",
+  "address": "Atbrīvošanas aleja 143B, Rēzekne",
+  "lat": 56.524251,
+  "lon": 27.341085,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n418851106",
+  "name": "",
+  "brand": "",
+  "address": "Brīvības iela 30, Barkava",
+  "lat": 56.731785,
+  "lon": 26.610638,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n4213836127",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Gustava Zemgala gatve 13, Rīga",
+  "lat": 56.964516,
+  "lon": 24.168585,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n429801110",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Mellupi",
+  "lat": 56.737505,
+  "lon": 24.109577,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n432463918",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Talsu iela 21, Dundaga",
+  "lat": 57.503286,
+  "lon": 22.35196,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n435424872",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.973407,
+  "lon": 26.044643,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n435682141",
+  "name": "DUS Aibe",
+  "brand": "",
+  "address": "Ļaudona",
+  "lat": 56.713869,
+  "lon": 26.196696,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n4410132192",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "Jenotu iela 19, Rīga",
+  "lat": 56.948788,
+  "lon": 24.185973,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n443974096",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 57.328204,
+  "lon": 25.311418,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n445385533",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Dundagas iela 1, Talsi",
+  "lat": 57.243288,
+  "lon": 22.582599,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n445828407",
+  "name": "Ziemeļu nafta",
+  "brand": "",
+  "address": "Vidzemes iela 6, Balvi",
+  "lat": 57.139364,
+  "lon": 27.253025,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n445828423",
+  "name": "KOOL Balvi",
+  "brand": "KOOL",
+  "address": "Stacijas iela 32, Balvi",
+  "lat": 57.141714,
+  "lon": 27.24625,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n445828425",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Stacijas iela 13, Balvi",
+  "lat": 57.141455,
+  "lon": 27.245088,
+  "hours": "24/7",
+  "fuels": [
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n4501314789",
+  "name": "Virši Krāslava",
+  "brand": "Virši",
+  "address": "Rīgas iela 165A, Krāslava",
+  "lat": 55.887886,
+  "lon": 27.184362,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n452376128",
+  "name": "Neste Saldus I",
+  "brand": "Neste",
+  "address": "Apvedceļš 5, Saldus",
+  "lat": 56.68317,
+  "lon": 22.476952,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n4553996636",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Patversmes iela 12, Valmiera",
+  "lat": 57.547166,
+  "lon": 25.39499,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n459798903",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Piebalgas iela 79, Ērgļi",
+  "lat": 56.905312,
+  "lon": 25.65317,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n460016743",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Smilšu iela 32, Daugavpils",
+  "lat": 55.879772,
+  "lon": 26.542472,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n463757440",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Skanstes iela 7, Rīga",
+  "lat": 56.965416,
+  "lon": 24.11687,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n4693683473",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Krustkalni",
+  "lat": 56.889287,
+  "lon": 24.146864,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n471562101",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Rūjienas iela 7, Valka",
+  "lat": 57.78739,
+  "lon": 26.018076,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n471562108",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Rīgas iela 80, Valka",
+  "lat": 57.759171,
+  "lon": 25.987148,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n471562126",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Vienības gatve 2, Valka",
+  "lat": 57.767544,
+  "lon": 26.011309,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n473143130",
+  "name": "Intergaz",
+  "brand": "InterGAZ",
+  "address": "Cietokšņa iela 80, Daugavpils",
+  "lat": 55.878579,
+  "lon": 26.507005,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n478932958",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Lucavsalas iela 1, Rīga",
+  "lat": 56.924907,
+  "lon": 24.110677,
+  "hours": "PH,Mo-Su 00:00-24:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n4791765321",
+  "name": "Neste",
+  "brand": "",
+  "address": "",
+  "lat": 56.534941,
+  "lon": 27.347546,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n484795371",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Dārzciema iela 62, Rīga",
+  "lat": 56.938738,
+  "lon": 24.181705,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n489756804",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Senču iela 2B, Rīga",
+  "lat": 56.968279,
+  "lon": 24.144653,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n493703220",
+  "name": "Straujupīte Bauska",
+  "brand": "Straujupīte",
+  "address": "",
+  "lat": 56.426597,
+  "lon": 24.230228,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n493916616",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Rīgas iela 11, Alūksne",
+  "lat": 57.431065,
+  "lon": 27.022886,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n493916742",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Dārza iela 36, Smiltene",
+  "lat": 57.420453,
+  "lon": 25.916639,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n493916819",
+  "name": "Circle K automāts",
+  "brand": "Circle K",
+  "address": "Latgales iela 324, Rīga",
+  "lat": 56.903196,
+  "lon": 24.193849,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n511159147",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Baložu iela 19, Gulbene",
+  "lat": 57.171852,
+  "lon": 26.740864,
+  "hours": "06:00-22:00",
+  "fuels": []
+ },
+ {
+  "id": "n5226493483",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Inženieru iela 2, Ventspils",
+  "lat": 57.382235,
+  "lon": 21.567287,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n5226508098",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "Durbes iela 29, Ventspils",
+  "lat": 57.384472,
+  "lon": 21.585252,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n5229989019",
+  "name": "Neste",
+  "brand": "",
+  "address": "Kurzemes iela 2, Ventspils",
+  "lat": 57.396316,
+  "lon": 21.592118,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n5263276915",
+  "name": "DUS",
+  "brand": "",
+  "address": "Ērģeme",
+  "lat": 57.808057,
+  "lon": 25.821646,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n5273453721",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Zemnieku iela 24, Liepāja",
+  "lat": 56.51722,
+  "lon": 21.021284,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n5338068134",
+  "name": "",
+  "brand": "SIA \"Salaspils mehānisko pakalpojumu centrs\"",
+  "address": "Līvzemes iela 23 k-2, Salaspils",
+  "lat": 56.854907,
+  "lon": 24.355066,
+  "hours": "08:00-19:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n5437807021",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "Jupatovkas iela 4, Rēzekne",
+  "lat": 56.515543,
+  "lon": 27.35319,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n5699339297",
+  "name": "KINGS",
+  "brand": "",
+  "address": "Liepājas iela 30A, Aizpute",
+  "lat": 56.719394,
+  "lon": 21.589229,
+  "hours": "Mo-Su 00:00-24:00",
+  "fuels": []
+ },
+ {
+  "id": "n5764544978",
+  "name": "Kings",
+  "brand": "",
+  "address": "Ģenerāļa Baloža iela 33B, Liepāja",
+  "lat": 56.552572,
+  "lon": 21.028548,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n5782840855",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Zviedru iela 1A, Salaspils",
+  "lat": 56.854179,
+  "lon": 24.325729,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n5851056585",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 55.965577,
+  "lon": 26.282238,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n5910263326",
+  "name": "",
+  "brand": "Akurāteri",
+  "address": "Brīvības iela 292A, Jēkabpils",
+  "lat": 56.50102,
+  "lon": 25.827725,
+  "hours": "24/7",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "n5917943448",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.881025,
+  "lon": 23.961976,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n5984145875",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Buļļu iela 72A, Rīga",
+  "lat": 56.97391,
+  "lon": 24.036391,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n5991398291",
+  "name": "Metro",
+  "brand": "METRO",
+  "address": "Kārļa Ulmaņa gatve 146, Rīga",
+  "lat": 56.946373,
+  "lon": 23.994256,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6001636337",
+  "name": "Virši Eleja",
+  "brand": "Virši",
+  "address": "Lietuvas iela 28, Eleja",
+  "lat": 56.416576,
+  "lon": 23.682613,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n6048787573",
+  "name": "Neste Truck",
+  "brand": "Neste",
+  "address": "Graudu iela 19, Kuldīga",
+  "lat": 56.953278,
+  "lon": 21.991435,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n60575236",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Robežu iela 1, Ventspils",
+  "lat": 57.394147,
+  "lon": 21.615366,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n6090596509",
+  "name": "KOOL Valka",
+  "brand": "KOOL",
+  "address": "Rūjienas iela 31, Valka",
+  "lat": 57.790799,
+  "lon": 26.030455,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6300882959",
+  "name": "",
+  "brand": "",
+  "address": "Smiltenes iela 17, Rauna",
+  "lat": 57.332021,
+  "lon": 25.621635,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6326942489",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Airītes iela 6, Liepāja",
+  "lat": 56.487106,
+  "lon": 21.018163,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6326959444",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Grīzupes iela 3, Liepāja",
+  "lat": 56.544841,
+  "lon": 21.057954,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6683627978",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Bērzkrogs",
+  "lat": 57.279144,
+  "lon": 25.492894,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6696007474",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Graudu iela 19, Kuldīga",
+  "lat": 56.953622,
+  "lon": 21.991217,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6696056988",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Kurzemes iela 40, Ventspils",
+  "lat": 57.39678,
+  "lon": 21.630812,
+  "hours": "08:00-20:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6696722177",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Stendes iela 8, Talsi",
+  "lat": 57.233981,
+  "lon": 22.589085,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698080236",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Jaunceltnes iela 1, Aizkraukle",
+  "lat": 56.613355,
+  "lon": 25.236152,
+  "hours": "Mo-Fr 07:00-19:00; Sa-Su 08:00-17:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698098927",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Rīgas iela 55, Iecava",
+  "lat": 56.603076,
+  "lon": 24.204863,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698128876",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Upmalas iela 6, Bauska",
+  "lat": 56.403285,
+  "lon": 24.198905,
+  "hours": "08:00-20:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698150172",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Rīgas iela 5, Preiļi",
+  "lat": 56.298469,
+  "lon": 26.708627,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698238254",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Dostojevska iela 6, Daugavpils",
+  "lat": 55.865361,
+  "lon": 26.502068,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698857783",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Brīvības iela 19, Gulbene",
+  "lat": 57.163982,
+  "lon": 26.755856,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6698903968",
+  "name": "Latvijas propāna gāze",
+  "brand": "",
+  "address": "Valmieras iela 4, Cēsis",
+  "lat": 57.315563,
+  "lon": 25.279161,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6728287816",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Daugavgrīvas iela 136A, Rīga",
+  "lat": 56.97372,
+  "lon": 24.073698,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6736665825",
+  "name": "Latvijas Nafta",
+  "brand": "",
+  "address": "Jūrkalnes iela 6, Rīga",
+  "lat": 56.946222,
+  "lon": 24.033934,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6744775863",
+  "name": "Pro gāze auto",
+  "brand": "",
+  "address": "Jūrkalnes iela 6B, Jūrmala",
+  "lat": 56.947215,
+  "lon": 23.636787,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6757893935",
+  "name": "",
+  "brand": "Rīgas Satiksme",
+  "address": "Katrīnas dambis 4, Rīga",
+  "lat": 56.968742,
+  "lon": 24.102494,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n6783925802",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Anniņmuižas bulvāris 25A, Rīga",
+  "lat": 56.959679,
+  "lon": 24.018565,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n6783933079",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Jūrmalas gatve 5A, Rīga",
+  "lat": 56.951857,
+  "lon": 24.054536,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n6788869344",
+  "name": "Circle K Iļģuciems",
+  "brand": "Circle K",
+  "address": "Dzirciema iela 40, Rīga",
+  "lat": 56.958507,
+  "lon": 24.052487,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n6788869345",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Daugmale",
+  "lat": 56.821737,
+  "lon": 24.414322,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n6795848010",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.860149,
+  "lon": 24.562841,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n683269206",
+  "name": "Pūces",
+  "brand": "Aiva-29",
+  "address": "",
+  "lat": 56.961233,
+  "lon": 22.619649,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n683434892",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Somersētas iela 11A, Aglona",
+  "lat": 56.135444,
+  "lon": 27.002914,
+  "hours": "7:00-22:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n6920377311",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Brīvības gatve 265, Rīga",
+  "lat": 56.979184,
+  "lon": 24.184437,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n7091922483",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Anniņmuižas bulvāris 75, Rīga",
+  "lat": 56.959021,
+  "lon": 24.011632,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n7453603214",
+  "name": "",
+  "brand": "",
+  "address": "Lielā iela 81, Mērsrags",
+  "lat": 57.348312,
+  "lon": 23.106556,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n7453751775",
+  "name": "Lateva",
+  "brand": "",
+  "address": "Kaltene",
+  "lat": 57.449874,
+  "lon": 22.889368,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n7506018346",
+  "name": "Pro Gāze Auto",
+  "brand": "",
+  "address": "Mīlgrāvja iela 16B, Rīga",
+  "lat": 57.029537,
+  "lon": 24.138818,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n7528951585",
+  "name": "KOOL Lubāna",
+  "brand": "KOOL",
+  "address": "Stacijas iela 16, Lubāna",
+  "lat": 56.905658,
+  "lon": 26.707902,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n7529214022",
+  "name": "",
+  "brand": "",
+  "address": "Ceļinieku iela 1, Alsunga",
+  "lat": 56.975055,
+  "lon": 21.563394,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n7613437894",
+  "name": "Virši Ugāle",
+  "brand": "Virši",
+  "address": "Ugāle",
+  "lat": 57.274452,
+  "lon": 22.019649,
+  "hours": "Mo-Su 06:00-23:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n7653215897",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.387885,
+  "lon": 24.429575,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n7792275721",
+  "name": "Ingrīda",
+  "brand": "",
+  "address": "Varšavas iela 17A, Daugavpils",
+  "lat": 55.874179,
+  "lon": 26.534084,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n7984699354",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Tēviņi",
+  "lat": 56.488745,
+  "lon": 27.314306,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n804380669",
+  "name": "Laja",
+  "brand": "",
+  "address": "Rūpniecības iela 49A, Madona",
+  "lat": 56.85919,
+  "lon": 26.231521,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n8107174418",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Stacijas iela 13B, Rēzekne",
+  "lat": 56.518779,
+  "lon": 27.347357,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n818760847",
+  "name": "",
+  "brand": "",
+  "address": "Raiņa iela 30, Auce",
+  "lat": 56.460186,
+  "lon": 22.893998,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n835740054",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 57.702917,
+  "lon": 25.164372,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n8370261117",
+  "name": "Kool",
+  "brand": "",
+  "address": "Tīraines iela 5D, Rīga",
+  "lat": 56.889301,
+  "lon": 24.076827,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n8592898370",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Rīgas iela 11A, Ogre",
+  "lat": 56.812614,
+  "lon": 24.600945,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n860246279",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "Cempu iela 12, Valmiera",
+  "lat": 57.518982,
+  "lon": 25.453717,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n860282319",
+  "name": "Latvijas Propāna gāze",
+  "brand": "Latvijas Propāna gāze",
+  "address": "",
+  "lat": 57.006049,
+  "lon": 24.291772,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "n8671607164",
+  "name": "Savi",
+  "brand": "",
+  "address": "Vecpūņas",
+  "lat": 57.349352,
+  "lon": 22.502171,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n8773860824",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Katoļu iela 4, Rīga",
+  "lat": 56.940766,
+  "lon": 24.137954,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98"
+  ]
+ },
+ {
+  "id": "n883069874",
+  "name": "Kool Usma",
+  "brand": "Kool",
+  "address": "",
+  "lat": 57.246801,
+  "lon": 22.172113,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n890849761",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Brīvības iela 174, Liepāja",
+  "lat": 56.535869,
+  "lon": 21.069026,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n8910676968",
+  "name": "Gotika",
+  "brand": "",
+  "address": "",
+  "lat": 57.516976,
+  "lon": 24.664708,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n893459232",
+  "name": "",
+  "brand": "Latvijas Nafta",
+  "address": "",
+  "lat": 56.531858,
+  "lon": 25.823589,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n8972891038",
+  "name": "KOOL",
+  "brand": "KOOL",
+  "address": "Dzelzavas iela 36, Rīga",
+  "lat": 56.960674,
+  "lon": 24.174137,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n900927591",
+  "name": "",
+  "brand": "DDUS",
+  "address": "",
+  "lat": 57.047773,
+  "lon": 22.756644,
+  "hours": "16:00-22:00",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "n908083956",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "",
+  "lat": 56.978064,
+  "lon": 24.034611,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9114837782",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Kārļa Ulmaņa gatve 135, Rīga",
+  "lat": 56.938472,
+  "lon": 23.999795,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9114837794",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Valgales iela 1, Rīga",
+  "lat": 56.939142,
+  "lon": 24.001595,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9133144866",
+  "name": "",
+  "brand": "",
+  "address": "Vārme",
+  "lat": 56.868053,
+  "lon": 22.233329,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9161075763",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Biķernieku iela 121A, Rīga",
+  "lat": 56.958387,
+  "lon": 24.233699,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9178333391",
+  "name": "Dzirnas",
+  "brand": "",
+  "address": "Ieriķi",
+  "lat": 57.208705,
+  "lon": 25.170587,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9178972939",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Brīvības gatve 203, Rīga",
+  "lat": 56.97403,
+  "lon": 24.168148,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9190133483",
+  "name": "Ingrida",
+  "brand": "",
+  "address": "Stacijas iela 48B, Daugavpils",
+  "lat": 55.878679,
+  "lon": 26.522169,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9197797444",
+  "name": "Ūdeņraža uzpildes stacija",
+  "brand": "H2Nodes",
+  "address": "Vienības gatve 6, Rīga",
+  "lat": 56.933822,
+  "lon": 24.096282,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n9207762945",
+  "name": "Kings",
+  "brand": "",
+  "address": "Brīvības iela 45A, Vaiņode",
+  "lat": 56.422094,
+  "lon": 21.872138,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9219858712",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kalnciema iela 88, Rīga",
+  "lat": 56.937432,
+  "lon": 24.048013,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n9219858713",
+  "name": "MC Stende",
+  "brand": "",
+  "address": "Stacijas iela 2, Stende",
+  "lat": 57.144796,
+  "lon": 22.535461,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9219901378",
+  "name": "",
+  "brand": "Virši",
+  "address": "Dzelmes",
+  "lat": 56.642687,
+  "lon": 24.914956,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9228416797",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.887896,
+  "lon": 21.175375,
+  "hours": "",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9273406128",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Ceraukste",
+  "lat": 56.365154,
+  "lon": 24.279856,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9297764511",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Ventspils šoseja 70 k-2, Jūrmala",
+  "lat": 56.930542,
+  "lon": 23.58792,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n9328331415",
+  "name": "Virši Tirza, DUS",
+  "brand": "Virši",
+  "address": "Tirza",
+  "lat": 57.139491,
+  "lon": 26.405187,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9437534629",
+  "name": "DUS \"Daugavpils 2\"",
+  "brand": "AS \"VIADA Baltija\"",
+  "address": "Vidzemes iela 1D, Daugavpils",
+  "lat": 55.894648,
+  "lon": 26.520946,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n9558909390",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Kārļa Ulmaņa gatve 162, Rīga",
+  "lat": 56.949594,
+  "lon": 23.98706,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n9702810088",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Stacijas iela 97A, Daugavpils",
+  "lat": 55.876259,
+  "lon": 26.524146,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9820126481",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.483636,
+  "lon": 27.354249,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9848019452",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.662751,
+  "lon": 24.896823,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "n9868843673",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Krasta iela 78, Rīga",
+  "lat": 56.926015,
+  "lon": 24.16176,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9886923426",
+  "name": "Neste Annenieki",
+  "brand": "Neste",
+  "address": "Annenieki",
+  "lat": 56.67286,
+  "lon": 23.090865,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "n9890487700",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Valdeķu iela 34, Rīga",
+  "lat": 56.91025,
+  "lon": 24.09617,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "n9927543500",
+  "name": "Virši Roja",
+  "brand": "Virši",
+  "address": "Selgas iela 70, Roja",
+  "lat": 57.497406,
+  "lon": 22.821313,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "n9982106335",
+  "name": "Ingrid A",
+  "brand": "Ingrid A",
+  "address": "Rīgas iela 4A, Preiļi",
+  "lat": 56.299127,
+  "lon": 26.708627,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1023547511",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.932995,
+  "lon": 23.202588,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w102902631",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Jūrmalas gatve 46B, Rīga",
+  "lat": 56.951831,
+  "lon": 24.034618,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1030178561",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.399413,
+  "lon": 23.679513,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1042628311",
+  "name": "",
+  "brand": "Astarte",
+  "address": "",
+  "lat": 56.337942,
+  "lon": 25.560504,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w104836796",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Mārupes iela 57, Rīga",
+  "lat": 56.926777,
+  "lon": 24.078434,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w105110116",
+  "name": "Gotika auto",
+  "brand": "",
+  "address": "Staiceles iela 3, Jūrmala",
+  "lat": 56.954813,
+  "lon": 23.633902,
+  "hours": "Mo-Su 00:00-24:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w105127508",
+  "name": "Latvijas nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Talsu šoseja 1, Jūrmala",
+  "lat": 56.956603,
+  "lon": 23.634988,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w105131783",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.964008,
+  "lon": 23.604096,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w105136147",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Brīvības gatve 255, Rīga",
+  "lat": 56.978252,
+  "lon": 24.181995,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w105658640",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Dzelzavas iela 5, Rīga",
+  "lat": 56.964536,
+  "lon": 24.167862,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1066979734",
+  "name": "",
+  "brand": "Astarte",
+  "address": "Jaunsaimnieki",
+  "lat": 56.282348,
+  "lon": 26.742157,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1069436964",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Vidlauku iela 1, Stapriņi",
+  "lat": 57.069064,
+  "lon": 24.316727,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1069437769",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.933876,
+  "lon": 23.201588,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1074122443",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Jaunsaimnieki",
+  "lat": 56.276186,
+  "lon": 26.718978,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1076155258",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Krasta iela 50, Rīga",
+  "lat": 56.933514,
+  "lon": 24.145864,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1085968711",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.941142,
+  "lon": 24.021458,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1090223108",
+  "name": "Bērzkalni",
+  "brand": "",
+  "address": "",
+  "lat": 56.397402,
+  "lon": 24.200018,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1095619525",
+  "name": "Euro Gas",
+  "brand": "",
+  "address": "",
+  "lat": 56.957456,
+  "lon": 23.997025,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1100580542",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.773393,
+  "lon": 24.241609,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1106958284",
+  "name": "Straujupīte",
+  "brand": "Straujupīte",
+  "address": "Krustpils iela 6A, Rīga",
+  "lat": 56.925096,
+  "lon": 24.187138,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1108471790",
+  "name": "",
+  "brand": "KOOL",
+  "address": "Dzelzavas iela 116, Rīga",
+  "lat": 56.952624,
+  "lon": 24.215373,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1119221771",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Cēsu iela 30, Limbaži",
+  "lat": 57.512559,
+  "lon": 24.728003,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1119706630",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Krūzes iela 53, Rīga",
+  "lat": 56.928624,
+  "lon": 24.06243,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1130752931",
+  "name": "Viada",
+  "brand": "",
+  "address": "",
+  "lat": 56.99783,
+  "lon": 24.270672,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1132801185",
+  "name": "Lateva",
+  "brand": "",
+  "address": "",
+  "lat": 57.232609,
+  "lon": 22.567527,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1148146222",
+  "name": "",
+  "brand": "",
+  "address": "Ganību iela 22, Kuldīga",
+  "lat": 56.95821,
+  "lon": 21.991799,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1156050589",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "Ūdens iela 29, Rīga",
+  "lat": 56.957549,
+  "lon": 24.071631,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1160756085",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.860421,
+  "lon": 26.2274,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1161973534",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.342223,
+  "lon": 26.180354,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1163105884",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.142852,
+  "lon": 24.843148,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w117031664",
+  "name": "Pro Gāze auto",
+  "brand": "",
+  "address": "Buļļu iela 2A, Rīga",
+  "lat": 56.959026,
+  "lon": 24.068695,
+  "hours": "07:00-23:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1178260890",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Miera iela 18, Jelgava",
+  "lat": 56.628261,
+  "lon": 23.754078,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1181332167",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Atmodas iela 21B, Jelgava",
+  "lat": 56.651977,
+  "lon": 23.690756,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1185448160",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Cukura iela 29, Liepāja",
+  "lat": 56.544977,
+  "lon": 21.05417,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1192166024",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Juglas iela 16C, Rīga",
+  "lat": 56.976466,
+  "lon": 24.255405,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1207110418",
+  "name": "Virši Olaine 2",
+  "brand": "Virši",
+  "address": "Jaunolaine",
+  "lat": 56.795243,
+  "lon": 23.969704,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w121221739",
+  "name": "Neste Liepāja",
+  "brand": "Neste",
+  "address": "Raiņa iela 2, Liepāja",
+  "lat": 56.515775,
+  "lon": 21.014172,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w121221740",
+  "name": "Neste Liepāja II",
+  "brand": "Neste",
+  "address": "Kārļa Zāles laukums 7, Liepāja",
+  "lat": 56.511812,
+  "lon": 21.018563,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w121256609",
+  "name": "Viada \"Liepāja 1\"",
+  "brand": "Viada",
+  "address": "Krūmu iela 56, Liepāja",
+  "lat": 56.534274,
+  "lon": 21.012831,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w121481135",
+  "name": "Kool",
+  "brand": "",
+  "address": "",
+  "lat": 56.947559,
+  "lon": 24.201571,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w121535918",
+  "name": "Viada Liepāja 4",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.520221,
+  "lon": 21.00617,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1216262739",
+  "name": "VIADA 3",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.675547,
+  "lon": 23.772061,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1233656522",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Cesvaines iela 10, Madona",
+  "lat": 56.859245,
+  "lon": 26.229442,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1234412910",
+  "name": "LPG Autogāze",
+  "brand": "",
+  "address": "",
+  "lat": 56.860724,
+  "lon": 26.228965,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1234412919",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rūpniecības iela 47A, Madona",
+  "lat": 56.860406,
+  "lon": 26.227284,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1234456866",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Rūpniecības iela 19, Madona",
+  "lat": 56.85889,
+  "lon": 26.205937,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1235479397",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Nītaures iela 22, Sigulda",
+  "lat": 57.150293,
+  "lon": 24.877921,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1236854043",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Lietuvas šoseja 72, Jelgava",
+  "lat": 56.624246,
+  "lon": 23.724112,
+  "hours": "06:00-22:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1236854059",
+  "name": "Virši Jelgava",
+  "brand": "Virši",
+  "address": "Lietuvas šoseja 70, Jelgava",
+  "lat": 56.625762,
+  "lon": 23.724259,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1242438404",
+  "name": "Virši Olaine",
+  "brand": "Virši",
+  "address": "Jaunolaine",
+  "lat": 56.795734,
+  "lon": 23.974703,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1248831971",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.857989,
+  "lon": 24.563825,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1252548089",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Satekles iela 2, Rīga",
+  "lat": 56.947409,
+  "lon": 24.128728,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w125335691",
+  "name": "KOOL Madona",
+  "brand": "KOOL",
+  "address": "Saules iela 46, Madona",
+  "lat": 56.861091,
+  "lon": 26.228965,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w125347564",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.85908,
+  "lon": 26.231249,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1254898427",
+  "name": "Kings",
+  "brand": "",
+  "address": "",
+  "lat": 56.433898,
+  "lon": 21.590316,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1254899032",
+  "name": "Viada",
+  "brand": "",
+  "address": "Audriņi",
+  "lat": 56.59013,
+  "lon": 27.24283,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1255217288",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Viskaļu iela 2A, Rīga",
+  "lat": 56.983609,
+  "lon": 24.182733,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1255604455",
+  "name": "Latvijas gāze",
+  "brand": "",
+  "address": "Nometņu iela 3, Salaspils",
+  "lat": 56.856657,
+  "lon": 24.322967,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1255606820",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Vidzemes šoseja 4, Sigulda",
+  "lat": 57.14207,
+  "lon": 24.843612,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1257261997",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.574079,
+  "lon": 25.224913,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1271682153",
+  "name": "KOOL",
+  "brand": "KOOL",
+  "address": "Dārzciema iela 127, Rīga",
+  "lat": 56.933197,
+  "lon": 24.182529,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w127168352",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vecā Biķernieku iela 1, Rīga",
+  "lat": 56.95836,
+  "lon": 24.239255,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1271928176",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Ķīšezera iela 31, Rīga",
+  "lat": 56.993683,
+  "lon": 24.173515,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1281153010",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Zemgales iela 1A, Olaine",
+  "lat": 56.791594,
+  "lon": 23.947057,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1285117014",
+  "name": "Virši Babīte",
+  "brand": "Virši",
+  "address": "Spilve",
+  "lat": 56.958113,
+  "lon": 23.95965,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1285122283",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Skulmes iela 5, Mālpils",
+  "lat": 57.012307,
+  "lon": 24.965769,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1287594282",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.4947,
+  "lon": 25.877729,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1287950054",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Lubānas iela 119A, Rīga",
+  "lat": 56.932196,
+  "lon": 24.202889,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1290297135",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Brīvības gatve 481, Berģi",
+  "lat": 57.004427,
+  "lon": 24.287027,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1293078071",
+  "name": "",
+  "brand": "",
+  "address": "Vienības gatve 179, Rīga",
+  "lat": 56.893132,
+  "lon": 24.075073,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w129369995",
+  "name": "",
+  "brand": "RNS D",
+  "address": "Catlakši",
+  "lat": 56.048287,
+  "lon": 26.728129,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w129453614",
+  "name": "Ekogāze",
+  "brand": "",
+  "address": "",
+  "lat": 56.94311,
+  "lon": 24.25143,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1294774058",
+  "name": "Circle K \"Apvedceļš\"",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.943948,
+  "lon": 24.380366,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1294868090",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Saurieši",
+  "lat": 56.919075,
+  "lon": 24.340422,
+  "hours": "PH,Mo-Su 00:00-24:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1296633069",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Katlakalna iela 16, Rīga",
+  "lat": 56.931022,
+  "lon": 24.199539,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1296733278",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Līvzemes iela 40, Salaspils",
+  "lat": 56.847561,
+  "lon": 24.36051,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1304459000",
+  "name": "Virši Nākotne",
+  "brand": "Virši",
+  "address": "Nākotne",
+  "lat": 56.622389,
+  "lon": 23.447235,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1304805071",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Lauvas iela 10, Rīga",
+  "lat": 56.941799,
+  "lon": 24.155551,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1305375338",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Ragana",
+  "lat": 57.179101,
+  "lon": 24.715569,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w130994161",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.670719,
+  "lon": 23.761692,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w131673304",
+  "name": "Gotika",
+  "brand": "Gotika",
+  "address": "Krustabaznīcas iela 10, Rīga",
+  "lat": 56.984904,
+  "lon": 24.19238,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1319632935",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.99788,
+  "lon": 24.116412,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w132257418",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 57.133962,
+  "lon": 24.781923,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1322913891",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Granīta iela 7A, Rīga",
+  "lat": 56.912422,
+  "lon": 24.217048,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1322944905",
+  "name": "KOOL Olerex",
+  "brand": "",
+  "address": "Strengu iela 2, Rīga",
+  "lat": 56.891121,
+  "lon": 24.223256,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w132303325",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Brīvības gatve 250, Rīga",
+  "lat": 56.974907,
+  "lon": 24.173636,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1324134043",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.801473,
+  "lon": 24.868504,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1329395745",
+  "name": "VIADA 2",
+  "brand": "Viada",
+  "address": "Lietuvas šoseja 2B, Jelgava",
+  "lat": 56.636272,
+  "lon": 23.727638,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1329900510",
+  "name": "Astare",
+  "brand": "",
+  "address": "Stukmaņi",
+  "lat": 56.59938,
+  "lon": 25.650557,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w133125131",
+  "name": "Circle K Jelgava 1",
+  "brand": "Circle K",
+  "address": "Akadēmijas iela 20, Jelgava",
+  "lat": 56.647551,
+  "lon": 23.730171,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w133336388",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Pērnavas iela 7, Rīga",
+  "lat": 56.964317,
+  "lon": 24.15048,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1333704005",
+  "name": "",
+  "brand": "",
+  "address": "Ventas iela 3, Skrunda",
+  "lat": 56.672753,
+  "lon": 22.021113,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w133875440",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Brīvības gatve 386, Rīga",
+  "lat": 56.986542,
+  "lon": 24.219939,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1343709936",
+  "name": "Virši Apvedceļš",
+  "brand": "Virši",
+  "address": "Ķekava",
+  "lat": 56.81036,
+  "lon": 24.203039,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1345996967",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "",
+  "lat": 57.182683,
+  "lon": 26.737257,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1349614541",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "",
+  "lat": 56.339413,
+  "lon": 26.179708,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1351651222",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Mūkusalas iela 75, Rīga",
+  "lat": 56.921831,
+  "lon": 24.108227,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1353771527",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Krasta iela 70, Rīga",
+  "lat": 56.928549,
+  "lon": 24.15662,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1353771528",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Krasta iela 93, Rīga",
+  "lat": 56.929533,
+  "lon": 24.152385,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1354278826",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Valdeķu iela 35, Rīga",
+  "lat": 56.911295,
+  "lon": 24.095301,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1356980855",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Jāņavārtu iela 21, Rīga",
+  "lat": 56.923617,
+  "lon": 24.188227,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w135805295",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.971202,
+  "lon": 24.134286,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1361901551",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.772932,
+  "lon": 24.241907,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1365540878",
+  "name": "Astarte",
+  "brand": "",
+  "address": "Birži",
+  "lat": 56.405871,
+  "lon": 25.773272,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1367934265",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kurbada iela 8, Rīga",
+  "lat": 56.947536,
+  "lon": 24.136781,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w137268510",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Latgales iela 440, Rīga",
+  "lat": 56.893297,
+  "lon": 24.217829,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98"
+  ]
+ },
+ {
+  "id": "w1380616679",
+  "name": "Virši Brankstūri",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.657507,
+  "lon": 23.809907,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w139932687",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Tvaika iela 2A, Rīga",
+  "lat": 56.993485,
+  "lon": 24.122092,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w140143776",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.611569,
+  "lon": 25.250276,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1414403422",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Sigulda",
+  "lat": 57.138055,
+  "lon": 24.824247,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1419111941",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Mūkusalas iela 78, Rīga",
+  "lat": 56.916451,
+  "lon": 24.118947,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w142028451",
+  "name": "Virši",
+  "brand": "Virši-A",
+  "address": "Brīvības gatve 297, Rīga",
+  "lat": 56.981461,
+  "lon": 24.192463,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1421982418",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Biķernieku iela 115A, Rīga",
+  "lat": 56.959097,
+  "lon": 24.231064,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1421983244",
+  "name": "KOOL",
+  "brand": "",
+  "address": "",
+  "lat": 56.90657,
+  "lon": 24.082392,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1442878137",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vienības gatve 162A, Rīga",
+  "lat": 56.90591,
+  "lon": 24.083739,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w144460225",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Rīgas gatve 65, Ādaži",
+  "lat": 57.089696,
+  "lon": 24.314153,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1450119136",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Lubānas iela 102A, Rīga",
+  "lat": 56.935608,
+  "lon": 24.222808,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1451022981",
+  "name": "KOOL Smiltene",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.387642,
+  "lon": 25.97379,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1451026147",
+  "name": "KOOL Sigulda",
+  "brand": "KOOL",
+  "address": "Vidzemes šoseja 69, Sigulda",
+  "lat": 57.148558,
+  "lon": 24.869661,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1451028360",
+  "name": "KOOL Strenči",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.625592,
+  "lon": 25.671698,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1451028582",
+  "name": "KOOL Aloja",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.758082,
+  "lon": 24.86909,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1451028666",
+  "name": "KOOL Rūjiena",
+  "brand": "KOOL",
+  "address": "Ganību iela 11, Rūjiena",
+  "lat": 57.898132,
+  "lon": 25.323271,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1451076593",
+  "name": "KOOL Taurene",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.160655,
+  "lon": 25.665188,
+  "hours": "",
+  "fuels": [
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1451077614",
+  "name": "KOOL Ērgļi",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 56.899077,
+  "lon": 25.6491,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1451081567",
+  "name": "KOOL Gulbene",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.181741,
+  "lon": 26.750979,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w145485483",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Salaspils iela 4A, Rīga",
+  "lat": 56.922649,
+  "lon": 24.179837,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1455886376",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Dzelzavas iela 60, Rīga",
+  "lat": 56.957486,
+  "lon": 24.183996,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1456236682",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 55.894684,
+  "lon": 26.545621,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1456890955",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Zirņu iela 20, Kuldīga",
+  "lat": 56.957236,
+  "lon": 21.985662,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1456952910",
+  "name": "RNS-D",
+  "brand": "",
+  "address": "Stacijas iela 22, Cesvaine",
+  "lat": 56.954763,
+  "lon": 26.324624,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1469730037",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.6151,
+  "lon": 25.235919,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w147156838",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Duntes iela 15, Rīga",
+  "lat": 56.981695,
+  "lon": 24.135664,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1475219692",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.860094,
+  "lon": 24.562515,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1487120155",
+  "name": "KOOL",
+  "brand": "",
+  "address": "Laimdotas iela 23, Lielvārde",
+  "lat": 56.716494,
+  "lon": 24.826866,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w148771702",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 57.849724,
+  "lon": 24.353565,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1492430904",
+  "name": "KOOL Jūrmalas šoseja",
+  "brand": "KOOL",
+  "address": "Piņķi",
+  "lat": 56.955611,
+  "lon": 23.91838,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w149509745",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Pērnavas iela 78, Rīga",
+  "lat": 56.950465,
+  "lon": 24.153582,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1500238302",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "",
+  "address": "Kandavas iela 17A, Tukums",
+  "lat": 56.962605,
+  "lon": 23.123548,
+  "hours": "07:00-20:00",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1501552433",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Ziepniekkalna iela 20, Rīga",
+  "lat": 56.909811,
+  "lon": 24.127566,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w151543275",
+  "name": "DUS Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Uriekstes iela 3A, Rīga",
+  "lat": 56.988446,
+  "lon": 24.117865,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w151676253",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Gunāra Astras iela 10, Rīga",
+  "lat": 56.950492,
+  "lon": 24.186712,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w152286279",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Latgales iela 450K, Rīga",
+  "lat": 56.883032,
+  "lon": 24.242262,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w152286401",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.877898,
+  "lon": 24.25714,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w152292411",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Dārzciema iela 69, Rīga",
+  "lat": 56.940126,
+  "lon": 24.182989,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w153012926",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Zviedru iela 1C, Salaspils",
+  "lat": 56.851425,
+  "lon": 24.334129,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w153090207",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Nometņu iela 1, Salaspils",
+  "lat": 56.856512,
+  "lon": 24.322083,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w153130828",
+  "name": "Latvijas propāna gāze",
+  "brand": "",
+  "address": "Piedrujas iela 24, Rīga",
+  "lat": 56.934919,
+  "lon": 24.175728,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w153131223",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Granīta iela 13A, Rumbula",
+  "lat": 56.913443,
+  "lon": 24.237573,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w153135163",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Augusta Deglava iela 164C, Rīga",
+  "lat": 56.942836,
+  "lon": 24.229622,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w153918648",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.810062,
+  "lon": 24.246866,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w153918652",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Rīgas iela 107, Ķekava",
+  "lat": 56.821519,
+  "lon": 24.246142,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w154081163",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Dzelzavas iela 14, Rīga",
+  "lat": 56.96297,
+  "lon": 24.169334,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w1545851287",
+  "name": "Priede",
+  "brand": "",
+  "address": "",
+  "lat": 56.685828,
+  "lon": 22.49401,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1548062871",
+  "name": "Gotika auto",
+  "brand": "SIA \"Gotika auto\"",
+  "address": "",
+  "lat": 56.565229,
+  "lon": 23.959832,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1551244514",
+  "name": "Intergaz",
+  "brand": "InterGAZ",
+  "address": "Neretas iela 28, Jēkabpils",
+  "lat": 56.487316,
+  "lon": 25.882583,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1553764884",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.067151,
+  "lon": 22.816986,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1553955870",
+  "name": "Pienava",
+  "brand": "",
+  "address": "Pienava",
+  "lat": 56.741512,
+  "lon": 23.245725,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1553956086",
+  "name": "Viada Broceni",
+  "brand": "Viada",
+  "address": "Brocēni",
+  "lat": 56.683276,
+  "lon": 22.569069,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1553956793",
+  "name": "Virši Tērvete",
+  "brand": "Virši",
+  "address": "Tērvete",
+  "lat": 56.476914,
+  "lon": 23.391751,
+  "hours": "",
+  "fuels": [
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1554270014",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kārļa Ulmaņa gatve 127, Mārupe",
+  "lat": 56.928253,
+  "lon": 24.017583,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1554280718",
+  "name": "KOOL",
+  "brand": "KOOL",
+  "address": "Mazcenu aleja 20B, Jaunmārupe",
+  "lat": 56.883551,
+  "lon": 23.933035,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1554557352",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Mūkusalas iela 59, Rīga",
+  "lat": 56.929385,
+  "lon": 24.106483,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1554558764",
+  "name": "Straujupīte",
+  "brand": "Straujupīte",
+  "address": "Daugavgrīvas iela 29, Rīga",
+  "lat": 56.950485,
+  "lon": 24.073186,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1554561012",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Liepnieku iela 1, Brocēni",
+  "lat": 56.685487,
+  "lon": 22.564982,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w1556612150",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Dubultu prospekts 42A, Jūrmala",
+  "lat": 56.966749,
+  "lon": 23.763301,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w1556614443",
+  "name": "KOOL Piņķi",
+  "brand": "KOOL",
+  "address": "Piņķi",
+  "lat": 56.934464,
+  "lon": 23.916856,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w1558762050",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.912433,
+  "lon": 24.12298,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w156611760",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Viestura iela 21, Jūrmala",
+  "lat": 56.975201,
+  "lon": 23.857467,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w157034702",
+  "name": "Neste",
+  "brand": "",
+  "address": "",
+  "lat": 56.92818,
+  "lon": 24.051954,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w161368431",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Kuršu iela 1, Ulbroka",
+  "lat": 56.94371,
+  "lon": 24.258767,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w161794232",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Džutas iela 16, Rīga",
+  "lat": 56.982084,
+  "lon": 24.183549,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w165397658",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.89962,
+  "lon": 26.129488,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w167777388",
+  "name": "",
+  "brand": "",
+  "address": "Daugavpils iela 55, Ogre",
+  "lat": 56.794438,
+  "lon": 24.631238,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w170036555",
+  "name": "LPG",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "",
+  "lat": 56.519516,
+  "lon": 27.339634,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w170040936",
+  "name": "Neste",
+  "brand": "Neste Latvija",
+  "address": "Atbrīvošanas aleja 146, Rēzekne",
+  "lat": 56.516434,
+  "lon": 27.337272,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w170042259",
+  "name": "LPG",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "",
+  "lat": 56.535604,
+  "lon": 27.34707,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w175868384",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.912475,
+  "lon": 24.12284,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w176255914",
+  "name": "Mc",
+  "brand": "",
+  "address": "Lapmežciems",
+  "lat": 56.992266,
+  "lon": 23.522345,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w176865500",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Meža iela 30, Tukums",
+  "lat": 56.970269,
+  "lon": 23.168542,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w176865571",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Kurzemes iela 7A, Tukums",
+  "lat": 56.970605,
+  "lon": 23.157533,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w177032995",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Zemnieku iela 58, Liepāja",
+  "lat": 56.521457,
+  "lon": 21.027051,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w177033031",
+  "name": "Kings",
+  "brand": "",
+  "address": "Kapsēde",
+  "lat": 56.587114,
+  "lon": 21.136277,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w177033033",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Cukura iela 3, Liepāja",
+  "lat": 56.534458,
+  "lon": 21.055825,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w179749313",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.665521,
+  "lon": 23.805989,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w180324711",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Rīgas iela 1, Līvāni",
+  "lat": 56.339137,
+  "lon": 26.179648,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w180803540",
+  "name": "",
+  "brand": "",
+  "address": "Trikāta",
+  "lat": 57.54554,
+  "lon": 25.712652,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w181836562",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Katrīnas dambis 35, Rīga",
+  "lat": 56.974204,
+  "lon": 24.10282,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w184328974",
+  "name": "Astarte",
+  "brand": "",
+  "address": "Ķeguma prospekts 1A, Ķegums",
+  "lat": 56.744955,
+  "lon": 24.719405,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w184805884",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Rīgas iela 2, Valle",
+  "lat": 56.510795,
+  "lon": 24.722254,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w185302541",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.376149,
+  "lon": 26.163622,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w187990784",
+  "name": "Gotika auto",
+  "brand": "",
+  "address": "Zemīte",
+  "lat": 56.924077,
+  "lon": 22.791233,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w191364231",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.988036,
+  "lon": 24.130516,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w196306321",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Satiksmes iela 29, Jelgava",
+  "lat": 56.655654,
+  "lon": 23.69784,
+  "hours": "07:00-22:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w197907765",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Krasta iela 3, Balvi",
+  "lat": 57.138734,
+  "lon": 27.257803,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w200480401",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Vienības iela 3, Jēkabpils",
+  "lat": 56.494666,
+  "lon": 25.878042,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w200957385",
+  "name": "Zemgales gāze",
+  "brand": "Zemgales gāze",
+  "address": "",
+  "lat": 56.637422,
+  "lon": 23.703836,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w203243914",
+  "name": "Madliena",
+  "brand": "SIA Madliena 2",
+  "address": "",
+  "lat": 56.848184,
+  "lon": 25.155365,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w203414397",
+  "name": "",
+  "brand": "Straujupīte",
+  "address": "Ādaži",
+  "lat": 57.099371,
+  "lon": 24.312633,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w208829778",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Vienības gatve 105, Rīga",
+  "lat": 56.909534,
+  "lon": 24.0847,
+  "hours": "Mo-Su,PH 00:00-00:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w210669136",
+  "name": "KOOL",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.052741,
+  "lon": 24.154713,
+  "hours": "Mo-Su 05:00-24:00",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w211888951",
+  "name": "Virši Tukums 2",
+  "brand": "Virši",
+  "address": "Kuldīgas iela 69, Tukums",
+  "lat": 56.950447,
+  "lon": 23.118864,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w220965927",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Andreja Saharova iela 10, Rīga",
+  "lat": 56.934875,
+  "lon": 24.202848,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w221429174",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Valdeķu iela 35, Rīga",
+  "lat": 56.911352,
+  "lon": 24.095339,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w224255416",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rīgas gatve 5A, Ādaži",
+  "lat": 57.0705,
+  "lon": 24.320188,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w226115295",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 57.167637,
+  "lon": 26.011091,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w226345105",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Abavas iela 4, Kandava",
+  "lat": 57.035191,
+  "lon": 22.78116,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w227623100",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Ziepniekkalna iela 20, Rīga",
+  "lat": 56.910003,
+  "lon": 24.127649,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w228248250",
+  "name": "Pūķis",
+  "brand": "",
+  "address": "Nītaure",
+  "lat": 57.07169,
+  "lon": 25.19384,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w229715560",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Krasta iela 68, Rīga",
+  "lat": 56.930025,
+  "lon": 24.154523,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w231852846",
+  "name": "KOOL Inčukalna",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.113164,
+  "lon": 24.62309,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w231940986",
+  "name": "Gotika Auto",
+  "brand": "",
+  "address": "Cukura iela 1A, Liepāja",
+  "lat": 56.533663,
+  "lon": 21.056776,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w235350262",
+  "name": "VIADA \"Grobiņa\"",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.536257,
+  "lon": 21.14346,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w236622027",
+  "name": "Rietumu Nafta",
+  "brand": "",
+  "address": "Ganību iela 31, Kuldīga",
+  "lat": 56.958717,
+  "lon": 21.989912,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w236625097",
+  "name": "",
+  "brand": "",
+  "address": "Lapegļu iela 1, Kuldīga",
+  "lat": 56.9768,
+  "lon": 21.951483,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w236625808",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Graudu iela 9, Kuldīga",
+  "lat": 56.958767,
+  "lon": 21.986075,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w238434527",
+  "name": "Circle K Kuldīga",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.958259,
+  "lon": 21.991796,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w238818579",
+  "name": "Neste",
+  "brand": "",
+  "address": "",
+  "lat": 56.966531,
+  "lon": 21.957636,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w241893194",
+  "name": "Virši-A",
+  "brand": "",
+  "address": "",
+  "lat": 56.368628,
+  "lon": 25.003813,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w245122517",
+  "name": "Virši veikals",
+  "brand": "Virši",
+  "address": "",
+  "lat": 57.039013,
+  "lon": 22.906044,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w246126919",
+  "name": "Gotika auto",
+  "brand": "",
+  "address": "",
+  "lat": 56.843243,
+  "lon": 23.040333,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w248351247",
+  "name": "Oktans",
+  "brand": "Oktans",
+  "address": "",
+  "lat": 56.615873,
+  "lon": 23.272054,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w27263499",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Rūpniecības iela 4, Ventspils",
+  "lat": 57.38524,
+  "lon": 21.585574,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w288230491",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.064199,
+  "lon": 25.8077,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w292151346",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.645904,
+  "lon": 22.473152,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w301440745",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Brīvības iela 176A, Rīga",
+  "lat": 56.966243,
+  "lon": 24.145623,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w30420025",
+  "name": "",
+  "brand": "Ekogāze",
+  "address": "Ciema iela 3, Rīga",
+  "lat": 56.948358,
+  "lon": 23.987508,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w305596110",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Ganību iela 180, Liepāja",
+  "lat": 56.48534,
+  "lon": 21.015306,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w305598482",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "Flotes iela 9, Liepāja",
+  "lat": 56.523413,
+  "lon": 21.006347,
+  "hours": "Mo-Su 06:00-22:00",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w308584034",
+  "name": "KOOL Mazblīdene",
+  "brand": "",
+  "address": "",
+  "lat": 56.647165,
+  "lon": 22.854107,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w308892116",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "Kuldīgas iela 1, Rīga",
+  "lat": 56.95387,
+  "lon": 24.068943,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w31716157",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Zaļā iela 10, Bauska",
+  "lat": 56.405983,
+  "lon": 24.196776,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w33342506",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Gaigalas iela 19A, Rīga",
+  "lat": 57.02935,
+  "lon": 24.046788,
+  "hours": "00:00-24:00",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w337109056",
+  "name": "",
+  "brand": "",
+  "address": "Jūras iela 116, Engure",
+  "lat": 57.171225,
+  "lon": 23.220322,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w338320577",
+  "name": "MC",
+  "brand": "",
+  "address": "Talsu iela 23, Dundaga",
+  "lat": 57.499434,
+  "lon": 22.353908,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w34563772",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rīgas iela 24, Ķekava",
+  "lat": 56.831351,
+  "lon": 24.233797,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w348514705",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.930858,
+  "lon": 24.184238,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w348514706",
+  "name": "Latvijas Nafta",
+  "brand": "Latvijas Nafta",
+  "address": "",
+  "lat": 56.930275,
+  "lon": 24.184778,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w349322228",
+  "name": "",
+  "brand": "Viada",
+  "address": "Rīgas iela 8, Preiļi",
+  "lat": 56.298201,
+  "lon": 26.706002,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w352093275",
+  "name": "VIADA \"Nīca\"",
+  "brand": "Viada",
+  "address": "Nīca",
+  "lat": 56.346851,
+  "lon": 21.060186,
+  "hours": "Mo-Su 06:00-22:00",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w371646944",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 56.574045,
+  "lon": 25.224904,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w376810071",
+  "name": "Talsu autotransports",
+  "brand": "",
+  "address": "",
+  "lat": 57.234291,
+  "lon": 22.589374,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w37948808",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "",
+  "lat": 56.668235,
+  "lon": 21.981565,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w38316134",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.22944,
+  "lon": 24.421064,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w38874965",
+  "name": "Aksion",
+  "brand": "Aksion",
+  "address": "",
+  "lat": 56.420336,
+  "lon": 24.194832,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w390794513",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.22548,
+  "lon": 24.390636,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w390795462",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Uzvaras bulvāris 16, Rīga",
+  "lat": 56.938395,
+  "lon": 24.089623,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w391707193",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.233181,
+  "lon": 22.584024,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w399919548",
+  "name": "Gāzes uzpilde",
+  "brand": "",
+  "address": "Stacijas iela 1A, Smiltene",
+  "lat": 57.428312,
+  "lon": 25.898802,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w40102204",
+  "name": "Žiguļi STM",
+  "brand": "SIA \"Žiguļi STM\"",
+  "address": "Upes prospekts 17, Ogre",
+  "lat": 56.81713,
+  "lon": 24.600106,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w40492092",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Mežezera iela 1, Aizupes",
+  "lat": 56.825021,
+  "lon": 24.599345,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w41873479",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Rīgas iela 19, Ogre",
+  "lat": 56.816205,
+  "lon": 24.587436,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w422844475",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "",
+  "lat": 57.263779,
+  "lon": 22.578668,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w437140466",
+  "name": "Totāls",
+  "brand": "Oskars",
+  "address": "",
+  "lat": 57.113651,
+  "lon": 24.630021,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w44042209",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Mīlgrāvja iela 10, Rīga",
+  "lat": 57.02401,
+  "lon": 24.137868,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w475425084",
+  "name": "Viada Limbaži",
+  "brand": "Viada",
+  "address": "Cēsu iela 32, Limbaži",
+  "lat": 57.512291,
+  "lon": 24.729413,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w492950990",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Daigones iela 13A, Pūre",
+  "lat": 57.039145,
+  "lon": 22.905755,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w501249177",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Mostovaja",
+  "lat": 56.352589,
+  "lon": 27.173478,
+  "hours": "06:00-22:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w518492431",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Rīgas iela 76, Valmiera",
+  "lat": 57.531774,
+  "lon": 25.393215,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w518498222",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.530523,
+  "lon": 25.392646,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w530664906",
+  "name": "Circle K",
+  "brand": "",
+  "address": "Rīgas iela 218G, Jēkabpils",
+  "lat": 56.516201,
+  "lon": 25.856107,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w530820221",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Latgales iela 42, Jēkabpils",
+  "lat": 56.509954,
+  "lon": 25.874302,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w534093801",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.906349,
+  "lon": 24.189078,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w537078090",
+  "name": "Circle K",
+  "brand": "",
+  "address": "Bērzkrogs",
+  "lat": 57.279796,
+  "lon": 25.49131,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w542993941",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Viļņu iela 4, Salacgrīva",
+  "lat": 57.757009,
+  "lon": 24.362114,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w542993942",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Stacijas iela 29, Valmiera",
+  "lat": 57.526948,
+  "lon": 25.43504,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w542993943",
+  "name": "Circle K",
+  "brand": "",
+  "address": "",
+  "lat": 57.29834,
+  "lon": 25.300381,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w542993946",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Esperanto iela 2/8, Liepāja",
+  "lat": 56.515768,
+  "lon": 21.018055,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w547126934",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 57.17763,
+  "lon": 26.742684,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w547126935",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Gunāra Astras iela 17, Rīga",
+  "lat": 56.950722,
+  "lon": 24.185287,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w547126938",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.682511,
+  "lon": 22.471258,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w548248032",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 57.053064,
+  "lon": 22.590841,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w585672583",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Vienības iela 1E, Jēkabpils",
+  "lat": 56.493301,
+  "lon": 25.87575,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w585672601",
+  "name": "Astarte",
+  "brand": "",
+  "address": "Kļavu iela 4, Jēkabpils",
+  "lat": 56.494334,
+  "lon": 25.88492,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w593733065",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Malnavas fermas",
+  "lat": 56.779568,
+  "lon": 27.696711,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w598401890",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.351368,
+  "lon": 24.951229,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w642849154",
+  "name": "Circle K",
+  "brand": "",
+  "address": "",
+  "lat": 57.226824,
+  "lon": 24.419682,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w646094992",
+  "name": "Straujupīte",
+  "brand": "",
+  "address": "Lāčplēša iela 60, Lielvārde",
+  "lat": 56.721608,
+  "lon": 24.781995,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w654849331",
+  "name": "Virši Auce",
+  "brand": "Virši",
+  "address": "Raiņa iela 30, Auce",
+  "lat": 56.460208,
+  "lon": 22.893694,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w671111270",
+  "name": "Latvijas Propāna Gāze",
+  "brand": "Latvijas Propāna Gāze",
+  "address": "",
+  "lat": 57.529528,
+  "lon": 25.384809,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w67219233",
+  "name": "Neste Cēsis I",
+  "brand": "Neste",
+  "address": "",
+  "lat": 57.315655,
+  "lon": 25.278817,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w673048949",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.775062,
+  "lon": 27.688208,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w67531733",
+  "name": "Viada",
+  "brand": "",
+  "address": "Rīgas iela 116, Ogre",
+  "lat": 56.819121,
+  "lon": 24.562907,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w67729886",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 57.296666,
+  "lon": 25.305327,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w67730028",
+  "name": "KOOL Cēsis",
+  "brand": "KOOL",
+  "address": "Lapsu iela 36, Cēsis",
+  "lat": 57.307762,
+  "lon": 25.284429,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w686473080",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.9287,
+  "lon": 24.934915,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w692814769",
+  "name": "Lauksalaca",
+  "brand": "",
+  "address": "",
+  "lat": 57.877629,
+  "lon": 25.04814,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w694301499",
+  "name": "KOOL Valmiera 2",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.52188,
+  "lon": 25.450048,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w69635610",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Mazā Stacijas iela 14, Valmiera",
+  "lat": 57.531705,
+  "lon": 25.428789,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w69974853",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Raiņa iela 32, Cēsis",
+  "lat": 57.311985,
+  "lon": 25.280027,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w700604211",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.988596,
+  "lon": 24.129812,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w70086070",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Valmieras iela 12, Cēsis",
+  "lat": 57.320033,
+  "lon": 25.291796,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w71358196",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 56.816143,
+  "lon": 24.587995,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w718428884",
+  "name": "Neste Vecumnieki",
+  "brand": "Neste",
+  "address": "Rīgas iela 1, Vecumnieki",
+  "lat": 56.611004,
+  "lon": 24.514776,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w718428886",
+  "name": "Latvijas propāna gāze",
+  "brand": "",
+  "address": "",
+  "lat": 56.610853,
+  "lon": 24.514741,
+  "hours": "24/7",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w719365987",
+  "name": "KOOL Jelgava1",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 56.635874,
+  "lon": 23.727327,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w719365990",
+  "name": "KOOL Līgatne",
+  "brand": "KOOL",
+  "address": "Augšlīgatne",
+  "lat": 57.181622,
+  "lon": 25.029851,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w719365995",
+  "name": "KOOL Saurieši",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 56.91262,
+  "lon": 24.367642,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w719442954",
+  "name": "KOOL Ādaži",
+  "brand": "KOOL",
+  "address": "Rīgas gatve 69, Ādaži",
+  "lat": 57.09422,
+  "lon": 24.312624,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w719442957",
+  "name": "KOOL Valmiera",
+  "brand": "KOOL",
+  "address": "Rīgas iela 90, Valmiera",
+  "lat": 57.529282,
+  "lon": 25.38638,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w766101668",
+  "name": "ES gāze",
+  "brand": "",
+  "address": "Upesgrīvas iela 3, Mārupe",
+  "lat": 56.925656,
+  "lon": 24.039175,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w808297110",
+  "name": "Virši",
+  "brand": "",
+  "address": "Jūrkalne",
+  "lat": 57.012223,
+  "lon": 21.392176,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w818829665",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Vecbebri",
+  "lat": 56.720503,
+  "lon": 25.486381,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w82845947",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Tirgus iela 4, Ragana",
+  "lat": 57.179655,
+  "lon": 24.714214,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w835511623",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Gaismas iela 1, Aizkraukle",
+  "lat": 56.598758,
+  "lon": 25.245427,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w839278624",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "Dārza iela 7, Ēdole",
+  "lat": 57.021277,
+  "lon": 21.690887,
+  "hours": "",
+  "fuels": [
+   "95",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w85698941",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.508308,
+  "lon": 25.460471,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w866029569",
+  "name": "LPG autogāze",
+  "brand": "",
+  "address": "",
+  "lat": 56.928604,
+  "lon": 24.023752,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w87173141",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Latgales iela 481, Rumbula",
+  "lat": 56.882383,
+  "lon": 24.246937,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w87647874",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "",
+  "lat": 56.989347,
+  "lon": 24.24351,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w88813438",
+  "name": "Circle K Liepāja 2",
+  "brand": "Circle K",
+  "address": "Ganību iela 171, Liepāja",
+  "lat": 56.487302,
+  "lon": 21.017219,
+  "hours": "Mo-Su 06:00-24:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w891302008",
+  "name": "Latvijas nafta",
+  "brand": "",
+  "address": "",
+  "lat": 56.602174,
+  "lon": 26.753376,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w89390863",
+  "name": "Neste A24",
+  "brand": "Neste",
+  "address": "",
+  "lat": 56.910209,
+  "lon": 24.086933,
+  "hours": "PH,Mo-Su 00:00-24:00",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w896084470",
+  "name": "Astarte",
+  "brand": "",
+  "address": "",
+  "lat": 56.645354,
+  "lon": 25.435984,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w90279661",
+  "name": "Circle K",
+  "brand": "Circle K",
+  "address": "Krasta iela 47, Rīga",
+  "lat": 56.934204,
+  "lon": 24.13895,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w903867512",
+  "name": "Neste Cēsis 2",
+  "brand": "Neste",
+  "address": "Jāņa Poruka iela 49, Cēsis",
+  "lat": 57.312366,
+  "lon": 25.304385,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w905226220",
+  "name": "Virši",
+  "brand": "Virši",
+  "address": "",
+  "lat": 57.295236,
+  "lon": 25.264477,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w906131184",
+  "name": "Virši-A",
+  "brand": "Virši",
+  "address": "Jāņa Akuratera iela 13, Jēkabpils",
+  "lat": 56.485605,
+  "lon": 25.880102,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w90988189",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Latgales iela 293A, Rīga",
+  "lat": 56.915901,
+  "lon": 24.17544,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w91660137",
+  "name": "KOOL Kocēni",
+  "brand": "KOOL",
+  "address": "Kocēni",
+  "lat": 57.513339,
+  "lon": 25.340151,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w91892365",
+  "name": "Kool",
+  "brand": "",
+  "address": "Berģi",
+  "lat": 57.002329,
+  "lon": 24.285768,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w91969921",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "",
+  "lat": 57.555389,
+  "lon": 25.442846,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w921747825",
+  "name": "",
+  "brand": "",
+  "address": "",
+  "lat": 57.374971,
+  "lon": 22.585472,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w930449699",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "Brīvības iela 23, Jēkabpils",
+  "lat": 56.48738,
+  "lon": 25.884868,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w938162986",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 56.538941,
+  "lon": 27.70181,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w94458495",
+  "name": "Hav",
+  "brand": "",
+  "address": "Kuldīgas iela 158, Ventspils",
+  "lat": 57.368838,
+  "lon": 21.565162,
+  "hours": "",
+  "fuels": [
+   "lpg"
+  ]
+ },
+ {
+  "id": "w94469555",
+  "name": "Neste",
+  "brand": "Neste",
+  "address": "Lāčplēša iela 1, Ventspils",
+  "lat": 57.387448,
+  "lon": 21.582795,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "98",
+   "diesel"
+  ]
+ },
+ {
+  "id": "w94475615",
+  "name": "Viada",
+  "brand": "Viada",
+  "address": "",
+  "lat": 57.397051,
+  "lon": 21.614623,
+  "hours": "24/7",
+  "fuels": [
+   "95",
+   "diesel",
+   "lpg"
+  ]
+ },
+ {
+  "id": "w958436334",
+  "name": "KOOL Alūksne",
+  "brand": "KOOL",
+  "address": "",
+  "lat": 57.431862,
+  "lon": 27.018502,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w967486210",
+  "name": "Viada",
+  "brand": "",
+  "address": "Lubānas iela 150B, Dreiliņi",
+  "lat": 56.942178,
+  "lon": 24.241023,
+  "hours": "",
+  "fuels": []
+ },
+ {
+  "id": "w97771256",
+  "name": "1-2-3",
+  "brand": "SIA Circle K Latvia",
+  "address": "",
+  "lat": 56.962212,
+  "lon": 23.724323,
+  "hours": "24/7",
+  "fuels": []
+ },
+ {
+  "id": "w993342640",
+  "name": "Circle K Jelgava 2",
+  "brand": "Circle K",
+  "address": "Brīvības bulvāris 1, Jelgava",
+  "lat": 56.657289,
+  "lon": 23.742811,
+  "hours": "",
+  "fuels": [
+   "95",
+   "98",
+   "diesel",
+   "lpg"
+  ]
+ }
+]

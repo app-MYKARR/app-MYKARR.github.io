@@ -1,0 +1,69 @@
+/* MYKARR website: shared look (home and map). Dark by default, light on request. */
+:root{
+  --accent:#0DD8BF;--accent-ink:#0DD8BF;--on-accent:#04221e;--needle:#ff5722;
+  --bg:#0b0d12;--bg2:#12151c;--card:#161a22;--card2:#1c212b;--line:#262c38;
+  --fg:#e9eef5;--muted:#93a0b2;--glow:rgba(13,216,191,.14);
+  --green:#2fbf71;--orange:#f08c2a;--red:#e5484d;
+  --shadow:0 10px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --accent-ink:#08857a;--bg:#f6f8fa;--bg2:#ffffff;--card:#ffffff;--card2:#f0f4f6;--line:#e1e7ec;
+  --fg:#141a20;--muted:#5d6a76;--glow:rgba(13,216,191,.16);--shadow:0 10px 30px rgba(20,30,40,.10);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+img{max-width:100%}
+
+/* header */
+.top{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.14em;color:var(--fg);text-decoration:none;font-size:17px}
+.logo img{width:30px;height:30px;border-radius:8px}
+.logo span{color:var(--accent)}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;padding:6px 10px;border-radius:9px}
+.nav a:hover,.nav a.on{color:var(--fg);background:var(--card2)}
+.spacer{flex:1}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;flex:none}
+.iconbtn:hover{border-color:var(--accent)}
+.iconbtn svg{width:18px;height:18px}
+.langs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.langs button{background:var(--card);border:0;color:var(--muted);padding:7px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.langs button.on{background:var(--accent);color:var(--on-accent)}
+.social{display:flex;gap:6px}
+@media (max-width:760px){.nav{display:none}.top .in{padding:9px 14px;gap:8px}}
+@media (max-width:400px){.social{display:none}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:var(--on-accent);font-weight:800;text-decoration:none;padding:14px 22px;border-radius:14px;font-size:16px;border:0;cursor:pointer;box-shadow:0 8px 24px rgba(13,216,191,.25)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn svg{width:20px;height:20px}
+
+/* sections */
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0}
+.kicker{color:var(--accent-ink);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.05;margin:14px 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.15;margin:8px 0 12px;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:18px;max-width:640px;margin:0}
+.muted{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+
+/* footer */
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:28px 0 40px}
+footer .in{max-width:1120px;margin:0 auto;padding:0 20px;display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--fg)}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
