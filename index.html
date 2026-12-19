@@ -20,11 +20,13 @@ header{border-bottom:1px solid var(--line)}
 .langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
 header .bar{flex-wrap:nowrap;gap:10px}
 .fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
+.fbpage{font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:#1877F2;padding:5px 12px;border-radius:8px;white-space:nowrap;flex:none}
 .dclink{font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:#5865F2;padding:5px 12px;border-radius:8px;white-space:nowrap;flex:none}
 .btn.dc{background:#5865F2;color:#fff;margin-left:8px}
 .fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink,.dclink{padding:5px 10px;font-size:13px}}
+@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink,.dclink,.fbpage{padding:5px 10px;font-size:13px}}
 @media (max-width:430px){.fblink{display:none}}
+@media (max-width:400px){.fbpage{display:none}}
 .hero{background:var(--hero)}
 .hero .in{max-width:960px;margin:0 auto;padding:48px 20px 52px;display:flex;gap:36px;align-items:center;flex-wrap:wrap}
 .hero img{width:120px;height:120px;border-radius:28px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
@@ -73,6 +75,7 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
 <header><div class="bar">
   <a class="logo" href="/">MY<span>KARR</span></a>
   <a class="dclink" href="https://discord.gg/vzVGD6CJgU">Discord</a>
+  <a class="fbpage" href="https://www.facebook.com/profile.php?id=61597390247213">Facebook</a>
   <a class="fblink" href="/feedback" data-t="hFb">Atsauksmes</a>
   <div class="langs">
     <button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button>
@@ -151,7 +154,7 @@ footer nav a{color:var(--muted);text-decoration:none;margin-right:14px}
 </main>
 
 <footer><div class="bar">
-  <nav><a href="/testeri" data-t="lTest">Testētājiem</a><a href="/feedback" data-t="lFb">Atsauksmes</a><a href="https://discord.gg/vzVGD6CJgU">Discord</a><a href="/privacy" data-t="lPriv">Privātuma politika</a><a href="/terms" data-t="lTerms">Lietošanas noteikumi</a><a href="/delete-account" data-t="lDel">Konta dzēšana</a></nav>
+  <nav><a href="/testeri" data-t="lTest">Testētājiem</a><a href="/feedback" data-t="lFb">Atsauksmes</a><a href="https://discord.gg/vzVGD6CJgU">Discord</a><a href="https://www.facebook.com/profile.php?id=61597390247213">Facebook</a><a href="/privacy" data-t="lPriv">Privātuma politika</a><a href="/terms" data-t="lTerms">Lietošanas noteikumi</a><a href="/delete-account" data-t="lDel">Konta dzēšana</a></nav>
   <span>© 2026 Ralfs Karro · Mārupe</span>
 </div></footer>
 
