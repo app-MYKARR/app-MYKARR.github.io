@@ -104,11 +104,12 @@
   pbody.innerHTML = `<div class="empty">${MK.t('loading')}</div>`;
   let fuel = { stations: [], byId: new Map(), priced: {} }, places = [], pricesOk = true;
   try {
-    const [f, pl, approved, closed] = await Promise.all([
+    const [f, pl, approved, closed, edits] = await Promise.all([
       MK.loadFuel(),
       fetch('data/map_places_lv.json').then((r) => r.json()),
       MK.rpc('approved_places').catch(() => []),
       MK.rpc('closed_places').catch(() => []),
+      MK.rpc('place_edits').catch(() => []),
     ]);
     fuel = f;
     pricesOk = Object.keys(f.priced).length > 0;
@@ -119,6 +120,13 @@
     }
     fuel.stations = fuel.stations.filter((s) => !gone.has('fuel:' + s.id));
     places = pl.filter((p) => !gone.has(p.kind + ':' + p.id));
+    // Fixes made by the MYKARR team in the app (name, details, position).
+    const fixes = new Map(edits.map((e) => [e.kind + ':' + e.id, e]));
+    const fix = (o, kind) => {
+      const e = fixes.get(kind + ':' + o.id);
+      if (e) for (const k of ['name', 'brand', 'address', 'hours', 'phone', 'website', 'lat', 'lon']) if (e[k] != null) o[k] = e[k];
+    };
+    if (fixes.size) { fuel.stations.forEach((s) => fix(s, 'fuel')); places.forEach((p) => fix(p, p.kind)); }
   } catch (e) {
     pricesOk = false;
   }

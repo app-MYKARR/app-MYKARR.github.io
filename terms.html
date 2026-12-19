@@ -5,52 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lietošanas noteikumi – MYKARR</title>
 <link rel="icon" href="icon.png">
-<style>
-:root{--accent:#0DD8BF;--accent-ink:#087a6c;--bg:#ffffff;--fg:#1b1f1e;--muted:#5d6866;--line:#e3e9e8;--card:#f5f8f8}
-@media (prefers-color-scheme:dark){:root{--bg:#121514;--fg:#e8eeed;--muted:#9aa7a5;--line:#2a3130;--card:#1a1f1e;--accent-ink:#0DD8BF}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{border-bottom:1px solid var(--line)}
-.bar{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header .bar{flex-wrap:nowrap;gap:10px}
-.logo{font-weight:800;letter-spacing:.12em;color:var(--fg);text-decoration:none;margin-right:auto}
-.logo span{color:var(--accent)}
-.langs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;margin-left:4px}
-.langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
-.fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink{padding:5px 10px;font-size:13px}}
-.tabs{max-width:760px;margin:0 auto;padding:12px 20px 0;display:flex;gap:16px;flex-wrap:wrap}
-.tabs a{color:var(--muted);text-decoration:none;font-size:15px}
-.tabs a.on{color:var(--accent-ink);font-weight:600}
-main{max-width:760px;margin:0 auto;padding:20px 20px 60px}
-h1{font-size:30px;line-height:1.2;margin:8px 0 4px}
-h2{font-size:21px;margin:36px 0 8px}
-.updated{color:var(--muted);font-size:14px;margin:0 0 20px}
-.lead{font-size:17px;background:var(--card);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px}
-a{color:var(--accent-ink)}
-.table{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-ul,ol{padding-left:22px}li{margin:4px 0}
-.steps li{margin:8px 0}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer .bar{justify-content:space-between}
-.lang-block{display:none}.lang-block.show{display:block}
-</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+
 </head>
-<body>
-<header><div class="bar">
-  <a class="logo" href="/">MY<span>KARR</span></a>
-  <a class="fblink" href="/feedback" data-ui="fb">Atsauksmes</a>
+<body data-own-lang>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <div class="spacer"></div>
+  <div class="social">
+    <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
+    <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
+  </div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
   <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
 </div></header>
-<nav class="tabs"><a href="/privacy" data-ui="privacy">Privātuma politika</a><a href="/terms" data-ui="terms" class=on>Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account">Konta dzēšana</a></nav>
-<main>
+<main class="doc">
+<nav class="subnav"><a href="/privacy" data-ui="privacy">Privātuma politika</a><a href="/terms" data-ui="terms" class="on">Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account">Konta dzēšana</a></nav>
+
 <div class="lang-block show" data-lang="lv" lang="lv">
 <h1>MYKARR – Lietošanas noteikumi</h1>
-<p class="updated">Pēdējās izmaiņas: 2026. gada 12. decembris</p>
+<p class="updated">Pēdējās izmaiņas: 2026. gada 19. decembris</p>
 <p class="lead"><b>Īsumā:</b> MYKARR palīdz sekot līdzi tavam auto. Tavi dati paliek tavi. Cenas un vērtējumi kartē nāk no tādiem pašiem autovadītājiem kā tu, tāpēc ziņo godīgi un vienmēr pārbaudi cenu pie sūkņa. Lieto lietotni godīgi, un visu svarīgo par auto drošību pārbaudi pie īsta meistara.</p>
 
 <h2>Par šiem noteikumiem</h2>
@@ -80,13 +56,15 @@ footer .bar{justify-content:space-between}
 <li><b>Cenas bieži mainās un var būt nepareizas vai novecojušas. Pirms uzpildes vienmēr pārbaudi cenu pie sūkņa.</b> Arī darba laiki, vietas un vērtējumi var būt nepareizi. Mēs neatbildam, ja īstā cena vai vieta atšķiras no kartē redzamās.</li>
 <li>Kad ziņo vai apstiprini cenu, novērtē vai iesaki vietu, tam jābūt godīgam un no tavas pieredzes. Neziņo izdomātas cenas, nevērtē vietu, kas pieder tev, kur tu strādā vai ar kuru konkurē, un neizmanto vairākus kontus.</li>
 <li>Citi lietotāji nekad neredz, kurš ko ziņoja vai novērtēja. Tu mums atļauj rādīt savu ieguldījumu kartē kopā ar citu ieguldījumu, bez maksas un tik ilgi, kamēr tas ir noderīgs. Ja izdzēs kontu, tavi cenu ziņojumi un vērtējumi tiek izdzēsti, bet apstiprināta jauna vieta paliek kartē.</li>
+<li>Kad ieraksti uzpildi ar staciju no saraksta un degvielas veidu, tās cena tiek kopīgota kartē (bez tava vārda), ja vien to neizslēdz sadaļā Iestatījumi → Degvielas cenas.</li>
+<li>Dažiem kontiem ir loma: MYKARR komanda un uzticami autovadītāji. Viņu ziņotās cenas uzreiz skaitās apstiprinātas. MYKARR komanda var arī ievadīt pašu pārbaudītas cenas un labot vietas nosaukumu, informāciju vai atrašanās vietu.</li>
 <li>Mēs varam paslēpt, labot vai noņemt cenas, vērtējumus un ieteikumus, un mēs izlemjam, kuras ieteiktās vietas pievienot. Ieteikumus izskatām ar roku, tāpēc tas var aizņemt laiku.</li>
 <li><b>Nekad nelieto lietotni braucot.</b> Ziņo cenas, kad esi apstājies. Navigēt atver tavu karšu lietotni; ceļa zīmes un likums ir svarīgāki par jebkuru maršrutu.</li>
 </ul>
 
 <h2>Nozīmītes un ielūgumi</h2>
 <ul>
-<li>Nozīmītes, līmeņi un vāka attēli ir tikai prieka pēc. Tiem nav naudas vērtības, un tos nevar tirgot.</li>
+<li>Nozīmītes, līmeņi un vāka attēli ir tikai prieka pēc. Tiem nav naudas vērtības, un tos nevar tirgot. Sezonas vākus (piemēram, Jāņu vai Ziemassvētku) var iegūt tikai tad, ja ieraksts pievienots attiecīgajā laikā.</li>
 <li>"Uzticama skauta" statusu nopelna ar godīgiem ziņojumiem, un to var zaudēt. Mēs varam noņemt nozīmītes vai statusu, kas iegūts krāpjoties.</li>
 <li>Dalies ar savu ielūguma kodu ar cilvēkiem, kurus pazīsti. Nesūti to kā surogātpastu un neveido kontus, lai ielūgtu pats sevi. Par ielūgšanu saņem nozīmītes, neko vairāk.</li>
 </ul>
@@ -101,11 +79,11 @@ footer .bar{justify-content:space-between}
 <li>Nemēģini ielauzties, pārslogot vai kopēt lietotni, mūsu serverus vai citu cilvēku datus</li>
 <li>Neizmanto MYKARR, lai viltotu servisa ierakstus vai maldinātu auto pircēju</li>
 </ul>
-<p>Ja konts pārkāpj šos noteikumus, mēs varam to ierobežot vai slēgt. Kur iespējams, vispirms tev par to pastāstīsim un ļausim paskaidrot.</p>
+<p>Ja konts pārkāpj šos noteikumus, mēs varam to ierobežot vai slēgt, piemēram, liegt tam ziņot, apstiprināt, vērtēt un ieteikt vietas kartē un paslēpt tā nesenos ziņojumus un vērtējumus. Kur iespējams, vispirms tev par to pastāstīsim un ļausim paskaidrot.</p>
 
 <h2>Skenēšana</h2>
 <ul>
-<li>Pieteikušies lietotāji katru mēnesi saņem noteiktu skaitu bezmaksas skenēšanu (pašlaik 30). Lietotne vienmēr rāda, cik tev vēl atlicis. Mēs varam šo skaitu mainīt; ja tas samazināsies, vispirms par to pastāstīsim lietotnē.</li>
+<li>Pieteikušies lietotāji katru mēnesi saņem noteiktu skaitu bezmaksas skenēšanu (pašlaik 30). Lietotne vienmēr rāda, cik tev vēl atlicis. Mēs varam šo skaitu mainīt; ja tas samazināsies, vispirms par to pastāstīsim lietotnē. Dažreiz mēs varam piešķirt papildu skenējumus, piemēram, kā pateicību par palīdzību; tie derīgi tikai tajā mēnesī.</li>
 <li>Skenējumus nolasa mākslīgais intelekts, un tas <b>var kļūdīties</b>: samainīti skaitļi, nepareizi nolasīts datums, nepareizs detaļas izmērs. Vienmēr pārbaudi aizpildīto formu, pirms to saglabā.</li>
 <li><b>Sodi:</b> vienmēr salīdzini summu un samaksas termiņu ar oficiālo paziņojumu. Mazākā summa par ātru samaksu ir spēkā tikai līdz soda izdevēja noteiktajam datumam. Par sodu savlaicīgu samaksu atbildi tu, nevis lietotne.</li>
 <li>Skenē tikai to, kas pieder tev vai ar ko tev ir tiesības dalīties, piemēram, savus čekus, rēķinus, sodus un auto detaļas.</li>
@@ -135,7 +113,7 @@ footer .bar{justify-content:space-between}
 </div>
 <div class="lang-block" data-lang="en" lang="en">
 <h1>MYKARR – Terms of Service</h1>
-<p class="updated">Last updated: 12 December 2026</p>
+<p class="updated">Last updated: 19 December 2026</p>
 <p class="lead">The short version: MYKARR helps you keep track of your car. Your data stays yours. Prices and ratings on the map come from drivers like you, so keep them honest and always check the pump. Use the app fairly, and double-check anything important about your car's safety with a real mechanic.</p>
 
 <h2>About these terms</h2>
@@ -165,13 +143,15 @@ footer .bar{justify-content:space-between}
 <li><b>Prices change often and can be wrong or out of date. Always check the price on the pump before you fill up.</b> Opening hours, places and ratings can be wrong too. We're not responsible if the real price or place differs from the map.</li>
 <li>When you report or confirm a price, rate a place or suggest one, it must be honest and from your own experience. Don't post made-up prices, rate a place you own, work for or compete with, or use several accounts.</li>
 <li>Other users never see who reported or rated what. You allow us to show your contributions on the map, combined with others', for free and for as long as they're useful. If you delete your account, your price reports and ratings are deleted, but an approved new place stays on the map.</li>
+<li>When you log a fill-up with a station from the list and a fuel grade, its price is shared on the map (without your name), unless you turn it off in Settings → Fuel prices.</li>
+<li>Some accounts have a role: the MYKARR team and trusted drivers. Their price reports count as confirmed straight away. The MYKARR team may also enter prices it checked itself and fix a place's name, details or position.</li>
 <li>We may hide, correct or remove prices, ratings and suggestions, and we decide which suggested places are added. We review suggestions by hand, so it can take a while.</li>
 <li><b>Never use the app while driving.</b> Report prices once you've stopped. Navigation opens your own maps app; follow road signs and the law over any route.</li>
 </ul>
 
 <h2>Badges and invites</h2>
 <ul>
-<li>Badges, levels and cover pictures are just for fun. They have no money value and can't be traded.</li>
+<li>Badges, levels and cover pictures are just for fun. They have no money value and can't be traded. Seasonal covers (like Midsummer or Christmas) can only be earned when the record is added at that time of year.</li>
 <li>Trusted scout status is earned with honest reports and can be lost. We may remove badges or status gained by cheating.</li>
 <li>Share your invite code with people you know. Don't spam it or create accounts to invite yourself. Inviting someone earns badges, nothing else.</li>
 </ul>
@@ -186,11 +166,11 @@ footer .bar{justify-content:space-between}
 <li>Try to break into, overload or copy the app, our servers or other people's data</li>
 <li>Use MYKARR to fake service records or mislead a car buyer</li>
 </ul>
-<p>If an account breaks these rules, we may limit or close it. Where we can, we'll tell you first and give you a chance to explain.</p>
+<p>If an account breaks these rules, we may limit or close it, for example stop it from reporting, confirming, rating and suggesting places on the map, and hide its recent reports and ratings. Where we can, we'll tell you first and give you a chance to explain.</p>
 
 <h2>Scanning</h2>
 <ul>
-<li>Signed-in users get a free number of scans each month (currently 30). The app always shows how many you have left. We may change the number; if it goes down, we'll say so in the app first.</li>
+<li>Signed-in users get a free number of scans each month (currently 30). The app always shows how many you have left. We may change the number; if it goes down, we'll say so in the app first. Sometimes we may give extra scans, for example as thanks for helping; they're valid for that month only.</li>
 <li>Scans are read by AI and can be wrong: a swapped number, a misread date, the wrong part size. Always check the filled-in form before you save it.</li>
 <li><b>Tickets:</b> always check the amount and payment deadline against the official notice. A lower early-payment amount is only available until the date the issuer sets. Paying fines on time is your responsibility, not the app's.</li>
 <li>Only scan things that are yours or that you're allowed to share, like your own receipts, invoices, tickets and car parts.</li>
@@ -220,7 +200,7 @@ footer .bar{justify-content:space-between}
 </div>
 <div class="lang-block" data-lang="ru" lang="ru">
 <h1>MYKARR – Условия использования</h1>
-<p class="updated">Последнее обновление: 12 декабря 2026 г.</p>
+<p class="updated">Последнее обновление: 19 декабря 2026 г.</p>
 <p class="lead"><b>Коротко:</b> MYKARR помогает следить за твоей машиной. Твои данные остаются твоими. Цены и оценки на карте приходят от таких же водителей, как ты, поэтому сообщай честно и всегда проверяй цену на колонке. Пользуйся приложением честно, а всё важное о безопасности машины проверяй у настоящего мастера.</p>
 
 <h2>Об этих условиях</h2>
@@ -250,13 +230,15 @@ footer .bar{justify-content:space-between}
 <li><b>Цены часто меняются и могут быть неверными или устаревшими. Перед заправкой всегда проверяй цену на колонке.</b> Часы работы, места и оценки тоже могут быть неверными. Мы не отвечаем, если настоящая цена или место отличаются от карты.</li>
 <li>Когда ты сообщаешь или подтверждаешь цену, оцениваешь или предлагаешь место, это должно быть честно и из твоего опыта. Не сообщай выдуманные цены, не оценивай место, которым владеешь, где работаешь или с которым конкурируешь, и не используй несколько аккаунтов.</li>
 <li>Другие пользователи никогда не видят, кто что сообщил или оценил. Ты разрешаешь нам показывать твой вклад на карте вместе с вкладом других, бесплатно и пока он полезен. Если ты удалишь аккаунт, твои сообщения о ценах и оценки удалятся, но одобренное новое место останется на карте.</li>
+<li>Когда ты записываешь заправку с АЗС из списка и видом топлива, её цена публикуется на карте (без твоего имени), если ты не выключишь это в Настройки → Цены на топливо.</li>
+<li>У некоторых аккаунтов есть роль: команда MYKARR и проверенные водители. Их сообщения о ценах сразу считаются подтверждёнными. Команда MYKARR также может вносить цены, которые проверила сама, и исправлять название, данные или положение места.</li>
 <li>Мы можем скрыть, исправить или убрать цены, оценки и предложения и решаем, какие предложенные места добавить. Предложения мы рассматриваем вручную, поэтому это может занять время.</li>
 <li><b>Никогда не пользуйся приложением за рулём.</b> Сообщай цены, когда остановился. Кнопка «Маршрут» открывает твоё приложение карт; дорожные знаки и закон важнее любого маршрута.</li>
 </ul>
 
 <h2>Значки и приглашения</h2>
 <ul>
-<li>Значки, уровни и обложки — просто для удовольствия. У них нет денежной стоимости, и их нельзя продать или обменять.</li>
+<li>Значки, уровни и обложки — просто для удовольствия. У них нет денежной стоимости, и их нельзя продать или обменять. Сезонные обложки (например, Лиго или Рождество) можно получить, только если запись добавлена в это время года.</li>
 <li>Статус «Надёжный разведчик» зарабатывается честными сообщениями, и его можно потерять. Мы можем убрать значки или статус, полученные обманом.</li>
 <li>Делись своим кодом приглашения с людьми, которых знаешь. Не рассылай его как спам и не создавай аккаунты, чтобы пригласить самого себя. За приглашения даются значки, и ничего больше.</li>
 </ul>
@@ -271,11 +253,11 @@ footer .bar{justify-content:space-between}
 <li>Пытаться взломать, перегрузить или скопировать приложение, наши серверы или чужие данные</li>
 <li>Использовать MYKARR, чтобы подделывать записи о сервисе или обманывать покупателя машины</li>
 </ul>
-<p>Если аккаунт нарушает эти правила, мы можем ограничить или закрыть его. Когда это возможно, мы сначала сообщим тебе и дадим возможность объясниться.</p>
+<p>Если аккаунт нарушает эти правила, мы можем ограничить или закрыть его, например запретить ему сообщать, подтверждать, оценивать и предлагать места на карте и скрыть его недавние сообщения и оценки. Когда это возможно, мы сначала сообщим тебе и дадим возможность объясниться.</p>
 
 <h2>Сканирование</h2>
 <ul>
-<li>Пользователи с аккаунтом получают определённое количество бесплатных сканирований в месяц (сейчас 30). Приложение всегда показывает, сколько у тебя осталось. Мы можем изменить это число; если оно уменьшится, мы сначала сообщим об этом в приложении.</li>
+<li>Пользователи с аккаунтом получают определённое количество бесплатных сканирований в месяц (сейчас 30). Приложение всегда показывает, сколько у тебя осталось. Мы можем изменить это число; если оно уменьшится, мы сначала сообщим об этом в приложении. Иногда мы можем выдать дополнительные сканирования, например в благодарность за помощь; они действуют только в том месяце.</li>
 <li>Сканы читает ИИ, и он <b>может ошибаться</b>: перепутанные цифры, неверно прочитанная дата, неправильный размер детали. Всегда проверяй заполненную форму перед сохранением.</li>
 <li><b>Штрафы:</b> всегда сверяй сумму и срок оплаты с официальным уведомлением. Сниженная сумма за быструю оплату действует только до даты, которую установил выписавший штраф. За своевременную оплату штрафов отвечаешь ты, а не приложение.</li>
 <li>Сканируй только то, что принадлежит тебе или чем ты вправе делиться, например свои чеки, счета, штрафы и детали машины.</li>
@@ -304,7 +286,11 @@ footer .bar{justify-content:space-between}
 
 </div>
 </main>
-<footer><div class="bar"><span>© 2026 Ralfs Karro · Mārupe, Latvia</span><a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></div></footer>
+<footer><div class="in">
+  <nav><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a><a href="privacy" data-s="priv">Privātuma politika</a><a href="terms" data-s="terms">Lietošanas noteikumi</a><a href="delete-account" data-s="del">Konta dzēšana</a></nav>
+  <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
 <script>
 const UI={"lv": {"fb": "Atsauksmes", "privacy": "Privātuma politika", "terms": "Lietošanas noteikumi", "delete-account": "Konta dzēšana", "home": "Sākums"}, "en": {"fb": "Feedback", "privacy": "Privacy Policy", "terms": "Terms of Service", "delete-account": "Delete account", "home": "Home"}, "ru": {"fb": "Отзывы", "privacy": "Политика конфиденциальности", "terms": "Условия использования", "delete-account": "Удаление аккаунта", "home": "Главная"}};
 const TITLES={"lv": "Lietošanas noteikumi", "en": "Terms of Service", "ru": "Условия использования"};
@@ -313,7 +299,8 @@ function setLang(l){if(!UI[l])l='lv';
   document.querySelectorAll('[data-ui]').forEach(e=>e.textContent=UI[l][e.dataset.ui]);
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.set===l));
   document.documentElement.lang=l;document.title=TITLES[l]+' – MYKARR';
-  try{localStorage.setItem('lang',l)}catch(e){}}
+  try{localStorage.setItem('lang',l)}catch(e){}
+  if(window.MK&&MK.applyShell)MK.applyShell(l);}
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
 let start='lv';try{start=localStorage.getItem('lang')||'lv'}catch(e){}
 setLang(start);

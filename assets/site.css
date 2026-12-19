@@ -5,11 +5,13 @@
   --fg:#e9eef5;--muted:#93a0b2;--glow:rgba(13,216,191,.14);
   --green:#2fbf71;--orange:#f08c2a;--red:#e5484d;
   --shadow:0 10px 40px rgba(0,0,0,.45);
+  --hero:#10221f;--err:#ff8a80;
   color-scheme:dark;
 }
 html[data-theme="light"]{
   --accent-ink:#08857a;--bg:#f6f8fa;--bg2:#ffffff;--card:#ffffff;--card2:#f0f4f6;--line:#e1e7ec;
   --fg:#141a20;--muted:#5d6a76;--glow:rgba(13,216,191,.16);--shadow:0 10px 30px rgba(20,30,40,.10);
+  --hero:#e6f8f5;--err:#c62828;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -67,3 +69,21 @@ footer a:hover{color:var(--fg)}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* text pages (privacy, terms, account deletion, feedback, testers) */
+.doc{max-width:780px;margin:0 auto;padding:34px 20px 70px}
+.doc h1{font-size:clamp(28px,4.4vw,40px);margin:6px 0 6px}
+.doc h2{font-size:22px;margin:38px 0 10px}
+.doc .updated{color:var(--muted);font-size:14px;margin:0 0 22px}
+.doc .lead{font-size:17px;color:var(--fg);max-width:none;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);padding:16px 18px;border-radius:14px}
+.doc .table{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.doc table{border-collapse:collapse;width:100%;font-size:15px}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.doc tr:last-child td{border-bottom:0}
+.doc th{font-weight:700;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;background:var(--card2)}
+.doc ul,.doc ol{padding-left:22px}.doc li{margin:5px 0}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px}
+.subnav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.subnav a:hover{color:var(--fg);border-color:var(--accent)}
+.subnav a.on{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+.lang-block{display:none}.lang-block.show{display:block}

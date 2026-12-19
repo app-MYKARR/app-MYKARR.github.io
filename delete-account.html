@@ -5,52 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Konta dzēšana – MYKARR</title>
 <link rel="icon" href="icon.png">
-<style>
-:root{--accent:#0DD8BF;--accent-ink:#087a6c;--bg:#ffffff;--fg:#1b1f1e;--muted:#5d6866;--line:#e3e9e8;--card:#f5f8f8}
-@media (prefers-color-scheme:dark){:root{--bg:#121514;--fg:#e8eeed;--muted:#9aa7a5;--line:#2a3130;--card:#1a1f1e;--accent-ink:#0DD8BF}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{border-bottom:1px solid var(--line)}
-.bar{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header .bar{flex-wrap:nowrap;gap:10px}
-.logo{font-weight:800;letter-spacing:.12em;color:var(--fg);text-decoration:none;margin-right:auto}
-.logo span{color:var(--accent)}
-.langs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;margin-left:4px}
-.langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
-.fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink{padding:5px 10px;font-size:13px}}
-.tabs{max-width:760px;margin:0 auto;padding:12px 20px 0;display:flex;gap:16px;flex-wrap:wrap}
-.tabs a{color:var(--muted);text-decoration:none;font-size:15px}
-.tabs a.on{color:var(--accent-ink);font-weight:600}
-main{max-width:760px;margin:0 auto;padding:20px 20px 60px}
-h1{font-size:30px;line-height:1.2;margin:8px 0 4px}
-h2{font-size:21px;margin:36px 0 8px}
-.updated{color:var(--muted);font-size:14px;margin:0 0 20px}
-.lead{font-size:17px;background:var(--card);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px}
-a{color:var(--accent-ink)}
-.table{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-ul,ol{padding-left:22px}li{margin:4px 0}
-.steps li{margin:8px 0}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer .bar{justify-content:space-between}
-.lang-block{display:none}.lang-block.show{display:block}
-</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+
 </head>
-<body>
-<header><div class="bar">
-  <a class="logo" href="/">MY<span>KARR</span></a>
-  <a class="fblink" href="/feedback" data-ui="fb">Atsauksmes</a>
+<body data-own-lang>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <div class="spacer"></div>
+  <div class="social">
+    <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
+    <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
+  </div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
   <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
 </div></header>
-<nav class="tabs"><a href="/privacy" data-ui="privacy">Privātuma politika</a><a href="/terms" data-ui="terms">Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account" class=on>Konta dzēšana</a></nav>
-<main>
+<main class="doc">
+<nav class="subnav"><a href="/privacy" data-ui="privacy">Privātuma politika</a><a href="/terms" data-ui="terms">Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account" class="on">Konta dzēšana</a></nav>
+
 <div class="lang-block show" data-lang="lv" lang="lv">
 <h1>MYKARR konta dzēšana</h1>
-<p class="updated">Pēdējās izmaiņas: 2026. gada 12. decembris</p>
+<p class="updated">Pēdējās izmaiņas: 2026. gada 19. decembris</p>
 <p class="lead">Tu vari jebkurā brīdī izdzēst savu MYKARR kontu (lietotni veido Ralfs Karro) un visus tā tiešsaistes datus. Lietotnē tas aizņem minūti.</p>
 
 <h2>Lietotnē</h2>
@@ -73,15 +49,16 @@ footer .bar{justify-content:space-between}
 <li>Tava skenēšanas vēsture</li>
 <li>Tavi degvielas cenu ziņojumi un apstiprinājumi, vērtējumi un vietu ieteikumi</li>
 <li>Tavi auto ielūgumi, ielūguma kods, nozīmīšu statistika un vieta kopīgotos auto</li>
+<li>Tava loma, bloķēšana, paslēptie ziņojumi un vērtējumi, kā arī piešķirtie papildu skenējumi</li>
 </ul>
-<p>Viss tiek izdzēsts 30 dienu laikā, ieskaitot mūsu pakalpojumu sniedzēju rezerves kopijas. Servera žurnālus drošības nolūkos glabājam līdz 90 dienām, tad tie tiek izdzēsti. Pēc tam nekas netiek saglabāts.</p>
+<p>Viss tiek izdzēsts 30 dienu laikā, ieskaitot mūsu pakalpojumu sniedzēju rezerves kopijas. Servera žurnālus drošības nolūkos glabājam līdz 90 dienām un administratoru darbību žurnālu līdz 2 gadiem, tad tie tiek izdzēsti. Pēc tam nekas netiek saglabāts.</p>
 <p><b>Kopīgoti auto.</b> Tev piederošie auto tiek izdzēsti arī cilvēkiem, ar kuriem tos kopīgoji. Ja kādam auto jāpaliek, vispirms nodod to viņam (auto kopīgošanas ekrānā). Ieraksti, ko pievienoji kāda cita auto, paliek pie šī auto, bez tava vārda. Apstiprinātas jaunas vietas, ko ieteici, paliek kartē, bez saiknes ar tevi.</p>
 <p>Dati, kas ir tikai tavā telefonā, paliek tur, līdz tu tos izdzēs vai noņem lietotni.</p>
 
 </div>
 <div class="lang-block" data-lang="en" lang="en">
 <h1>Delete your MYKARR account</h1>
-<p class="updated">Last updated: 12 December 2026</p>
+<p class="updated">Last updated: 19 December 2026</p>
 <p class="lead">You can delete your MYKARR account (app by Ralfs Karro) and all its online data at any time. It takes a minute in the app.</p>
 
 <h2>In the app</h2>
@@ -104,15 +81,16 @@ footer .bar{justify-content:space-between}
 <li>Your scan history</li>
 <li>Your fuel price reports and confirmations, ratings and place suggestions</li>
 <li>Your car invitations, invite code, badge stats and your place on shared cars</li>
+<li>Your role, any block, hidden reports and ratings, and extra scans you were given</li>
 </ul>
-<p>Everything is removed within 30 days, including backups held by our providers. Server logs are kept for up to 90 days for security, then deleted. Nothing is kept after that.</p>
+<p>Everything is removed within 30 days, including backups held by our providers. Server logs are kept for up to 90 days for security, and the admin action log for up to 2 years, then deleted. Nothing is kept after that.</p>
 <p><b>Shared cars.</b> Cars you own are deleted for the people you shared them with too. If someone should keep a car, hand it over to them first (on the car's sharing screen). Records you added to someone else's car stay with that car, without your name. Approved new places you suggested stay on the map, without any link to you.</p>
 <p>Data that is only on your phone stays there until you delete it or uninstall the app.</p>
 
 </div>
 <div class="lang-block" data-lang="ru" lang="ru">
 <h1>Удаление аккаунта MYKARR</h1>
-<p class="updated">Последнее обновление: 12 декабря 2026 г.</p>
+<p class="updated">Последнее обновление: 19 декабря 2026 г.</p>
 <p class="lead">Ты можешь в любой момент удалить свой аккаунт MYKARR (приложение от Ralfs Karro) и все его онлайн-данные. В приложении это займёт минуту.</p>
 
 <h2>В приложении</h2>
@@ -135,14 +113,19 @@ footer .bar{justify-content:space-between}
 <li>Твоя история сканирований</li>
 <li>Твои сообщения о ценах и подтверждения, оценки и предложения мест</li>
 <li>Твои приглашения в машины, код приглашения, статистика значков и твоё место в общих машинах</li>
+<li>Твоя роль, блокировка, скрытые сообщения и оценки, а также выданные дополнительные сканирования</li>
 </ul>
-<p>Всё удаляется в течение 30 дней, включая резервные копии у наших поставщиков. Серверные журналы хранятся до 90 дней в целях безопасности, затем удаляются. После этого ничего не сохраняется.</p>
+<p>Всё удаляется в течение 30 дней, включая резервные копии у наших поставщиков. Серверные журналы хранятся до 90 дней в целях безопасности, а журнал действий администраторов — до 2 лет, затем удаляются. После этого ничего не сохраняется.</p>
 <p><b>Общие машины.</b> Машины, которыми ты владеешь, удаляются и у тех, с кем ты ими делился. Если машина должна у кого-то остаться, сначала передай её (на экране общего доступа машины). Записи, которые ты добавил в чужую машину, остаются в этой машине, без твоего имени. Одобренные новые места, которые ты предложил, остаются на карте, без связи с тобой.</p>
 <p>Данные, которые есть только на твоём телефоне, остаются там, пока ты их не удалишь или не удалишь приложение.</p>
 
 </div>
 </main>
-<footer><div class="bar"><span>© 2026 Ralfs Karro · Mārupe, Latvia</span><a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></div></footer>
+<footer><div class="in">
+  <nav><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a><a href="privacy" data-s="priv">Privātuma politika</a><a href="terms" data-s="terms">Lietošanas noteikumi</a><a href="delete-account" data-s="del">Konta dzēšana</a></nav>
+  <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
 <script>
 const UI={"lv": {"fb": "Atsauksmes", "privacy": "Privātuma politika", "terms": "Lietošanas noteikumi", "delete-account": "Konta dzēšana", "home": "Sākums"}, "en": {"fb": "Feedback", "privacy": "Privacy Policy", "terms": "Terms of Service", "delete-account": "Delete account", "home": "Home"}, "ru": {"fb": "Отзывы", "privacy": "Политика конфиденциальности", "terms": "Условия использования", "delete-account": "Удаление аккаунта", "home": "Главная"}};
 const TITLES={"lv": "Konta dzēšana", "en": "Delete your account", "ru": "Удаление аккаунта"};
@@ -151,7 +134,8 @@ function setLang(l){if(!UI[l])l='lv';
   document.querySelectorAll('[data-ui]').forEach(e=>e.textContent=UI[l][e.dataset.ui]);
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.set===l));
   document.documentElement.lang=l;document.title=TITLES[l]+' – MYKARR';
-  try{localStorage.setItem('lang',l)}catch(e){}}
+  try{localStorage.setItem('lang',l)}catch(e){}
+  if(window.MK&&MK.applyShell)MK.applyShell(l);}
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
 let start='lv';try{start=localStorage.getItem('lang')||'lv'}catch(e){}
 setLang(start);

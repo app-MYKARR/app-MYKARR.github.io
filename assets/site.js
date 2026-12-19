@@ -60,12 +60,31 @@
     store.set('lang', l);
     document.dispatchEvent(new CustomEvent('mk:lang', { detail: l }));
   };
+  // Pages with their own translations (privacy, terms, feedback…) mark the
+  // body with data-own-lang and only use MK.applyShell for the header/footer.
+  const ownLang = () => document.body && document.body.hasAttribute('data-own-lang');
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.langs button');
-    if (b) MK.setLang(b.dataset.set);
+    if (b && !ownLang()) MK.setLang(b.dataset.set);
   });
+
+  // ---- header and footer texts shared by every page (data-s="key")
+  MK.shellT = {
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая' },
+  };
+  MK.applyShell = (l) => {
+    const d = MK.shellT[l] || MK.shellT.lv;
+    document.querySelectorAll('[data-s]').forEach((e) => { if (d[e.dataset.s]) e.textContent = d[e.dataset.s]; });
+    document.querySelectorAll('[data-theme-toggle]').forEach((e) => { e.title = d.theme; e.setAttribute('aria-label', d.theme); });
+    document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('on', b.dataset.set === l));
+  };
+  document.addEventListener('mk:lang', (e) => MK.applyShell(e.detail));
+
   document.addEventListener('DOMContentLoaded', () => {
-    MK.setLang(store.get('lang') || 'lv');
+    if (ownLang()) MK.applyShell(MK.lang());
+    else MK.setLang(store.get('lang') || 'lv');
     // reveal on scroll
     const els = document.querySelectorAll('.rv');
     if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }

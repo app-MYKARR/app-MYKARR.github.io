@@ -5,52 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privātuma politika – MYKARR</title>
 <link rel="icon" href="icon.png">
-<style>
-:root{--accent:#0DD8BF;--accent-ink:#087a6c;--bg:#ffffff;--fg:#1b1f1e;--muted:#5d6866;--line:#e3e9e8;--card:#f5f8f8}
-@media (prefers-color-scheme:dark){:root{--bg:#121514;--fg:#e8eeed;--muted:#9aa7a5;--line:#2a3130;--card:#1a1f1e;--accent-ink:#0DD8BF}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{border-bottom:1px solid var(--line)}
-.bar{max-width:760px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header .bar{flex-wrap:nowrap;gap:10px}
-.logo{font-weight:800;letter-spacing:.12em;color:var(--fg);text-decoration:none;margin-right:auto}
-.logo span{color:var(--accent)}
-.langs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;margin-left:4px}
-.langs button.on{border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-.fblink,.langs{white-space:nowrap;flex:none}.langs{display:flex}
-.fblink{font-size:14px;font-weight:600;text-decoration:none;color:#06312b;background:var(--accent);padding:5px 12px;border-radius:8px}
-@media (max-width:480px){header .bar{padding:12px 14px;gap:8px}.langs button{padding:3px 7px;margin-left:3px;font-size:13px}.fblink{padding:5px 10px;font-size:13px}}
-.tabs{max-width:760px;margin:0 auto;padding:12px 20px 0;display:flex;gap:16px;flex-wrap:wrap}
-.tabs a{color:var(--muted);text-decoration:none;font-size:15px}
-.tabs a.on{color:var(--accent-ink);font-weight:600}
-main{max-width:760px;margin:0 auto;padding:20px 20px 60px}
-h1{font-size:30px;line-height:1.2;margin:8px 0 4px}
-h2{font-size:21px;margin:36px 0 8px}
-.updated{color:var(--muted);font-size:14px;margin:0 0 20px}
-.lead{font-size:17px;background:var(--card);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px}
-a{color:var(--accent-ink)}
-.table{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
-th{font-weight:600;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-ul,ol{padding-left:22px}li{margin:4px 0}
-.steps li{margin:8px 0}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-footer .bar{justify-content:space-between}
-.lang-block{display:none}.lang-block.show{display:block}
-</style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+
 </head>
-<body>
-<header><div class="bar">
-  <a class="logo" href="/">MY<span>KARR</span></a>
-  <a class="fblink" href="/feedback" data-ui="fb">Atsauksmes</a>
+<body data-own-lang>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <div class="spacer"></div>
+  <div class="social">
+    <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
+    <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
+  </div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
   <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
 </div></header>
-<nav class="tabs"><a href="/privacy" data-ui="privacy" class=on>Privātuma politika</a><a href="/terms" data-ui="terms">Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account">Konta dzēšana</a></nav>
-<main>
+<main class="doc">
+<nav class="subnav"><a href="/privacy" data-ui="privacy" class="on">Privātuma politika</a><a href="/terms" data-ui="terms">Lietošanas noteikumi</a><a href="/delete-account" data-ui="delete-account">Konta dzēšana</a></nav>
+
 <div class="lang-block show" data-lang="lv" lang="lv">
 <h1>MYKARR – Privātuma politika</h1>
-<p class="updated">Pēdējās izmaiņas: 2026. gada 12. decembris</p>
+<p class="updated">Pēdējās izmaiņas: 2026. gada 19. decembris</p>
 <p class="lead">MYKARR palīdz sekot līdzi tavam auto: servisam, degvielai, atgādinājumiem, sodiem un tūningam. Tajā ir arī degvielas staciju un citu auto vietu karte ar autovadītāju ziņotām cenām un vērtējumiem. Šī politika vienkāršiem vārdiem izskaidro, kādus datus lietotne izmanto, kāpēc, kurš tos var redzēt un ko tu vari darīt. MYKARR var lietot arī bez konta, un tad tava auto dati paliek tavā telefonā.</p>
 
 <h2>Kas mēs esam</h2>
@@ -59,31 +35,36 @@ footer .bar{justify-content:space-between}
 
 <h2>Kādus datus MYKARR izmanto</h2>
 <div class="table"><table><thead><tr><th>Dati</th><th>Piemēri</th><th>Kur tie glabājas</th></tr></thead><tbody>
-<tr><td>Tava auto dati</td><td>Auto, nobraukums, servisa ieraksti, degvielas uzpildes (ar staciju un degvielas veidu, ja tos izvēlies), atgādinājumi, sodi, tūnings un detaļas, "Mana auto dati" (riepu izmēri, eļļa, akumulators)</td><td>Tavā telefonā. Ar kontu arī mūsu serveros</td></tr>
+<tr><td>Tava auto dati</td><td>Auto, nobraukums, servisa ieraksti, degvielas uzpildes (ar staciju un degvielas veidu, ja tos izvēlies), atgādinājumi, sodi, tūnings un detaļas, "Mana auto dati" (riepu izmēri, eļļa, akumulators), un kad katrs ieraksts pievienots</td><td>Tavā telefonā. Ar kontu arī mūsu serveros</td></tr>
 <tr><td>Bildes un faili</td><td>Auto bildes, čeki, rēķini, sodi un PDF faili, ko pievieno vai noskenē</td><td>Tavā telefonā. Ar kontu arī mūsu failu krātuvē</td></tr>
 <tr><td>Konts</td><td>E-pasta adrese, dzimšanas datums (lai pārliecinātos, ka tev ir vismaz 18 gadi), pieteikšanās veids (e-pasts vai Google), vārds un profila bilde, ja Google tos nodod</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
-<tr><td>Profils</td><td>Segvārds, apraksts, valsts, pilsēta, profila bilde, vāka attēls — viss pēc izvēles</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
+<tr><td>Profils</td><td>Segvārds, apraksts, valsts un vieta (izvēlēta no saraksta), profila bilde, vāka attēls (tos atver nozīmītes) — viss pēc izvēles</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
 <tr><td>Kopīgoti auto</td><td>Ar ko auto ir kopīgots, ielūgumi, ko sūti (tevis ierakstītā e-pasta adrese) un saņem, auto nodošana, un kurš konts pievienoja katru ierakstu</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
 <tr><td>Ieguldījums kartē</td><td>Degvielas cenas, ko ziņo vai apstiprini, zvaigznes un ātrās atzīmes, ko dod vietām, vietas, ko iesaki vai par kurām ziņo kļūdu, un cik tālu no vietas tu tajā brīdī biji</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
 <tr><td>Ielūgumi lietotnē</td><td>Tavs ielūguma kods un, ja pievienojies ar kāda kodu vai saiti, kurš tevi ielūdza</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
 <tr><td>Nozīmītes</td><td>Skaitļi no taviem paša datiem (piemēram, cik uzpilžu ierakstīji vai cik stacijās ziņoji cenas) un tavs "Uzticama skauta" statuss</td><td>Aprēķina tavā telefonā un mūsu serveros</td></tr>
 <tr><td>Skenēšanas lietojums</td><td>Kad skenēji un cik skenēšanu šomēnes vēl atlicis</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
+<tr><td>Loma un moderācija</td><td>Tava loma, ja tāda ir (MYKARR komanda, uzticams autovadītājs vai administrators), vai kontam ir liegts ziņot kartē, mūsu paslēptie cenu ziņojumi un vērtējumi, papildu skenējumi, ko tev piešķīrām, un žurnāls par to, kurš administrators ko mainīja</td><td>Mūsu serveros (tikai ar kontu)</td></tr>
 <tr><td>Atsauksmes mājaslapā</td><td>Tavs vērtējums un ziņa, un, ja pats norādi: vārds, telefona modelis un e-pasts atbildei</td><td>Mūsu serveros, tikai ja nosūti atsauksmju formu</td></tr>
-<tr><td>Iestatījumi un izlase</td><td>Valoda, tēma, paziņojumu izvēles, izlases vietas, kartes filtri</td><td>Tikai tavā telefonā</td></tr>
+<tr><td>Iestatījumi un izlase</td><td>Valoda, tēma, paziņojumu izvēles, izlases vietas, kartes filtri, aizvērtie jaunumi</td><td>Tikai tavā telefonā</td></tr>
 </tbody></table></div>
 <p>Mēs <b>neizmantojam</b> reklāmas, analītikas vai izsekošanas rīkus un nevācam tavus kontaktus vai citus datus no tava telefona.</p>
 <p><b>Atrašanās vieta.</b> MYKARR prasa tavu atrašanās vietu tikai tāpēc, lai kartē parādītu, kas ir tuvumā, un lai, ierakstot uzpildi, ieteiktu staciju. Tas notiek tavā telefonā. Mums tava atrašanās vieta tiek nosūtīta tikai brīdī, kad ziņo vai apstiprini cenu vai novērtē vietu: mūsu serveris to vienreiz izmanto, lai pārbaudītu, vai esi vietas tuvumā (300 m robežās), un saglabā tikai attālumu, nekad ne to, kur tu biji. MYKARR nekad neseko tavai atrašanās vietai fonā. Atrašanās vietu vari izslēgt telefona iestatījumos; karte joprojām darbosies, tikai nevarēsi ziņot no vietas.</p>
 <p><b>Skenēšana.</b> Kad noskenē čeku, rēķinu, detaļu vai sodu, bilde vai PDF tiek nosūtīta Google Gemini mākslīgajam intelektam, lai to nolasītu. Uz soda parasti ir auto numurs, un var būt arī tavs vārds un adrese. Lietotnē atgriežas tikai tas, kas vajadzīgs formai. Oriģināls paliek pie tava ieraksta, tāpat kā jebkura cita pievienotā bilde.</p>
 <p><b>Kartes attēli un navigācija.</b> Kartes attēli tiek ielādēti no MapTiler, kas, tāpat kā jebkura mājaslapa, redz tava telefona interneta (IP) adresi un to, kuru kartes daļu skaties. <b>Navigēt</b> atver tavu karšu lietotni (piemēram, Google Maps vai Apple Maps), kas maršrutu apstrādā saskaņā ar savu privātuma politiku.</p>
+<p><b>Uzpilžu cenas.</b> Kad ieraksti uzpildi ar staciju no saraksta un degvielas veidu, tās cena pēc noklusējuma tiek nosūtīta uz karti kā cenas ziņojums, bez tava vārda. To vari izslēgt sadaļā Iestatījumi → Degvielas cenas.</p>
+<p><b>Jaunumi.</b> Lietotne no mūsu servera ielādē īsus paziņojumus (piemēram, par jaunu versiju). Tam netiek izmantoti tava konta dati, un to, kurus jaunumus esi aizvēris, zina tikai tavs telefons.</p>
 <p><b>Ielūguma saites.</b> Android telefonā, ja instalē MYKARR no drauga ielūguma saites, Google Play nodod lietotnei saitē esošo ielūguma kodu. To izmanto tikai tam, lai tevi sasaistītu ar draugu, kas tevi ielūdza.</p>
 <p><b>Paziņojumi.</b> Atgādinājumus ieplāno tavs telefons. Mūsu pusē neviens paziņojumu serviss netiek izmantots.</p>
+
+<p><b>Šī mājaslapa.</b> Mājaslapā nav sīkdatņu, reklāmu vai analītikas. Valodas un tēmas izvēle un testētāju saraksta atzīmes glabājas tikai tavā pārlūkā. Tīmekļa karte rāda tās pašas publiskās cenas kā lietotne, tikai skatīšanai; tās attēli nāk no OpenStreetMap serveriem un kartes rīki no cdnjs (Cloudflare), kas redz tavu IP adresi. <b>Discord un Facebook</b> ir atsevišķi pakalpojumi ar saviem noteikumiem: ja tiem pievienojies, mēs redzam to, ko tur publicē.</p>
 
 <h2>Kurš ko var redzēt</h2>
 <ul>
 <li><b>Tikai tu:</b> auto, ko neesi kopīgojis, un to ieraksti, tavs profils, tavi skenējumi, tava izlase, tevis novērtēto vietu saraksts un tavs ielūguma kods.</li>
 <li><b>Cilvēki, ar kuriem kopīgo auto:</b> šis auto ar visiem tā ierakstiem, bildēm un failiem; visu šī auto lietotāju e-pasta adreses un segvārdi; un kurš pievienoja katru ierakstu. Kad kādu ielūdz, viņš redz tavu segvārdu (vai e-pastu) un auto nosaukumu.</li>
 <li><b>Visi MYKARR lietotāji:</b> degvielas cenas (ar to vecumu un cik autovadītāju tās apstiprināja), vidējie vērtējumi un atzīmju skaits (tikai tad, kad vietai ir vismaz 3 vērtējumi) un apstiprinātās jaunās vietas. Tajos nekad nav redzams tavs vārds, e-pasts vai konts. Kurš ko ziņoja, apstiprināja vai novērtēja, paliek privāts, arī no citiem lietotājiem.</li>
-<li><b>Mēs:</b> varam redzēt datus mūsu serveros, kad tas vajadzīgs, lai MYKARR darbinātu, labotu vai aizsargātu, piemēram, lai izskatītu vietu ieteikumus vai apturētu ļaunprātīgu izmantošanu. Citu iemeslu dēļ tavos datos neskatāmies.</li>
+<li><b>Mēs (MYKARR komanda):</b> varam redzēt datus mūsu serveros, kad tas vajadzīgs, lai MYKARR darbinātu, labotu vai aizsargātu. Administratoru panelī redzam kontu e-pastu, segvārdu, lomu, pievienošanās datumu un ieguldījumu kartē (cenas, vērtējumus, ieteikumus), lai varētu moderēt karti: paslēpt nepareizas cenas vai vērtējumus, labot vietas, piešķirt lomas vai liegt kontam ziņot kartē. Citu iemeslu dēļ tavos datos neskatāmies.</li>
 </ul>
 
 <h2>Kāpēc mēs tos izmantojam</h2>
@@ -97,6 +78,7 @@ footer .bar{justify-content:space-between}
 <tr><td>Pārbaude, vai esi vietas tuvumā, kad no tās ziņo; dienas limiti un uzticamības pārbaudes (apstiprinājumi, "Uzticams skauts"), lai karte paliktu godīga</td><td>Mūsu leģitīmās intereses uzturēt uzticamus kartes datus un novērst ļaunprātīgu izmantošanu (6. panta 1. punkta f) apakšpunkts)</td></tr>
 <tr><td>Skenēšanu skaitīšana, lai mēneša limits strādātu un serviss paliktu godīgs</td><td>Mūsu leģitīmās intereses novērst ļaunprātīgu izmantošanu (6. panta 1. punkta f) apakšpunkts)</td></tr>
 <tr><td>Tavu atsauksmju lasīšana, lai uzlabotu MYKARR, un atbilde, ja to lūdzi</td><td>Mūsu leģitīmās intereses uzlabot lietotni (6. panta 1. punkta f) apakšpunkts)</td></tr>
+<tr><td>Kartes moderēšana: nepareizu cenu un vērtējumu paslēpšana, vietu labošana, lomu piešķiršana un konta bloķēšana kartes ieguldījumam</td><td>Mūsu leģitīmās intereses uzturēt uzticamus kartes datus un novērst ļaunprātīgu izmantošanu (6. panta 1. punkta f) apakšpunkts)</td></tr>
 <tr><td>Atbildes uz taviem e-pastiem un pieprasījumiem</td><td>Līguma izpilde vai mūsu leģitīmās intereses tev palīdzēt</td></tr>
 <tr><td>Servisa drošība un kļūdu labošana (servera žurnāli)</td><td>Mūsu leģitīmās intereses (6. panta 1. punkta f) apakšpunkts)</td></tr>
 <tr><td>Juridisko pienākumu izpilde</td><td>Juridisks pienākums (6. panta 1. punkta c) apakšpunkts)</td></tr>
@@ -112,6 +94,8 @@ footer .bar{justify-content:space-between}
 <tr><td><a href="https://www.maptiler.com/privacy-policy/">MapTiler</a></td><td>Kartes attēli</td><td>Tava IP adrese un kartes daļa, ko skaties</td></tr>
 <tr><td><a href="https://policies.google.com/privacy">Google Play</a> (Android)</td><td>Nodod ielūguma kodu no instalēšanas saites</td><td>Tikai saitē esošais kods</td></tr>
 <tr><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a></td><td>Uztur šo mājaslapu</td><td>Tava IP adrese, kad apmeklē mājaslapu</td></tr>
+<tr><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a></td><td>Kartes attēli mājaslapas kartē</td><td>Tava IP adrese un kartes daļa, ko skaties</td></tr>
+<tr><td><a href="https://www.cloudflare.com/privacypolicy/">cdnjs (Cloudflare)</a></td><td>Kartes rīki mājaslapas kartē</td><td>Tava IP adrese, kad atver karti</td></tr>
 </tbody></table></div>
 <p>Maksas Gemini API versijā Google neizmanto skenēto saturu sava mākslīgā intelekta apmācībai. Tas to glabā ierobežotu laiku tikai tam, lai novērstu ļaunprātīgu izmantošanu un izpildītu likuma prasības.</p>
 <p>Kartes vietas nāk no <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, un daļa cenu no degvielas tīklu publiskajām mājaslapām. Tā ir publiska informācija par vietām, nevis par tevi.</p>
@@ -128,6 +112,8 @@ footer .bar{justify-content:space-between}
 <tr><td>Ielūguma kods un kurš tevi ielūdza</td><td>Līdz tu vai tevi ielūgušais cilvēks izdzēš savu kontu</td></tr>
 <tr><td>Skenēšanas lietojums</td><td>Līdz tu izdzēs kontu</td></tr>
 <tr><td>Atsauksmes mājaslapā</td><td>Līdz 2 gadiem vai ātrāk, ja palūdz tās izdzēst</td></tr>
+<tr><td>Loma, bloķēšana, paslēpti ziņojumi un vērtējumi, piešķirtie skenējumi</td><td>Līdz tu izdzēs kontu</td></tr>
+<tr><td>Administratoru darbību žurnāls</td><td>Līdz 2 gadiem</td></tr>
 <tr><td>Servera žurnāli</td><td>Līdz 90 dienām</td></tr>
 <tr><td>Dati tavā telefonā</td><td>Līdz tu tos izdzēs vai noņem lietotni</td></tr>
 </tbody></table></div>
@@ -157,7 +143,7 @@ footer .bar{justify-content:space-between}
 </div>
 <div class="lang-block" data-lang="en" lang="en">
 <h1>MYKARR – Privacy Policy</h1>
-<p class="updated">Last updated: 12 December 2026</p>
+<p class="updated">Last updated: 19 December 2026</p>
 <p class="lead">MYKARR keeps track of your car: services, fuel, reminders, tickets and builds. It also has a map of fuel stations and other car places, with prices and ratings from drivers. This policy explains, in plain words, what data the app uses, why, who can see it, and what you can do about it. You can use MYKARR without an account, and then your car data stays on your phone.</p>
 
 <h2>Who we are</h2>
@@ -166,31 +152,36 @@ footer .bar{justify-content:space-between}
 
 <h2>What data MYKARR uses</h2>
 <div class="table"><table><thead><tr><th>Data</th><th>Examples</th><th>Where it is kept</th></tr></thead><tbody>
-<tr><td>Your car data</td><td>Cars, mileage, service records, fill-ups (with the station and fuel grade, if you pick them), reminders, tickets, builds and parts, "My car's details" (tire sizes, oil, battery)</td><td>On your phone. With an account, also on our servers</td></tr>
+<tr><td>Your car data</td><td>Cars, mileage, service records, fill-ups (with the station and fuel grade, if you pick them), reminders, tickets, builds and parts, "My car's details" (tire sizes, oil, battery), and when each record was added</td><td>On your phone. With an account, also on our servers</td></tr>
 <tr><td>Photos and files</td><td>Car photos, receipts, invoices, tickets and PDFs you attach or scan</td><td>On your phone. With an account, also in our file storage</td></tr>
 <tr><td>Account</td><td>Email address, date of birth (to confirm you're 18 or older), sign-in method (email or Google), name and profile picture if Google shares them</td><td>Our servers (account only)</td></tr>
-<tr><td>Profile</td><td>Nickname, bio, country, city, profile photo, cover picture — all optional</td><td>Our servers (account only)</td></tr>
+<tr><td>Profile</td><td>Nickname, bio, country and place (picked from a list), profile photo, cover picture (unlocked by badges) — all optional</td><td>Our servers (account only)</td></tr>
 <tr><td>Shared cars</td><td>Who a car is shared with, invitations you send (the email address you type) and receive, car handovers, and which account added each record</td><td>Our servers (account only)</td></tr>
 <tr><td>Map contributions</td><td>Fuel prices you report or confirm, stars and quick tags you give places, places you suggest or report as wrong, and how far you were from the place at that moment</td><td>Our servers (account only)</td></tr>
 <tr><td>Invites</td><td>Your invite code and, if you joined with someone's code or link, who invited you</td><td>Our servers (account only)</td></tr>
 <tr><td>Badges</td><td>Counts worked out from your own data (for example how many fill-ups you logged or stations you priced) and your Trusted scout status</td><td>Worked out on your phone and on our servers</td></tr>
 <tr><td>Scan usage</td><td>When you scanned and how many scans you have left this month</td><td>Our servers (account only)</td></tr>
+<tr><td>Role and moderation</td><td>Your role, if you have one (MYKARR team, trusted driver or admin), whether your account is blocked from the map, price reports and ratings we hid, extra scans we gave you, and a log of which admin changed what</td><td>Our servers (account only)</td></tr>
 <tr><td>Website feedback</td><td>Your rating and message, and if you choose to give them: name, phone model and email for a reply</td><td>Our servers, only if you send the feedback form</td></tr>
-<tr><td>Settings and favourites</td><td>Language, theme, notification choices, favourite places, map filters</td><td>Your phone only</td></tr>
+<tr><td>Settings and favourites</td><td>Language, theme, notification choices, favourite places, map filters, closed announcements</td><td>Your phone only</td></tr>
 </tbody></table></div>
 <p>We do <b>not</b> use advertising, analytics or tracking tools, and we do not collect your contacts or other data from your phone.</p>
 <p><b>Location.</b> MYKARR asks for your location only to show what's near you on the map and to suggest the station when you log a fill-up. That happens on your phone. Your location is sent to us only at the moment you report or confirm a price or rate a place: our server uses it once to check that you are near the place (within 300 m) and keeps only the distance, never where you were. MYKARR never tracks your location in the background. You can turn location off in your phone's settings; the map still works, you just can't report from the spot.</p>
 <p><b>Scanning.</b> When you scan a receipt, an invoice, a part or a ticket, the photo or PDF is sent to Google's Gemini AI so it can be read. A ticket usually shows a car's plate number and may show your name and address. Only the details the form needs come back to the app. The original stays with your record, like any other photo you attach.</p>
 <p><b>Map pictures and navigation.</b> The map's pictures are loaded from MapTiler, which, like any website, sees your phone's internet (IP) address and which part of the map you are looking at. <b>Navigate</b> opens your own maps app (for example Google Maps or Apple Maps), which then handles the route under its own privacy policy.</p>
+<p><b>Fill-up prices.</b> When you log a fill-up with a station from the list and a fuel grade, its price is sent to the map as a price report by default, without your name. You can turn this off in Settings → Fuel prices.</p>
+<p><b>Announcements.</b> The app downloads short notices from our server (for example about a new version). No account data is used for that, and which announcements you closed is known only to your phone.</p>
 <p><b>Invite links.</b> On Android, if you install MYKARR from a friend's invite link, Google Play passes the invite code from that link to the app. It is used only to connect you with the friend who invited you.</p>
 <p><b>Notifications.</b> Reminders are scheduled on your phone. No notification service on our side is involved.</p>
+
+<p><b>This website.</b> The website has no cookies, ads or analytics. Your language and theme choice and the testers' checklist ticks are kept only in your browser. The web map shows the same public prices as the app, view only; its pictures come from OpenStreetMap's servers and its map tools from cdnjs (Cloudflare), which see your IP address. <b>Discord and Facebook</b> are separate services with their own rules: if you join them, we see what you post there.</p>
 
 <h2>Who can see what</h2>
 <ul>
 <li><b>Only you:</b> cars you haven't shared and their records, your profile, your scans, your favourites, the list of places you rated and your invite code.</li>
 <li><b>People you share a car with:</b> that car with all its records, photos and files; the email address and nickname of everyone on the car; and who added each record. When you invite someone, they see your nickname (or email) and the car's name.</li>
 <li><b>Everyone who uses MYKARR:</b> fuel prices (with how old they are and how many drivers confirmed them), average ratings and tag counts (only once a place has at least 3 ratings) and approved new places. These never show your name, email or account. Who reported, confirmed or rated what stays private, also from other users.</li>
-<li><b>Us:</b> we can see the data on our servers when we need to run, fix or protect MYKARR, for example to review place suggestions or stop abuse. We don't look through your data for any other reason.</li>
+<li><b>Us (the MYKARR team):</b> we can see the data on our servers when we need to run, fix or protect MYKARR. In the admin panel we see accounts' email, nickname, role, join date and map contributions (prices, ratings, suggestions) so we can moderate the map: hide wrong prices or ratings, fix places, give roles, or block an account from the map. We don't look through your data for any other reason.</li>
 </ul>
 
 <h2>Why we use it</h2>
@@ -204,6 +195,7 @@ footer .bar{justify-content:space-between}
 <tr><td>Checking that you're near a place when you report from it; daily limits and trust checks (confirmations, Trusted scout) that keep the map honest</td><td>Our legitimate interest in reliable map data and in preventing abuse (Art. 6(1)(f))</td></tr>
 <tr><td>Counting scans so the monthly limit works and the service stays fair</td><td>Our legitimate interest in preventing abuse (Art. 6(1)(f))</td></tr>
 <tr><td>Reading your feedback to improve MYKARR, and replying if you asked</td><td>Our legitimate interest in improving the app (Art. 6(1)(f))</td></tr>
+<tr><td>Moderating the map: hiding wrong prices and ratings, fixing places, giving roles and blocking an account from the map</td><td>Our legitimate interest in reliable map data and in preventing abuse (Art. 6(1)(f))</td></tr>
 <tr><td>Answering your emails and requests</td><td>Performance of our agreement, or our legitimate interest in helping you</td></tr>
 <tr><td>Keeping the service secure and fixing errors (server logs)</td><td>Our legitimate interest (Art. 6(1)(f))</td></tr>
 <tr><td>Meeting legal obligations</td><td>Legal obligation (Art. 6(1)(c))</td></tr>
@@ -219,6 +211,8 @@ footer .bar{justify-content:space-between}
 <tr><td><a href="https://www.maptiler.com/privacy-policy/">MapTiler</a></td><td>Map pictures</td><td>Your IP address and the part of the map you view</td></tr>
 <tr><td><a href="https://policies.google.com/privacy">Google Play</a> (Android)</td><td>Passes the invite code from an install link</td><td>Only the code in the link</td></tr>
 <tr><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a></td><td>Hosts this website</td><td>Your IP address when you visit it</td></tr>
+<tr><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a></td><td>Map pictures on the website's map</td><td>Your IP address and the part of the map you view</td></tr>
+<tr><td><a href="https://www.cloudflare.com/privacypolicy/">cdnjs (Cloudflare)</a></td><td>Map tools on the website's map</td><td>Your IP address when you open the map</td></tr>
 </tbody></table></div>
 <p>Google does not use scanned content to train its AI on the paid Gemini API. It keeps it for a limited time only to prevent abuse and meet legal requirements.</p>
 <p>The map's places come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, and some prices from fuel chains' public websites. That is public information about places, not about you.</p>
@@ -235,6 +229,8 @@ footer .bar{justify-content:space-between}
 <tr><td>Invite code and who invited you</td><td>Until you or the person who invited you deletes their account</td></tr>
 <tr><td>Scan usage</td><td>Until you delete your account</td></tr>
 <tr><td>Website feedback</td><td>Up to 2 years, or sooner if you ask us to delete it</td></tr>
+<tr><td>Role, blocks, hidden reports and ratings, extra scans given</td><td>Until you delete your account</td></tr>
+<tr><td>Admin action log</td><td>Up to 2 years</td></tr>
 <tr><td>Server logs</td><td>Up to 90 days</td></tr>
 <tr><td>Data on your phone</td><td>Until you delete it or uninstall the app</td></tr>
 </tbody></table></div>
@@ -264,7 +260,7 @@ footer .bar{justify-content:space-between}
 </div>
 <div class="lang-block" data-lang="ru" lang="ru">
 <h1>MYKARR – Политика конфиденциальности</h1>
-<p class="updated">Последнее обновление: 12 декабря 2026 г.</p>
+<p class="updated">Последнее обновление: 19 декабря 2026 г.</p>
 <p class="lead">MYKARR помогает следить за твоей машиной: сервисом, топливом, напоминаниями, штрафами и тюнингом. В нём есть и карта заправок и других мест для машин с ценами и оценками от водителей. Эта политика простыми словами объясняет, какие данные использует приложение, зачем, кто их видит и что ты можешь с этим сделать. MYKARR можно пользоваться и без аккаунта — тогда данные о твоей машине остаются на твоём телефоне.</p>
 
 <h2>Кто мы</h2>
@@ -273,31 +269,36 @@ footer .bar{justify-content:space-between}
 
 <h2>Какие данные использует MYKARR</h2>
 <div class="table"><table><thead><tr><th>Данные</th><th>Примеры</th><th>Где хранятся</th></tr></thead><tbody>
-<tr><td>Данные о машине</td><td>Машины, пробег, записи о сервисе, заправки (с заправкой и видом топлива, если ты их выбираешь), напоминания, штрафы, тюнинг и детали, «Данные моей машины» (размеры шин, масло, аккумулятор)</td><td>На твоём телефоне. С аккаунтом — также на наших серверах</td></tr>
+<tr><td>Данные о машине</td><td>Машины, пробег, записи о сервисе, заправки (с заправкой и видом топлива, если ты их выбираешь), напоминания, штрафы, тюнинг и детали, «Данные моей машины» (размеры шин, масло, аккумулятор), и когда добавлена каждая запись</td><td>На твоём телефоне. С аккаунтом — также на наших серверах</td></tr>
 <tr><td>Фото и файлы</td><td>Фото машины, чеки, счета, штрафы и PDF, которые ты прикрепляешь или сканируешь</td><td>На твоём телефоне. С аккаунтом — также в нашем файловом хранилище</td></tr>
 <tr><td>Аккаунт</td><td>Адрес эл. почты, дата рождения (чтобы убедиться, что тебе есть 18), способ входа (эл. почта или Google), имя и фото профиля, если их передаёт Google</td><td>На наших серверах (только с аккаунтом)</td></tr>
-<tr><td>Профиль</td><td>Ник, описание, страна, город, фото профиля, обложка — всё по желанию</td><td>На наших серверах (только с аккаунтом)</td></tr>
+<tr><td>Профиль</td><td>Ник, описание, страна и место (выбранные из списка), фото профиля, обложка (открывается значками) — всё по желанию</td><td>На наших серверах (только с аккаунтом)</td></tr>
 <tr><td>Общие машины</td><td>С кем машина общая, приглашения, которые ты отправляешь (введённый тобой адрес эл. почты) и получаешь, передача машин и какой аккаунт добавил каждую запись</td><td>На наших серверах (только с аккаунтом)</td></tr>
 <tr><td>Вклад в карту</td><td>Цены на топливо, которые ты сообщаешь или подтверждаешь, звёзды и быстрые метки, которые ставишь местам, места, которые предлагаешь или о которых сообщаешь ошибку, и как далеко от места ты был в этот момент</td><td>На наших серверах (только с аккаунтом)</td></tr>
 <tr><td>Приглашения в приложение</td><td>Твой код приглашения и, если ты присоединился по чьему-то коду или ссылке, кто тебя пригласил</td><td>На наших серверах (только с аккаунтом)</td></tr>
 <tr><td>Значки</td><td>Числа из твоих собственных данных (например, сколько заправок ты записал или на скольких заправках сообщил цены) и твой статус «Надёжный разведчик»</td><td>Считаются на твоём телефоне и на наших серверах</td></tr>
 <tr><td>Использование сканирования</td><td>Когда ты сканировал и сколько сканирований осталось в этом месяце</td><td>На наших серверах (только с аккаунтом)</td></tr>
+<tr><td>Роль и модерация</td><td>Твоя роль, если она есть (команда MYKARR, проверенный водитель или администратор), заблокирован ли аккаунт для карты, скрытые нами сообщения о ценах и оценки, выданные нами дополнительные сканирования и журнал того, какой администратор что изменил</td><td>На наших серверах (только с аккаунтом)</td></tr>
 <tr><td>Отзывы на сайте</td><td>Твоя оценка и сообщение, а если сам укажешь — имя, модель телефона и e-mail для ответа</td><td>На наших серверах, только если ты отправишь форму отзыва</td></tr>
-<tr><td>Настройки и избранное</td><td>Язык, тема, настройки уведомлений, избранные места, фильтры карты</td><td>Только на твоём телефоне</td></tr>
+<tr><td>Настройки и избранное</td><td>Язык, тема, настройки уведомлений, избранные места, фильтры карты, закрытые новости</td><td>Только на твоём телефоне</td></tr>
 </tbody></table></div>
 <p>Мы <b>не</b> используем рекламу, аналитику или инструменты отслеживания и не собираем твои контакты или другие данные с телефона.</p>
 <p><b>Местоположение.</b> MYKARR запрашивает твоё местоположение только для того, чтобы показать на карте, что рядом, и предложить заправку, когда ты записываешь заправку. Это происходит на твоём телефоне. Нам местоположение отправляется только в момент, когда ты сообщаешь или подтверждаешь цену или оцениваешь место: наш сервер один раз использует его, чтобы проверить, что ты рядом с местом (в пределах 300 м), и сохраняет только расстояние, но никогда не то, где ты был. MYKARR никогда не отслеживает твоё местоположение в фоне. Местоположение можно выключить в настройках телефона; карта продолжит работать, просто сообщать с места не получится.</p>
 <p><b>Сканирование.</b> Когда ты сканируешь чек, счёт, деталь или штраф, фото или PDF отправляется в Google Gemini AI, чтобы его прочитать. На штрафе обычно есть номер машины, а также могут быть твоё имя и адрес. В приложение возвращается только то, что нужно для формы. Оригинал остаётся в твоей записи, как и любое другое прикреплённое фото.</p>
 <p><b>Изображения карты и маршрут.</b> Изображения карты загружаются с MapTiler, который, как любой сайт, видит интернет-адрес (IP) твоего телефона и то, какую часть карты ты смотришь. <b>Маршрут</b> открывает твоё приложение карт (например, Google Maps или Apple Maps), которое прокладывает путь по своей политике конфиденциальности.</p>
+<p><b>Цены заправок.</b> Когда ты записываешь заправку с АЗС из списка и видом топлива, её цена по умолчанию отправляется на карту как сообщение о цене, без твоего имени. Это можно выключить в Настройки → Цены на топливо.</p>
+<p><b>Новости.</b> Приложение загружает с нашего сервера короткие объявления (например, о новой версии). Данные аккаунта для этого не используются, а какие новости ты закрыл, знает только твой телефон.</p>
 <p><b>Ссылки-приглашения.</b> На Android, если ты устанавливаешь MYKARR по ссылке-приглашению друга, Google Play передаёт приложению код приглашения из этой ссылки. Он используется только для того, чтобы связать тебя с другом, который тебя пригласил.</p>
 <p><b>Уведомления.</b> Напоминания планирует твой телефон. Никакой сервис уведомлений на нашей стороне не используется.</p>
+
+<p><b>Этот сайт.</b> На сайте нет cookie, рекламы и аналитики. Выбор языка и темы и отметки в списке тестера хранятся только в твоём браузере. Веб-карта показывает те же публичные цены, что и приложение, только для просмотра; её изображения загружаются с серверов OpenStreetMap, а инструменты карты — с cdnjs (Cloudflare), которые видят твой IP-адрес. <b>Discord и Facebook</b> — отдельные сервисы со своими правилами: если ты к ним присоединишься, мы видим то, что ты там публикуешь.</p>
 
 <h2>Кто что видит</h2>
 <ul>
 <li><b>Только ты:</b> машины, которыми ты не делился, и их записи, твой профиль, твои сканы, твоё избранное, список мест, которые ты оценил, и твой код приглашения.</li>
 <li><b>Люди, с которыми у тебя общая машина:</b> эта машина со всеми записями, фото и файлами; адрес эл. почты и ник всех, кто есть в машине; и кто добавил каждую запись. Когда ты кого-то приглашаешь, он видит твой ник (или e-mail) и название машины.</li>
 <li><b>Все пользователи MYKARR:</b> цены на топливо (с их возрастом и тем, сколько водителей их подтвердило), средние оценки и количество меток (только когда у места есть хотя бы 3 оценки) и одобренные новые места. В них никогда не видно твоего имени, e-mail или аккаунта. Кто что сообщил, подтвердил или оценил, остаётся скрытым, в том числе от других пользователей.</li>
-<li><b>Мы:</b> можем видеть данные на наших серверах, когда это нужно для работы, исправления или защиты MYKARR, например чтобы рассмотреть предложенные места или остановить злоупотребления. По другим причинам мы твои данные не просматриваем.</li>
+<li><b>Мы (команда MYKARR):</b> можем видеть данные на наших серверах, когда это нужно для работы, исправления или защиты MYKARR. В панели администратора мы видим e-mail, ник, роль, дату регистрации и вклад в карту (цены, оценки, предложения) аккаунтов, чтобы модерировать карту: скрывать неверные цены или оценки, исправлять места, выдавать роли или блокировать аккаунт для карты. По другим причинам мы твои данные не просматриваем.</li>
 </ul>
 
 <h2>Зачем мы их используем</h2>
@@ -311,6 +312,7 @@ footer .bar{justify-content:space-between}
 <tr><td>Проверка, что ты рядом с местом, когда сообщаешь с него; дневные лимиты и проверки доверия (подтверждения, «Надёжный разведчик»), чтобы карта оставалась честной</td><td>Наш законный интерес в надёжных данных карты и предотвращении злоупотреблений (ст. 6(1)(f))</td></tr>
 <tr><td>Подсчёт сканирований, чтобы месячный лимит работал, а сервис оставался честным</td><td>Наш законный интерес в предотвращении злоупотреблений (ст. 6(1)(f))</td></tr>
 <tr><td>Чтение твоих отзывов, чтобы улучшать MYKARR, и ответ, если ты его просил</td><td>Наш законный интерес в улучшении приложения (ст. 6(1)(f))</td></tr>
+<tr><td>Модерация карты: скрытие неверных цен и оценок, исправление мест, выдача ролей и блокировка аккаунта для карты</td><td>Наш законный интерес в достоверных данных карты и предотвращении злоупотреблений (ст. 6(1)(f))</td></tr>
 <tr><td>Ответы на твои письма и запросы</td><td>Исполнение договора или наш законный интерес помочь тебе</td></tr>
 <tr><td>Безопасность сервиса и исправление ошибок (серверные журналы)</td><td>Наш законный интерес (ст. 6(1)(f))</td></tr>
 <tr><td>Выполнение юридических обязательств</td><td>Юридическая обязанность (ст. 6(1)(c))</td></tr>
@@ -326,6 +328,8 @@ footer .bar{justify-content:space-between}
 <tr><td><a href="https://www.maptiler.com/privacy-policy/">MapTiler</a></td><td>Изображения карты</td><td>Твой IP-адрес и часть карты, которую ты смотришь</td></tr>
 <tr><td><a href="https://policies.google.com/privacy">Google Play</a> (Android)</td><td>Передаёт код приглашения из ссылки на установку</td><td>Только код из ссылки</td></tr>
 <tr><td><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a></td><td>Размещает этот сайт</td><td>Твой IP-адрес, когда ты заходишь на сайт</td></tr>
+<tr><td><a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a></td><td>Изображения карты на сайте</td><td>Твой IP-адрес и часть карты, которую ты смотришь</td></tr>
+<tr><td><a href="https://www.cloudflare.com/privacypolicy/">cdnjs (Cloudflare)</a></td><td>Инструменты карты на сайте</td><td>Твой IP-адрес, когда ты открываешь карту</td></tr>
 </tbody></table></div>
 <p>В платной версии Gemini API Google не использует отсканированные материалы для обучения своего ИИ. Он хранит их ограниченное время только для предотвращения злоупотреблений и выполнения требований закона.</p>
 <p>Места на карте берутся из <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, а часть цен — с публичных сайтов сетей заправок. Это публичная информация о местах, а не о тебе.</p>
@@ -342,6 +346,8 @@ footer .bar{justify-content:space-between}
 <tr><td>Код приглашения и кто тебя пригласил</td><td>Пока ты или пригласивший тебя человек не удалит свой аккаунт</td></tr>
 <tr><td>Использование сканирования</td><td>Пока ты не удалишь аккаунт</td></tr>
 <tr><td>Отзывы на сайте</td><td>До 2 лет или раньше, если попросишь удалить</td></tr>
+<tr><td>Роль, блокировки, скрытые сообщения и оценки, выданные сканирования</td><td>Пока ты не удалишь аккаунт</td></tr>
+<tr><td>Журнал действий администраторов</td><td>До 2 лет</td></tr>
 <tr><td>Серверные журналы</td><td>До 90 дней</td></tr>
 <tr><td>Данные на твоём телефоне</td><td>Пока ты их не удалишь или не удалишь приложение</td></tr>
 </tbody></table></div>
@@ -370,7 +376,11 @@ footer .bar{justify-content:space-between}
 
 </div>
 </main>
-<footer><div class="bar"><span>© 2026 Ralfs Karro · Mārupe, Latvia</span><a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></div></footer>
+<footer><div class="in">
+  <nav><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a><a href="privacy" data-s="priv">Privātuma politika</a><a href="terms" data-s="terms">Lietošanas noteikumi</a><a href="delete-account" data-s="del">Konta dzēšana</a></nav>
+  <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
+</div></footer>
+<script src="assets/site.js"></script>
 <script>
 const UI={"lv": {"fb": "Atsauksmes", "privacy": "Privātuma politika", "terms": "Lietošanas noteikumi", "delete-account": "Konta dzēšana", "home": "Sākums"}, "en": {"fb": "Feedback", "privacy": "Privacy Policy", "terms": "Terms of Service", "delete-account": "Delete account", "home": "Home"}, "ru": {"fb": "Отзывы", "privacy": "Политика конфиденциальности", "terms": "Условия использования", "delete-account": "Удаление аккаунта", "home": "Главная"}};
 const TITLES={"lv": "Privātuma politika", "en": "Privacy Policy", "ru": "Политика конфиденциальности"};
@@ -379,7 +389,8 @@ function setLang(l){if(!UI[l])l='lv';
   document.querySelectorAll('[data-ui]').forEach(e=>e.textContent=UI[l][e.dataset.ui]);
   document.querySelectorAll('.langs button').forEach(b=>b.classList.toggle('on',b.dataset.set===l));
   document.documentElement.lang=l;document.title=TITLES[l]+' – MYKARR';
-  try{localStorage.setItem('lang',l)}catch(e){}}
+  try{localStorage.setItem('lang',l)}catch(e){}
+  if(window.MK&&MK.applyShell)MK.applyShell(l);}
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
 let start='lv';try{start=localStorage.getItem('lang')||'lv'}catch(e){}
 setLang(start);
