@@ -2,7 +2,7 @@
 // view only. Reporting and confirming prices stays in the app.
 (async function () {
   // A MapTiler key for this website (allowed origin app-mykarr.github.io).
-  // Empty: free CARTO map pictures.
+  // Empty: OpenStreetMap's own map pictures (darkened with a filter in dark mode).
   const MAPTILER_KEY = '';
 
   const KINDS = [
@@ -69,9 +69,9 @@
       ? L.tileLayer(`https://api.maptiler.com/maps/${dark ? 'dataviz-dark' : 'streets-v2'}/{z}/{x}/{y}.png?key=${MAPTILER_KEY}`, {
           tileSize: 512, zoomOffset: -1, maxZoom: 19,
           attribution: '© <a href="https://www.maptiler.com/copyright/">MapTiler</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' })
-      : L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-          subdomains: 'abcd', maxZoom: 19,
-          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' });
+      : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, className: dark ? 'osm-dark' : '',
+          attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
     tiles.addTo(map);
   }
   setTiles();
