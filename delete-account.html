@@ -40,6 +40,18 @@
 <h2>Bez lietotnes</h2>
 <p>Uzraksti uz <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> no e-pasta, ko izmanto MYKARR, ar tematu "Dzēst manu kontu". Mēs to izdzēsīsim un apstiprināsim e-pastā, parasti dažu dienu laikā un vienmēr 30 dienu laikā.</p>
 
+<h2 data-part>Izdzēst daļu datu, paturot kontu</h2>
+<p>Kontu nav jādzēš, lai izdzēstu daļu datu. Lietotnē:</p>
+<ul>
+<li><b>Ieraksti</b> (uzpildes, serviss, atgādinājumi, sodi, tūnings): atver ierakstu un izdzēs to.</li>
+<li><b>Auto</b> ar visiem tā ierakstiem un failiem: Garāža → turi pirkstu uz auto → Dzēst. Kopīgotu auto tā vietā pamet.</li>
+<li><b>Bildes, čeki un PDF</b>: noņem tos no ieraksta vai auto.</li>
+<li><b>Profils</b>: Profils → Rediģēt profilu, notīri jebkuru lauku vai noņem bildi.</li>
+<li><b>Vietu vērtējumi</b>: atver vietu kartē un noņem savu vērtējumu.</li>
+<li><b>Cenu kopīgošana</b>: Iestatījumi → Degvielas cenas, lai turpmāk cenas netiktu sūtītas.</li>
+</ul>
+<p>Lai izdzēstu to, ko lietotnē nevar (piemēram, savus cenu ziņojumus, vietu ieteikumus vai ielūguma kodu), raksti uz <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> no sava MYKARR e-pasta un norādi, ko dzēst. Mēs to izdarīsim 30 dienu laikā un apstiprināsim pa e-pastu. Izdzēstais tiek noņemts arī no rezerves kopijām 30 dienu laikā.</p>
+
 <h2>Kas tiek izdzēsts</h2>
 <ul>
 <li>Tavs konts: e-pasts, dzimšanas datums, pieteikšanās dati</li>
@@ -72,6 +84,18 @@
 <h2>Without the app</h2>
 <p>Email <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> from the address you use for MYKARR, with the subject "Delete my account". We'll delete it and confirm by email, usually within a few days and always within 30.</p>
 
+<h2 data-part>Delete some of your data and keep your account</h2>
+<p>You don't have to delete your account to delete some of your data. In the app:</p>
+<ul>
+<li><b>Records</b> (fill-ups, services, reminders, tickets, builds): open the record and delete it.</li>
+<li><b>A car</b> with all its records and files: Garage → long-press the car → Delete. For a shared car, leave it instead.</li>
+<li><b>Photos, receipts and PDFs</b>: remove them from the record or car.</li>
+<li><b>Profile</b>: Profile → Edit profile, clear any field or remove the photo.</li>
+<li><b>Place ratings</b>: open the place on the map and remove your rating.</li>
+<li><b>Price sharing</b>: Settings → Fuel prices, so no more prices are sent.</li>
+</ul>
+<p>To delete what the app can't (for example your price reports, place suggestions or invite code), email <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> from your MYKARR address and say what to delete. We'll do it within 30 days and confirm by email. Deleted data is also removed from backups within 30 days.</p>
+
 <h2>What gets deleted</h2>
 <ul>
 <li>Your account: email, date of birth, sign-in details</li>
@@ -103,6 +127,18 @@
 
 <h2>Без приложения</h2>
 <p>Напиши на <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> с адреса, который используешь для MYKARR, с темой «Удалить мой аккаунт». Мы удалим его и подтвердим по e-mail, обычно в течение нескольких дней и всегда в течение 30.</p>
+
+<h2 data-part>Удалить часть данных и сохранить аккаунт</h2>
+<p>Чтобы удалить часть данных, удалять аккаунт не нужно. В приложении:</p>
+<ul>
+<li><b>Записи</b> (заправки, сервис, напоминания, штрафы, тюнинг): открой запись и удали её.</li>
+<li><b>Машина</b> со всеми записями и файлами: Гараж → удерживай машину → Удалить. Общую машину вместо этого покинь.</li>
+<li><b>Фото, чеки и PDF</b>: убери их из записи или машины.</li>
+<li><b>Профиль</b>: Профиль → Изменить профиль, очисти любое поле или убери фото.</li>
+<li><b>Оценки мест</b>: открой место на карте и убери свою оценку.</li>
+<li><b>Отправка цен</b>: Настройки → Цены на топливо, чтобы цены больше не отправлялись.</li>
+</ul>
+<p>Чтобы удалить то, что нельзя удалить в приложении (например, свои сообщения о ценах, предложения мест или код приглашения), напиши на <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> с адреса, который используешь для MYKARR, и укажи, что удалить. Мы сделаем это в течение 30 дней и подтвердим по e-mail. Удалённое также убирается из резервных копий в течение 30 дней.</p>
 
 <h2>Что удаляется</h2>
 <ul>
@@ -139,6 +175,9 @@ function setLang(l){if(!UI[l])l='lv';
 document.querySelectorAll('.langs button').forEach(b=>b.onclick=()=>setLang(b.dataset.set));
 let start='lv';try{start=localStorage.getItem('lang')||'lv'}catch(e){}
 setLang(start);
+
+// delete-account#data: jump to the 'delete some data' part in the shown language
+if(location.hash==='#data'){addEventListener('load',()=>{const h=document.querySelector('.lang-block.show [data-part]');if(h)h.scrollIntoView();});}
 </script>
 </body>
 </html>
