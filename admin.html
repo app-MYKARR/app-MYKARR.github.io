@@ -121,7 +121,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div class="stat hi"><b id="nNew">0</b><span>1 · New: add to Play</span></div>
       <div class="stat hi"><b id="nWait">0</b><span>2 · In Play: email them</span></div>
       <div class="stat"><b id="nInv">0</b><span>3 · Invited</span></div>
-      <div class="stat"><b id="nWeek">0</b><span>Last 7 days</span></div>
+      <div class="stat"><b id="nIos">0</b><span>🍎 iPhone waiting list</span></div>
     </div>
     <div class="steps">
       <div class="stepc"><h3>1 · Add them to Google Play</h3><p>Download the CSV, then Play Console → Closed testing → Testers → your list → Upload CSV → Save.</p>
@@ -134,7 +134,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">Language: <select id="addLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
         <button class="btn1" id="addSave">Add</button><button class="btn2" id="addCancel">Cancel</button></div></div>
     <div class="bar">
-      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="wait">To email</button><button data-f="inv">Invited</button><button data-f="all">All</button></div>
+      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="wait">To email</button><button data-f="inv">Invited</button><button data-f="ios">🍎 iPhone</button><button data-f="all">All</button></div>
       <button class="btn2" id="addOpen">+ Add emails</button>
       <input type="search" class="search" id="q" placeholder="Search email…">
     </div>
@@ -142,12 +142,14 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <button class="btn1" id="selSend">✉ Send invite</button>
       <span class="muted" style="margin-left:6px">Move to:</span>
       <div class="seg" id="moveTo"><button data-to="new">1 · New</button><button data-to="wait">2 · To email</button><button data-to="inv">3 · Invited</button></div>
+      <span class="muted" style="margin-left:6px">Phone:</span>
+      <div class="seg" id="setOs"><button data-os="android">📱 Android</button><button data-os="ios">🍎 iPhone</button></div>
       <button class="btn2" id="selCopy">Copy</button>
       <button class="btn2" id="selDl">CSV</button>
       <button class="btn2 danger" id="selDel">Delete</button>
     </div>
     <div class="tbl"><table>
-      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Email</th><th>Lang</th><th>From</th><th>Signed up</th><th>Added to Play</th><th>Invited</th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Email</th><th>Phone</th><th>Lang</th><th>From</th><th>Signed up</th><th>Added to Play</th><th>Invited</th></tr></thead>
       <tbody id="rows"></tbody>
     </table><div class="empty" id="empty" style="display:none">Nothing here.</div></div>
     <p class="muted" style="font-size:14px;margin-top:14px">⚠ = not a Gmail address. Google Play only accepts Google accounts, so those may not get into the test.
@@ -219,20 +221,23 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   window.ADM = { sb, toast, esc, reloadTesters: () => load() };
   const visible = () => {
     const q = $('q').value.trim().toLowerCase();
-    const st = (r) => !r.exported_at ? 'new' : !r.invited_at ? 'wait' : 'inv';
+    const st = (r) => r.platform === 'ios' ? 'ios' : !r.exported_at ? 'new' : !r.invited_at ? 'wait' : 'inv';
     return rows.filter((r) => (filter === 'all' || st(r) === filter) && (!q || r.email.includes(q)));
   };
   function draw() {
-    const nNew = rows.filter((r) => !r.exported_at).length;
-    const wait = rows.filter((r) => r.exported_at && !r.invited_at);
-    $('nNew').textContent = nNew; $('nWait').textContent = wait.length; $('nInv').textContent = rows.filter((r) => r.invited_at).length;
+    // Steps 1–3 are the Android test on Google Play; iPhone people wait for the iOS version.
+    const droid = rows.filter((r) => r.platform !== 'ios');
+    const nNew = droid.filter((r) => !r.exported_at).length;
+    const wait = droid.filter((r) => r.exported_at && !r.invited_at);
+    $('nNew').textContent = nNew; $('nWait').textContent = wait.length; $('nInv').textContent = droid.filter((r) => r.invited_at).length;
     drawMail(wait);
-    $('nWeek').textContent = rows.filter((r) => Date.now() - new Date(r.created_at) < 7 * 864e5).length;
+    $('nIos').textContent = rows.length - droid.length;
     $('dlNew').textContent = '⬇ Download ' + nNew + ' new as CSV'; $('dlNew').disabled = !nNew;
     const v = visible();
     $('rows').innerHTML = v.map((r) => '<tr class="' + (r.exported_at ? '' : 'new') + '">' +
       '<td><input type="checkbox" data-id="' + r.id + '"' + (picked.has(r.id) ? ' checked' : '') + '></td>' +
-      '<td>' + esc(r.email) + (r.exported_at ? '' : '<span class="tag new">NEW</span>') + (r.invited_at ? '<span class="tag inv">✓ invited</span>' : '') + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
+      '<td>' + esc(r.email) + (r.exported_at || r.platform === 'ios' ? '' : '<span class="tag new">NEW</span>') + (r.invited_at ? '<span class="tag inv">✓ invited</span>' : '') + (GOOGLE.test(r.email) || r.platform === 'ios' ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
+      '<td>' + (r.platform === 'ios' ? '<span class="tag" style="background:var(--card2)">🍎 iPhone</span>' : '<span class="muted">📱 Android</span>') + '</td>' +
       '<td>' + esc((r.lang || '').toUpperCase() || '—') + '</td><td class="muted">' + esc(r.source || '—') + '</td>' +
       '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td><td class="muted">' + fmt(r.invited_at) + '</td></tr>').join('');
     $('empty').style.display = v.length ? 'none' : 'block';
@@ -279,8 +284,8 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     await load();
   }
   const selected = () => rows.filter((r) => picked.has(r.id));
-  $('dlNew').addEventListener('click', () => downloadAndMark(rows.filter((r) => !r.exported_at)));
-  $('selDl').addEventListener('click', () => downloadAndMark(selected()));
+  $('dlNew').addEventListener('click', () => downloadAndMark(rows.filter((r) => !r.exported_at && r.platform !== 'ios')));
+  $('selDl').addEventListener('click', () => downloadAndMark(selected().filter((r) => r.platform !== 'ios')));
   $('selCopy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(selected().map((r) => r.email).join(', ')); toast('Copied ' + picked.size + ' emails (not marked as downloaded)'); }
     catch (_) { toast('Copy failed'); }
@@ -450,11 +455,21 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   });
   // ---- send to the selected ones (even if they're in step 1: they get moved to step 2 first)
   $('selSend').addEventListener('click', () => {
-    const list = selected().filter((r) => !r.invited_at);
-    if (!list.length) { toast('All selected are already invited. Move them to "2 · To email" to send again.'); return; }
+    const ios = selected().filter((r) => r.platform === 'ios').length;
+    const list = selected().filter((r) => !r.invited_at && r.platform !== 'ios');
+    if (!list.length) { toast(ios ? 'iPhone people can\'t join the Google Play test. Set them to 📱 Android first if that\'s wrong.' : 'All selected are already invited. Move them to "2 · To email" to send again.'); return; }
+    if (ios) toast(ios + ' iPhone ' + (ios === 1 ? 'person' : 'people') + ' left out: the invite is for Google Play.');
     const count = {}; list.forEach((r) => (count[r.lang || 'lv'] = (count[r.lang || 'lv'] || 0) + 1));
     const l = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
     openSend(MAIL[l] ? l : 'lv', list);
+  });
+
+  // ---- Android / iPhone for the selected ones
+  $('setOs').addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || !picked.size) return;
+    const { error } = await sb.rpc('admin_set_tester_platform', { p_ids: [...picked], p_platform: b.dataset.os });
+    if (error) { toast('Error: ' + error.message); return; }
+    toast('Set ' + picked.size + ' to ' + b.textContent); load();
   });
 
   // ---- add emails by hand
