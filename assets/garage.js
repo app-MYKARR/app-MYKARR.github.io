@@ -317,7 +317,7 @@
     const photo = G.photo.get(car.id);
     const sub = [car.nickname ? [car.make, car.model].filter(Boolean).join(' ') : '', car.year, fuelTypeLabel(car.fuel)].filter(Boolean).join(' · ');
     return `<div class="pf-card gr-car">
-      <div class="gr-photo">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.replaceWith('🚗')">` : '<span>🚗</span>'}</div>
+      <div class="gr-photo">${photo ? `<img class="bg" src="${esc(photo)}" alt="" aria-hidden="true"><img class="fg" src="${esc(photo)}" alt="" onerror="this.parentNode.innerHTML='<span>🚗</span>'">` : '<span>🚗</span>'}</div>
       <div class="gr-carinfo"><h2>${esc(carName(car))}${car.shared ? ` <span class="gr-chip">👥 ${esc(w('shared'))}</span>` : ''}</h2>
         <div class="pf-muted">${esc(sub)}</div>
         ${car.plate ? `<div class="gr-plate"><b>LV</b>${esc(car.plate.toUpperCase())}</div>` : ''}

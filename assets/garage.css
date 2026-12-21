@@ -16,20 +16,19 @@ html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:
 .gr-cars button.on{border-color:var(--accent);background:var(--card2)}
 .gr-cars img,.gr-cars .ph{width:38px;height:38px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--card2)}
 .gr-cars i{font-style:normal;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
-/* car card */
-.gr-car{display:flex;gap:0;align-items:stretch}
-.gr-photo{width:42%;min-height:210px;color:var(--muted);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:60px;flex:none}
-.gr-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.gr-carinfo{padding:20px 22px;display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}
+/* car card: photo on top at a fixed size (any photo shape keeps the same layout), details centred below */
+.gr-car{display:flex;flex-direction:column;align-items:stretch}
+.gr-photo{position:relative;width:100%;height:320px;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:64px;flex:none;overflow:hidden}
+.gr-photo .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.55);transform:scale(1.05)}
+.gr-photo .fg{position:relative;max-width:100%;height:100%;object-fit:contain;display:block;box-shadow:0 0 40px rgba(0,0,0,.45)}
+.gr-carinfo{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-width:0}
 .gr-carinfo h2{margin:0;font-size:26px;line-height:1.2}
 .gr-chip{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
-.gr-plate{display:inline-flex;align-self:flex-start;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:19px;letter-spacing:.08em;overflow:hidden;margin:4px 0}
-.gr-plate b{background:#0b3fa8;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:0 5px 3px;letter-spacing:0}
-.gr-plate{padding-right:10px}
-.gr-plate b{margin-right:9px}
+.gr-plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:19px;letter-spacing:.08em;overflow:hidden;margin:4px 0;padding-right:10px}
+.gr-plate b{background:#0b3fa8;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:0 5px 3px;letter-spacing:0;margin-right:9px}
 .gr-km{font-size:16px;color:var(--muted)}
 .gr-km b{font-size:30px;color:var(--fg);font-variant-numeric:tabular-nums}
-@media (max-width:640px){.gr-car{flex-direction:column}.gr-photo{width:100%;min-height:180px;max-height:240px}}
+@media (max-width:640px){.gr-photo{height:210px}}
 /* tiles */
 .gr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .gr-tile{background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
