@@ -9,33 +9,70 @@ html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:
 .gr-empty p{max-width:520px;margin:0 auto 12px}
 .gr-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .gr-top h1{margin:0;font-size:30px}
-/* car switcher */
-.gr-cars{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
+/* car switcher: photo cards */
+.gr-cars{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;margin-bottom:16px;scrollbar-width:none}
 .gr-cars::-webkit-scrollbar{display:none}
-.gr-cars button{display:flex;align-items:center;gap:9px;flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:6px 14px 6px 6px;border-radius:14px;cursor:pointer}
-.gr-cars button:hover{border-color:var(--accent)}
-.gr-cars button.on{border-color:var(--accent);background:var(--card2)}
-.gr-cars img,.gr-cars .ph{width:38px;height:38px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--card2)}
-.gr-cars i{font-style:normal;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
-/* car card: photo on top at a fixed size (any photo shape keeps the same layout), details centred below */
-.gr-car{display:flex;flex-direction:column;align-items:stretch}
-.gr-photo{position:relative;width:100%;height:320px;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:64px;flex:none;overflow:hidden}
-.gr-photo .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.55);transform:scale(1.05)}
-.gr-photo .fg{position:relative;max-width:100%;height:100%;object-fit:contain;display:block;box-shadow:0 0 40px rgba(0,0,0,.45)}
-.gr-carinfo{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;min-width:0}
-.gr-carinfo h2{margin:0;font-size:26px;line-height:1.2}
+.gr-cars button{flex:none;width:168px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;padding:0 0 10px;border-radius:16px;cursor:pointer;overflow:hidden;text-align:left;transition:border-color .15s,transform .15s}
+.gr-cars button:hover{border-color:var(--accent);transform:translateY(-2px)}
+.gr-cars button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.gr-cars .th{position:relative;width:100%;height:96px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:6px}
+.gr-cars .th img{width:100%;height:100%;object-fit:cover;display:block}
+.gr-cars .th i{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:7px;padding:2px 7px}
+.gr-cars b{font-size:15px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gr-cars small{font-size:12px;color:var(--muted);padding:0 12px;letter-spacing:.06em;font-weight:700}
+/* car hero: the photo is the header; name, plate and km over a dark fade */
+.gr-hero{position:relative}
+.gr-photo{position:relative;width:100%;height:380px;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:72px;overflow:hidden}
+.gr-hero.nophoto .gr-photo{height:200px;background:radial-gradient(circle at 50% 30%,var(--glow),transparent 70%),var(--card2)}
+.gr-photo .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.5);transform:scale(1.05)}
+.gr-photo .fg{position:relative;max-width:100%;height:100%;object-fit:contain;display:block;box-shadow:0 0 50px rgba(0,0,0,.5)}
+.gr-over{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:70px 24px 20px;background:linear-gradient(to top,rgba(5,7,10,.92),rgba(5,7,10,.6) 55%,transparent);color:#fff}
+.gr-over h2{margin:0;font-size:30px;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.gr-sub{font-size:16px;color:rgba(255,255,255,.82);margin-top:2px}
+.gr-meta{font-size:13px;color:rgba(255,255,255,.62);margin-top:4px}
+.gr-over .gr-chip{color:#fff;border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.35)}
 .gr-chip{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
-.gr-plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:19px;letter-spacing:.08em;overflow:hidden;margin:4px 0;padding-right:10px}
+.gr-plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:20px;letter-spacing:.08em;overflow:hidden;padding-right:10px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .gr-plate b{background:#0b3fa8;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:0 5px 3px;letter-spacing:0;margin-right:9px}
-.gr-km{font-size:16px;color:var(--muted)}
-.gr-km b{font-size:30px;color:var(--fg);font-variant-numeric:tabular-nums}
-@media (max-width:640px){.gr-photo{height:210px}}
-/* tiles */
-.gr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.gr-tile{background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
-.gr-tile span{font-size:13px;color:var(--muted)}
-.gr-tile b{font-size:21px;font-variant-numeric:tabular-nums}
-.gr-tile small{font-size:12px;color:var(--muted)}
+@media (max-width:640px){.gr-photo{height:280px}.gr-over{flex-direction:column;align-items:flex-start;padding:60px 16px 16px;gap:10px}.gr-over h2{font-size:24px}.gr-plate{font-size:17px}.gr-cars button{width:140px}.gr-cars .th{height:80px}}
+/* key numbers */
+.gr-bigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}
+.gr-big{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gr-big>span{font-size:13px;color:var(--muted);font-weight:600}
+.gr-big>b{font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gr-big>b small{font-size:16px;color:var(--muted);font-weight:600}
+.gr-big>b.t{font-size:22px;white-space:normal}
+.gr-big>em{font-style:normal;font-size:14px;color:var(--muted)}
+.gr-big>em.gr-pill{align-self:flex-start;font-size:13px}
+.gr-big.next{cursor:pointer;border-left:5px solid var(--green)}
+.gr-big.next.dueSoon{border-left-color:var(--orange)}.gr-big.next.urgent,.gr-big.next.overdue{border-left-color:var(--red)}
+.gr-smalls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.gr-smalls div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px;display:flex;flex-direction:column}
+.gr-smalls span{font-size:12px;color:var(--muted)}
+.gr-smalls b{font-size:16px;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.gr-bigs{grid-template-columns:1fr 1fr}.gr-big.next{grid-column:1/-1}.gr-big>b{font-size:26px}}
+/* needs attention */
+.gr-attn{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.gr-attn-i{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:color-mix(in srgb,var(--red) 14%,var(--card));border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);cursor:pointer}
+.gr-attn-i.urgent{background:color-mix(in srgb,var(--orange) 14%,var(--card));border-color:color-mix(in srgb,var(--orange) 55%,transparent)}
+.gr-attn-i .ic{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--red);color:#fff;flex:none;font-size:14px}
+.gr-attn-i.urgent .ic{background:var(--orange)}
+.gr-attn-i.ticket .ic{background:none;font-size:20px}
+.gr-attn-i>span:last-child{color:var(--muted);font-size:14px;margin-left:auto}
+.gr-attn.ok{flex-direction:row;align-items:center;gap:10px;padding:11px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,var(--card));font-size:15px}
+.gr-attn.ok .ic{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+/* where the money goes */
+.gr-money{margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.gr-split{display:flex;gap:3px;height:16px;border-radius:8px;overflow:hidden;margin:8px 0 12px}
+.gr-split i{display:block;min-width:4px}
+.gr-split i.c1{background:var(--c1)}.gr-split i.c2{background:var(--c2)}.gr-split i.c3{background:var(--c3)}
+.gr-split-l{display:flex;flex-wrap:wrap;gap:10px 28px}
+.gr-split-l div{display:flex;align-items:baseline;gap:8px}
+.gr-split-l i{width:11px;height:11px;border-radius:3px;align-self:center}
+.gr-split-l span{font-size:14px;color:var(--muted)}
+.gr-split-l b{font-size:17px;font-variant-numeric:tabular-nums}
+.gr-split-l small{color:var(--muted);font-weight:700;font-size:13px}
+
 /* chart */
 .gr-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
 .gr-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -73,8 +110,8 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 .gr-rem.dueSoon{border-left-color:var(--orange)}
 .gr-rem.urgent{border-left-color:var(--red)}
 .gr-rem.overdue{border-color:var(--red);border-left-color:var(--red)}
-.gr-rem-h{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 8px;margin-bottom:6px;flex-wrap:wrap}
-.gr-pill{font-size:13px;font-weight:700;border-radius:12px;padding:2px 9px;border:1.5px solid currentColor;text-align:right}
+.gr-rem-h{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:6px}
+.gr-pill{font-size:13px;font-weight:700;border-radius:12px;padding:2px 9px;border:1.5px solid currentColor;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .gr-pill.ok{color:var(--green)}.gr-pill.dueSoon{color:var(--orange)}.gr-pill.urgent{color:var(--red)}
 .gr-pill.overdue{background:var(--red);border-color:var(--red);color:#fff}
 /* records */
@@ -103,3 +140,23 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 .gr-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .gr-ph i{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
 .gr-ph.miss::after{content:"🖼";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.4;font-size:28px}
+
+/* records timeline */
+.gr-recbar{display:flex;gap:8px;align-items:center}
+.gr-month{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 6px;font-weight:800}
+.gr-month b{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gr-tl{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gr-row{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;border-top:1px solid var(--line)}
+.gr-row:first-child{border-top:0}
+.gr-row:hover,.gr-row:focus{background:var(--card2);outline:none}
+.gr-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none;background:var(--card2)}
+.gr-ico.k-fuel{background:color-mix(in srgb,var(--c1) 22%,transparent)}
+.gr-ico.k-service{background:color-mix(in srgb,var(--c2) 22%,transparent)}
+.gr-ico.k-ticket{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.gr-ico.k-modification{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.gr-row-m{flex:1;min-width:0;display:flex;flex-direction:column}
+.gr-row-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-row-m span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-row-r{display:flex;flex-direction:column;align-items:flex-end;flex:none;font-variant-numeric:tabular-nums}
+.gr-row-r span{font-size:13px;color:var(--muted)}
+#remCard{scroll-margin-top:80px}

@@ -37,6 +37,10 @@
       estimated: 'aprēķināts', dueDate: 'Apmaksāt līdz', parts: 'Detaļas', labour: 'Darbs', brand: 'Zīmols', partNo: 'Detaļas numurs', fittedBy: 'Uzstādīja',
       link: 'Saite', station: 'Stacija', grade: 'Marka', category: 'Kategorija', status: 'Statuss', place: 'Vieta', photos: 'Foto', details: 'Detaļas',
       before: 'Pirms', close: 'Aizvērt', noDate: 'bez datuma', photoErr: 'Foto neizdevās ielādēt.', profile: 'Profils', inApp: 'Atvērt lietotnē',
+      nextDue: 'Nākamais', noNext: 'Nav atgādinājumu', thisYearSub: 'šogad {v}', kmYearSub: '+{km} km šogad', moreStats: 'Vairāk',
+      attnOk: 'Viss kārtībā: nekas nav nokavēts un sodi samaksāti.', unpaid: 'Neapmaksāts sods · {a}', payBy: 'apmaksāt līdz {d}',
+      moneyH: 'Kur aiziet nauda', moneySub: 'Visu laiku kopā {v}', costsH: 'Izmaksas', viewList: 'Saraksts', noDateGroup: 'Bez datuma',
+      seeRem: 'Visi atgādinājumi ↓',
       perUnit: '€/{u}', l: 'l', kwh: 'kWh',
     },
     en: {
@@ -60,6 +64,10 @@
       estimated: 'estimated', dueDate: 'Pay by', parts: 'Parts', labour: 'Labour', brand: 'Brand', partNo: 'Part number', fittedBy: 'Fitted by',
       link: 'Link', station: 'Station', grade: 'Grade', category: 'Category', status: 'Status', place: 'Place', photos: 'Photos', details: 'Details',
       before: 'Before', close: 'Close', noDate: 'no date', photoErr: 'Couldn\'t load the photos.', profile: 'Profile', inApp: 'Open in the app',
+      nextDue: 'Next up', noNext: 'No reminders', thisYearSub: '{v} this year', kmYearSub: '+{km} km this year', moreStats: 'More',
+      attnOk: 'All good: nothing overdue and no unpaid tickets.', unpaid: 'Unpaid ticket · {a}', payBy: 'pay by {d}',
+      moneyH: 'Where the money goes', moneySub: 'All time {v}', costsH: 'Costs', viewList: 'List', noDateGroup: 'No date',
+      seeRem: 'All reminders ↓',
       perUnit: '€/{u}', l: 'l', kwh: 'kWh',
     },
     ru: {
@@ -83,6 +91,10 @@
       estimated: 'расчётный', dueDate: 'Оплатить до', parts: 'Детали', labour: 'Работа', brand: 'Бренд', partNo: 'Номер детали', fittedBy: 'Установил',
       link: 'Ссылка', station: 'Станция', grade: 'Марка', category: 'Категория', status: 'Статус', place: 'Место', photos: 'Фото', details: 'Детали',
       before: 'До', close: 'Закрыть', noDate: 'без даты', photoErr: 'Не удалось загрузить фото.', profile: 'Профиль', inApp: 'Открыть в приложении',
+      nextDue: 'Следующее', noNext: 'Нет напоминаний', thisYearSub: 'в этом году {v}', kmYearSub: '+{km} км в этом году', moreStats: 'Ещё',
+      attnOk: 'Всё в порядке: ничего не просрочено, штрафы оплачены.', unpaid: 'Неоплаченный штраф · {a}', payBy: 'оплатить до {d}',
+      moneyH: 'Куда уходят деньги', moneySub: 'За всё время {v}', costsH: 'Расходы', viewList: 'Список', noDateGroup: 'Без даты',
+      seeRem: 'Все напоминания ↓',
       perUnit: '€/{u}', l: 'л', kwh: 'кВт·ч',
     },
   };
@@ -278,7 +290,7 @@
   }
 
   // ------------------------------------------------------------ view state
-  const ui = { car: null, kind: 'all', year: 'all', q: '', show: 50, table: false };
+  const ui = { car: null, kind: 'all', year: 'all', q: '', show: 50, table: false, recTable: false };
   try { ui.car = new URLSearchParams(location.search).get('car') || localStorage.getItem('mk_garage_car'); } catch (_) {}
   const currentCar = () => G.cars.find((c) => c.id === ui.car) || G.cars[0];
   const carName = (c) => c.nickname || [c.make, c.model].filter(Boolean).join(' ') || '—';
@@ -304,39 +316,63 @@
     app.innerHTML = `
       <div class="gr-top"><h1>${esc(w('title'))}</h1><span class="pf-muted pf-small">👁 ${esc(w('viewOnly'))}</span></div>
       ${G.cars.length > 1 ? `<div class="gr-cars" role="tablist">${G.cars.map((c) => `<button role="tab" aria-selected="${c.id === car.id}" class="${c.id === car.id ? 'on' : ''}" data-car="${esc(c.id)}">
-        ${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='<span class=ph>🚗</span>'">` : '<span class="ph">🚗</span>'}<span>${esc(carName(c))}</span>${c.shared ? `<i>${esc(w('shared'))}</i>` : ''}</button>`).join('')}</div>` : ''}
+        <span class="th">${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='🚗'">` : '🚗'}${c.shared ? `<i>👥 ${esc(w('shared'))}</i>` : ''}</span>
+        <b>${esc(carName(c))}</b>${c.plate ? `<small>${esc(c.plate.toUpperCase())}</small>` : ''}</button>`).join('')}</div>` : ''}
       ${carCard(car, D)}
-      ${statsCard(D)}
+      ${keyCard(D)}
+      ${attentionCard(D)}
       ${chartCard(D)}
       ${remCard(D)}
       ${recordsCard(D)}`;
     bindChart(D);
   }
 
+  // ---- the car: photo as the header, details over a dark fade at its bottom
   function carCard(car, D) {
     const photo = G.photo.get(car.id);
     const sub = [car.nickname ? [car.make, car.model].filter(Boolean).join(' ') : '', car.year, fuelTypeLabel(car.fuel)].filter(Boolean).join(' · ');
-    return `<div class="pf-card gr-car">
+    const meta = [car.ownedSince ? w('ownedSince', { d: dstr(car.ownedSince) }) : '', car.shared ? w('sharedNote') : ''].filter(Boolean).join(' · ');
+    return `<div class="pf-card gr-hero ${photo ? '' : 'nophoto'}">
       <div class="gr-photo">${photo ? `<img class="bg" src="${esc(photo)}" alt="" aria-hidden="true"><img class="fg" src="${esc(photo)}" alt="" onerror="this.parentNode.innerHTML='<span>🚗</span>'">` : '<span>🚗</span>'}</div>
-      <div class="gr-carinfo"><h2>${esc(carName(car))}${car.shared ? ` <span class="gr-chip">👥 ${esc(w('shared'))}</span>` : ''}</h2>
-        <div class="pf-muted">${esc(sub)}</div>
-        ${car.plate ? `<div class="gr-plate"><b>LV</b>${esc(car.plate.toUpperCase())}</div>` : ''}
-        <div class="gr-km"><b>${num(D.currentKm)}</b> km</div>
-        ${car.ownedSince ? `<div class="pf-muted pf-small">${esc(w('ownedSince', { d: dstr(car.ownedSince) }))}</div>` : ''}
-        ${car.shared ? `<div class="pf-muted pf-small">${esc(w('sharedNote'))}</div>` : ''}</div></div>`;
+      <div class="gr-over">
+        <div class="gr-over-l"><h2>${esc(carName(car))}${car.shared ? ` <span class="gr-chip">👥 ${esc(w('shared'))}</span>` : ''}</h2>
+          <div class="gr-sub">${esc(sub)}</div>${meta ? `<div class="gr-meta">${esc(meta)}</div>` : ''}</div>
+        <div class="gr-over-r">${car.plate ? `<div class="gr-plate"><b>LV</b>${esc(car.plate.toUpperCase())}</div>` : ''}</div>
+      </div></div>`;
   }
 
-  function statsCard(D) {
+  // ---- three big numbers, then the rest smaller
+  function keyCard(D) {
     const f = D.fstats, unit = D.electric ? w('kwh') : w('l');
-    const tiles = [
-      [w('thisMonth'), eur(D.tot(D.month))], [w('thisYear'), eur(D.tot(D.year))], [w('allTime'), eur(D.tot(D.all)), w('allTimeSub')],
-      [w('perKm'), D.perKm != null ? eur(D.perKm, 3) : '–'],
+    // the attention strip already lists overdue / urgent ones, so this shows the next one after them
+    const next = D.remStates.find((x) => x.status !== 'overdue' && x.status !== 'urgent') || D.remStates[0];
+    const big = [
+      `<div class="gr-big"><span>${esc(w('kmNow'))}</span><b>${num(D.currentKm)}<small> km</small></b>${D.kmYear != null ? `<em>${esc(w('kmYearSub', { km: num(D.kmYear) }))}</em>` : ''}</div>`,
+      `<div class="gr-big"><span>${esc(w('thisMonth'))}</span><b>${esc(eur(D.tot(D.month)))}</b><em>${esc(w('thisYearSub', { v: eur(D.tot(D.year), 0) }))}</em></div>`,
+      next ? `<div class="gr-big next ${next.status}" data-goto="rem"><span>${esc(w('nextDue'))}</span><b class="t">${esc(next.rem.title || catLabel(next.rem.category))}</b><em class="gr-pill ${next.status}">${esc(remSummary(next))}</em></div>`
+        : `<div class="gr-big"><span>${esc(w('nextDue'))}</span><b class="t">–</b><em>${esc(w('noNext'))}</em></div>`,
+    ];
+    const small = [
+      [w('allTime'), eur(D.tot(D.all), 0)], [w('perKm'), D.perKm != null ? eur(D.perKm, 3) : '–'],
       [w('consumption'), f.cons != null ? (f.est ? '≈ ' : '') + T(D.electric ? 'consumptionKwh' : 'consumptionLiters', { value: dec(f.cons, 1) }) : '–'],
       [w('avgPrice'), f.avg != null ? dec(f.avg, 3) + ' ' + w('perUnit', { u: unit }) : '–'],
-      [w('kmYear'), D.kmYear != null ? num(D.kmYear) + ' km' : '–'],
       D.invested > 0 ? [w('invested'), eur(D.invested, 0)] : null,
     ].filter(Boolean);
-    return `<div class="pf-card pf-pad"><div class="gr-tiles">${tiles.map(([k, v, s]) => `<div class="gr-tile"><span>${esc(k)}</span><b>${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`).join('')}</div></div>`;
+    return `<div class="gr-bigs">${big.join('')}</div>
+      <div class="gr-smalls">${small.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  }
+
+  // ---- needs attention: overdue / urgent reminders and unpaid tickets, right under the car
+  function attentionCard(D) {
+    const items = [];
+    D.remStates.filter((s) => s.status === 'overdue' || s.status === 'urgent').forEach((s) => items.push(
+      `<div class="gr-attn-i ${s.status}" data-goto="rem"><span class="ic">${s.status === 'overdue' ? '⚠' : '!'}</span><b>${esc(s.rem.title || catLabel(s.rem.category))}</b><span>${esc(remSummary(s))}</span></div>`));
+    D.tickets.filter((t) => t.status === 'unpaid').sort((a, b) => (a.dueDate || 9e15) - (b.dueDate || 9e15)).forEach((t) => {
+      const i = D.records.findIndex((r) => r.src === t);
+      items.push(`<div class="gr-attn-i ticket" data-rec="${i}" tabindex="0"><span class="ic">🎫</span><b>${esc(w('unpaid', { a: eur(t.amount) }))}</b><span>${esc([ticketType(t.type), t.dueDate ? w('payBy', { d: dstr(t.dueDate) }) : ''].filter(Boolean).join(' · '))}</span></div>`);
+    });
+    if (!items.length) return D.reminders.length || D.tickets.length ? `<div class="gr-attn ok"><span class="ic">✓</span>${esc(w('attnOk'))}</div>` : '';
+    return `<div class="gr-attn">${items.join('')}</div>`;
   }
 
   // ---- monthly costs: stacked bars, fuel / service / tickets (palette slots 1–3, validated on both card colours)
@@ -344,7 +380,11 @@
   function chartCard(D) {
     const any = D.months.some((m) => m.fuel + m.service + m.tickets > 0);
     const mlabel = (d) => d.toLocaleDateString(locale(), { month: 'short' });
-    const head = `<div class="gr-ch"><div><h2 class="pf-h">${esc(w('chartH'))}</h2><div class="pf-muted pf-small">${esc(w('chartSub'))}</div></div>
+    const all = D.tot(D.all);
+    const split = all > 0 ? `<div class="gr-money"><div class="gr-ch"><h2 class="pf-h">${esc(w('moneyH'))}</h2><span class="pf-muted pf-small">${esc(w('moneySub', { v: eur(all, 0) }))}</span></div>
+      <div class="gr-split">${SERIES.filter(([k]) => D.all[k] > 0).map(([k, c]) => `<i class="${c}" style="flex:${D.all[k]}" title="${esc(w(k))}: ${esc(eur(D.all[k]))}"></i>`).join('')}</div>
+      <div class="gr-split-l">${SERIES.map(([k, c]) => `<div><i class="${c}"></i><span>${esc(w(k))}</span><b>${esc(eur(D.all[k], 0))}</b><small>${Math.round(D.all[k] / all * 100)}%</small></div>`).join('')}</div></div>` : '';
+    const head = `${split}<div class="gr-ch"><div><h2 class="pf-h">${esc(w('chartH'))}</h2><div class="pf-muted pf-small">${esc(w('chartSub'))}</div></div>
       ${any ? `<div class="gr-seg"><button data-view="chart" class="${ui.table ? '' : 'on'}">${esc(w('showChart'))}</button><button data-view="table" class="${ui.table ? 'on' : ''}">${esc(w('showTable'))}</button></div>` : ''}</div>`;
     if (!any) return `<div class="pf-card pf-pad">${head}<p class="pf-muted">${esc(w('noSpend'))}</p></div>`;
     const legend = `<div class="gr-legend">${SERIES.map(([k, c]) => `<span><i class="${c}"></i>${esc(w(k))}</span>`).join('')}</div>`;
@@ -370,7 +410,8 @@
         bars += last ? `<path class="${c}" d="${roundTop(x, y0 - h, bw, h, Math.min(4, h))}"/>` : `<rect class="${c}" x="${x}" y="${y0 - h}" width="${bw}" height="${h}"/>`;
         base += v;
       });
-      bars += `<text x="${x + bw / 2}" y="${H - 8}" class="xl">${esc(mlabel(m.d))}</text>
+      if (slot >= 40 || (11 - i) % 2 === 0) bars += `<text x="${x + bw / 2}" y="${H - 8}" class="xl">${esc(mlabel(m.d))}</text>`;
+      bars += `
         <rect class="hit" data-i="${i}" x="${L + slot * i}" y="${Tp}" width="${slot}" height="${ph + B}"/>`;
     });
     return `<div class="pf-card pf-pad">${head}${legend}<svg class="gr-chart" viewBox="0 0 ${W_} ${H}" role="img" aria-label="${esc(w('chartH'))}">${grid}${bars}</svg></div>`;
@@ -405,7 +446,7 @@
         <div class="pf-muted pf-small">${esc([catLabel(r.category), ev ? w('every', { v: ev }) : '', due].filter(Boolean).join(' · '))}</div>
         <div class="pf-muted pf-small">${esc(w('lastDone', { d: dstr(s.lastDate) + (s.lastKm ? ', ' + num(s.lastKm) + ' km' : '') }))}${s.fromRecord ? ' · ' + esc(w('fromRecord')) : ''}</div></div>`;
     }).join('')}</div>` : `<p class="pf-muted">${esc(w('noRem'))}</p>`;
-    return `<div class="pf-card pf-pad"><h2 class="pf-h">${esc(w('remH'))}</h2>${body}</div>`;
+    return `<div class="pf-card pf-pad" id="remCard"><h2 class="pf-h">${esc(w('remH'))}</h2>${body}</div>`;
   }
 
   function filtered(D) {
@@ -413,26 +454,44 @@
     return D.records.filter((r) => (ui.kind === 'all' ? !r.derived : r.kind === ui.kind) && (ui.year === 'all' || (r.date && String(r.date.getFullYear()) === ui.year))
       && (!q || [r.title, r.info, r.notes, r.src.plate, r.src.reference, r.src.partNumber, r.src.fittedBy].join(' ').toLowerCase().includes(q)));
   }
+  const KIND_ICON = { fuel: '⛽', service: '🔧', mileage: '📍', modification: '🛠', ticket: '🎫' };
   function recordsCard(D) {
     const kinds = ['all', 'fuel', 'service', 'mileage', 'modification', 'ticket'];
     const count = (k) => (k === 'all' ? D.records.filter((r) => !r.derived).length : D.records.filter((r) => r.kind === k).length);
     const years = [...new Set(D.records.filter((r) => r.date).map((r) => r.date.getFullYear()))].sort((a, b) => b - a);
     if (ui.year !== 'all' && !years.includes(+ui.year)) ui.year = 'all';
     const list = filtered(D), shown = list.slice(0, ui.show);
-    const rows = shown.map((r) => {
-      const i = D.records.indexOf(r);
-      return `<tr data-rec="${i}" tabindex="0"><td class="nw">${r.date ? esc(dstr(r.date)) : `<span class="pf-muted">${esc(w('noDate'))}</span>`}</td>
-        <td><span class="gr-kind k-${r.kind}">${esc(w('one_' + r.kind))}</span></td>
-        <td><b>${esc(r.title)}</b>${r.info ? `<div class="pf-muted pf-small">${esc(r.info)}</div>` : ''}${r.km != null && r.km > 0 ? `<div class="pf-muted pf-small mkm">${(r.kmEst ? '≈ ' : '') + num(r.km)} km</div>` : ''}</td>
-        <td class="r nw">${r.km != null && r.km > 0 ? (r.kmEst ? '≈ ' : '') + num(r.km) + ' km' : ''}</td>
-        <td class="r nw">${r.cost != null ? esc(eur(r.cost)) : ''}</td></tr>`;
-    }).join('');
-    return `<div class="pf-card pf-pad"><div class="gr-ch"><h2 class="pf-h">${esc(w('recH'))}</h2>
-        ${D.records.length ? `<button class="pf-btn2" id="csv">⬇ ${esc(w('csv'))}</button>` : ''}</div>
-      ${D.records.length ? `<div class="gr-kinds">${kinds.filter((k) => k === 'all' || count(k)).map((k) => `<button data-kind="${k}" class="${ui.kind === k ? 'on' : ''}">${esc(w('k_' + k))} <span>${count(k)}</span></button>`).join('')}</div>
+    const kmText = (r) => (r.km != null && r.km > 0 ? (r.kmEst ? '≈ ' : '') + num(r.km) + ' km' : '');
+    let body;
+    if (ui.recTable) {
+      body = `<div class="gr-scroll"><table class="gr-table gr-recs"><thead><tr><th>${esc(w('date'))}</th><th>${esc(w('kind'))}</th><th>${esc(w('name'))}</th><th class="r">${esc(w('km'))}</th><th class="r">${esc(w('cost'))}</th></tr></thead><tbody>${shown.map((r) => `<tr data-rec="${D.records.indexOf(r)}" tabindex="0"><td class="nw">${r.date ? esc(dstr(r.date)) : `<span class="pf-muted">${esc(w('noDate'))}</span>`}</td>
+        <td><span class="gr-kind k-${r.kind}">${esc(w('one_' + r.kind))}</span></td><td><b>${esc(r.title)}</b>${r.info ? `<div class="pf-muted pf-small">${esc(r.info)}</div>` : ''}<div class="pf-muted pf-small mkm">${kmText(r)}</div></td>
+        <td class="r nw">${kmText(r)}</td><td class="r nw">${r.cost != null ? esc(eur(r.cost)) : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      // month groups with their total (of everything in the filter, not just the rows shown)
+      const key = (r) => (r.date ? r.date.getFullYear() * 100 + r.date.getMonth() : -1);
+      const totals = new Map(); list.forEach((r) => totals.set(key(r), (totals.get(key(r)) || 0) + (r.kind === 'ticket' && !['paid', 'unpaid'].includes(r.src.status) ? 0 : r.cost || 0)));
+      let last = null, out = '';
+      for (const r of shown) {
+        const k = key(r);
+        if (k !== last) {
+          if (last !== null) out += '</div>';
+          const label = r.date ? new Date(r.date.getFullYear(), r.date.getMonth(), 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) : w('noDateGroup');
+          out += `<div class="gr-month"><span>${esc(label)}</span>${totals.get(k) ? `<b>${esc(eur(totals.get(k)))}</b>` : ''}</div><div class="gr-tl">`;
+          last = k;
+        }
+        out += `<div class="gr-row" data-rec="${D.records.indexOf(r)}" tabindex="0"><span class="gr-ico k-${r.kind}">${KIND_ICON[r.kind]}</span>
+          <div class="gr-row-m"><b>${esc(r.title)}</b><span>${esc([r.date ? r.date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : '', r.info].filter(Boolean).join(' · '))}</span></div>
+          <div class="gr-row-r">${r.cost != null ? `<b>${esc(eur(r.cost))}</b>` : ''}<span>${kmText(r)}</span></div></div>`;
+      }
+      if (last !== null) out += '</div>';
+      body = out;
+    }
+    return `<div class="pf-card pf-pad" id="recCard"><div class="gr-ch"><h2 class="pf-h">${esc(w('recH'))}</h2>
+        ${D.records.length ? `<div class="gr-recbar"><div class="gr-seg"><button data-recview="list" class="${ui.recTable ? '' : 'on'}">${esc(w('viewList'))}</button><button data-recview="table" class="${ui.recTable ? 'on' : ''}">${esc(w('showTable'))}</button></div><button class="pf-btn2" id="csv">⬇ CSV</button></div>` : ''}</div>
+      ${D.records.length ? `<div class="gr-kinds">${kinds.filter((k) => k === 'all' || count(k)).map((k) => `<button data-kind="${k}" class="${ui.kind === k ? 'on' : ''}">${k === 'all' ? '' : KIND_ICON[k] + ' '}${esc(w('k_' + k))} <span>${count(k)}</span></button>`).join('')}</div>
       <div class="gr-filters pf-f"><input id="q" type="search" placeholder="${esc(w('search'))}" value="${esc(ui.q)}"><select id="yr"><option value="all">${esc(w('allYears'))}</option>${years.map((y) => `<option ${String(y) === ui.year ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
-      ${list.length ? `<div class="gr-scroll"><table class="gr-table gr-recs"><thead><tr><th>${esc(w('date'))}</th><th>${esc(w('kind'))}</th><th>${esc(w('name'))}</th><th class="r">${esc(w('km'))}</th><th class="r">${esc(w('cost'))}</th></tr></thead><tbody>${rows}</tbody></table></div>
-        ${list.length > ui.show ? `<div style="text-align:center;margin-top:12px"><button class="pf-btn2" id="more">${esc(w('more', { n: list.length - ui.show }))}</button></div>` : ''}`
+      ${list.length ? body + (list.length > ui.show ? `<div style="text-align:center;margin-top:14px"><button class="pf-btn2" id="more">${esc(w('more', { n: list.length - ui.show }))}</button></div>` : '')
         : `<p class="pf-muted">${esc(w('none'))}</p>`}` : `<p class="pf-muted">${esc(w('empty'))}</p>`}</div>`;
   }
 
@@ -442,7 +501,7 @@
   modal.addEventListener('mousedown', (e) => { if (e.target === modal) closeSheet(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeSheet();
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-rec]')) openRecord(+e.target.dataset.rec);
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-rec]')) openRecord(+e.target.dataset.rec);
   });
   function openRecord(i) {
     const car = currentCar(), D = carData(car), r = D.records[i]; if (!r) return;
@@ -506,7 +565,7 @@
 
   // ------------------------------------------------------------ events
   const rerenderRecords = () => {
-    const D = carData(currentCar()), cards = app.querySelectorAll('.pf-card'), last = cards[cards.length - 1];
+    const D = carData(currentCar()), last = $('recCard');
     const focus = document.activeElement && document.activeElement.id === 'q', pos = focus ? document.activeElement.selectionStart : 0;
     last.outerHTML = recordsCard(D);
     if (focus) { const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); }
@@ -518,7 +577,9 @@
     const k = e.target.closest('[data-kind]'); if (k) { ui.kind = k.dataset.kind; ui.show = 50; rerenderRecords(); return; }
     if (e.target.closest('#more')) { ui.show += 100; rerenderRecords(); return; }
     if (e.target.closest('#csv')) { downloadCsv(); return; }
-    const r = e.target.closest('tr[data-rec]'); if (r) openRecord(+r.dataset.rec);
+    const rv = e.target.closest('[data-recview]'); if (rv) { ui.recTable = rv.dataset.recview === 'table'; rerenderRecords(); return; }
+    if (e.target.closest('[data-goto="rem"]')) { const rc = $('remCard'); if (rc) rc.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const r = e.target.closest('[data-rec]'); if (r && +r.dataset.rec >= 0) openRecord(+r.dataset.rec);
   });
   // the chart is drawn at the page's width so its labels stay readable on phones
   let lastW = innerWidth, rT;
