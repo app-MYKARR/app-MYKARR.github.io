@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kļūsti par MYKARR testētāju</title>
+<meta name="description" content="Atstāj e-pastu un esi starp pirmajiem, kas izmēģina MYKARR: auto izmaksas, atgādinājumi un degvielas cenu karte.">
+<meta property="og:title" content="Kļūsti par MYKARR testētāju">
+<meta property="og:description" content="Esi starp pirmajiem, kas izmēģina MYKARR. Atstāj e-pastu, un mēs tevi pievienosim.">
+<meta property="og:image" content="https://app-mykarr.github.io/img/home_lv.jpg">
+<link rel="icon" href="icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.j-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.j-hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);pointer-events:none}
+.j-hero::after{content:"";position:absolute;left:-200px;bottom:-320px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(255,87,34,.10),transparent 65%);pointer-events:none}
+.j-in{position:relative;max-width:1120px;margin:0 auto;padding:56px 20px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.j-kicker{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.j-kicker i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:ping 1.8s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(13,216,191,.6)}80%,100%{box-shadow:0 0 0 10px rgba(13,216,191,0)}}
+.j-in h1{font-size:clamp(34px,5vw,54px);line-height:1.08;margin:18px 0 14px;letter-spacing:-.02em}
+.j-in h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),#7cf3e2 60%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.j-lead{font-size:18px;color:var(--muted);margin:0 0 26px;max-width:520px}
+.j-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);max-width:520px}
+.j-row{display:flex;gap:10px}
+.j-row input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;outline:none;transition:border-color .15s,box-shadow .15s}
+.j-row input:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.j-btn{flex:none;border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;font-size:17px;padding:14px 22px;border-radius:14px;cursor:pointer;transition:transform .12s,filter .12s;white-space:nowrap}
+.j-btn:hover{filter:brightness(1.08)}.j-btn:active{transform:scale(.97)}
+.j-btn:disabled{opacity:.55;cursor:default}
+.j-check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:var(--muted);cursor:pointer}
+.j-check input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent);flex:none}
+.j-note{font-size:14px;margin-top:10px;min-height:0}
+.j-note.warn{color:var(--orange)}.j-note.err{color:var(--err)}
+.j-note:empty{display:none}
+.j-small{font-size:13px;color:var(--muted);margin:12px 2px 0}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.j-done{display:none;text-align:center;padding:10px 6px 6px}
+.j-done .big{font-size:56px;line-height:1;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.j-done h2{margin:10px 0 4px;font-size:24px}
+.j-done p{color:var(--muted);margin:0 0 14px}
+.j-ghost{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:700;padding:11px 18px;border-radius:12px;cursor:pointer}
+.j-ghost:hover{border-color:var(--accent)}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.confetti{position:fixed;width:9px;height:14px;top:-20px;border-radius:2px;z-index:2000;animation:fall 2s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg);opacity:.2}}
+.j-trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--muted)}
+.j-trust span{display:inline-flex;align-items:center;gap:6px}
+/* phones */
+.phones{position:relative;height:560px}
+.phone{position:absolute;width:250px;border-radius:34px;padding:8px;background:linear-gradient(160deg,#2a303c,#0e1117);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.phone img{display:block;width:100%;border-radius:27px;aspect-ratio:9/19.5;object-fit:cover;object-position:top}
+.phone.p1{left:50%;top:10px;transform:translateX(-50%);z-index:3}
+.phone.p2{left:2%;top:70px;transform:rotate(-9deg) scale(.88);z-index:2;opacity:.92}
+.phone.p3{right:2%;top:70px;transform:rotate(9deg) scale(.88);z-index:1;opacity:.92}
+.phones:hover .p2{transform:rotate(-13deg) scale(.9) translateX(-14px)}
+.phones:hover .p3{transform:rotate(13deg) scale(.9) translateX(14px)}
+.float{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 13px;font-size:14px;font-weight:700;box-shadow:var(--shadow);animation:bob 4s ease-in-out infinite;white-space:nowrap}
+.float small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.f1{left:0;bottom:70px}.f2{right:0;top:30px;animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+/* sections */
+.j-sec{max-width:1120px;margin:0 auto;padding:64px 20px}
+.j-sec h2.t{font-size:clamp(26px,3.4vw,36px);margin:0 0 8px;letter-spacing:-.01em;text-align:center}
+.j-sec p.s{color:var(--muted);text-align:center;margin:0 auto 34px;max-width:620px}
+.perks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.perk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .2s,border-color .2s}
+.perk:hover{transform:translateY(-4px);border-color:var(--accent)}
+.perk .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--hero);margin-bottom:12px}
+.perk h3{margin:0 0 6px;font-size:18px}.perk p{margin:0;color:var(--muted);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:st}
+.stp{position:relative;padding:22px 22px 22px 70px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.stp::before{counter-increment:st;content:counter(st);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:800;display:flex;align-items:center;justify-content:center}
+.stp h3{margin:0 0 4px;font-size:17px}.stp p{margin:0;color:var(--muted);font-size:15px}
+.faq{max-width:760px;margin:0 auto}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:10px}
+.faq summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";color:var(--accent-ink);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 14px;color:var(--muted)}
+.again{text-align:center;padding:10px 20px 70px}
+@media (max-width:900px){.j-in{grid-template-columns:1fr;padding-top:36px}.phones{height:470px}.phone{width:210px}.perks,.steps{grid-template-columns:1fr}}
+@media (max-width:520px){.j-row{flex-direction:column}.phones{height:400px}.phone{width:180px}.phone.p2{left:-4%}.phone.p3{right:-4%}.float{font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <div class="spacer"></div>
+  <div class="social">
+    <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
+    <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
+  </div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
+  <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
+</div></header>
+
+<section class="j-hero"><div class="j-in">
+  <div>
+    <span class="j-kicker"><i></i><span data-t="kicker">Slēgtā testēšana Google Play</span></span>
+    <h1 data-t="h1">Esi starp <em>pirmajiem</em>, kas brauc ar MYKARR</h1>
+    <p class="j-lead" data-t="lead">Auto izmaksas, servisa atgādinājumi un degvielas cenu karte visā Latvijā – vienā lietotnē. Atstāj e-pastu, un mēs tevi pievienosim testam.</p>
+
+    <div class="j-card" id="card">
+      <form id="form" novalidate>
+        <div class="j-row">
+          <input type="email" id="email" autocomplete="email" inputmode="email" maxlength="254" required data-tp="email" placeholder="tavs.vards@gmail.com" aria-label="E-pasts">
+          <button class="j-btn" id="send" type="submit" data-t="send">Pieteikties</button>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website<input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="j-check"><input type="checkbox" id="agree"><span data-t="agree">Piekrītu, ka MYKARR izmanto šo e-pastu, lai pievienotu mani testam un rakstītu par to. Vairāk: <a href="/privacy">privātuma politika</a>.</span></label>
+        <div class="j-note" id="note"></div>
+        <p class="j-small" data-t="gNote">Izmanto sava <b>Google konta</b> e-pastu (to, ar kuru lieto Google Play), citādi tests tev neparādīsies.</p>
+      </form>
+      <div class="j-done" id="done">
+        <div class="big">🏁</div>
+        <h2 data-t="dH">Tu esi sarakstā!</h2>
+        <p data-t="dP">Kad pievienosim tevi testam, saņemsi e-pastu ar saiti uz Google Play.</p>
+        <button class="j-ghost" id="share" type="button" data-t="share">📣 Pastāsti draugam</button>
+      </div>
+    </div>
+    <div class="j-trust"><span data-t="t1">🔒 Bez surogātpasta</span><span data-t="t2">🆓 Bez maksas</span><span data-t="t3">🇱🇻 Taisīts Latvijā</span></div>
+  </div>
+
+  <div class="phones" aria-hidden="true">
+    <div class="phone p2"><img data-img="map" src="img/map_lv.jpg" alt=""></div>
+    <div class="phone p3"><img data-img="reminders" src="img/reminders_lv.jpg" alt=""></div>
+    <div class="phone p1"><img data-img="home" src="img/home_lv.jpg" alt=""></div>
+    <div class="float f1">⛽ 1.539 €<small data-t="fl1">lētākā 95 tuvumā</small></div>
+    <div class="float f2">🔔 <span data-t="fl2">Tehniskā apskate</span><small data-t="fl2s">pēc 14 dienām</small></div>
+  </div>
+</div></section>
+
+<section class="j-sec">
+  <h2 class="t rv" data-t="pH">Ko tu iegūsti</h2>
+  <p class="s rv" data-t="pS">Testētāji redz jaunumus pirmie un ietekmē, kāds MYKARR būs.</p>
+  <div class="perks">
+    <div class="perk rv"><div class="ic">🚀</div><h3 data-t="p1h">Pirmais rindā</h3><p data-t="p1p">Jaunas funkcijas tev nonāk agrāk nekā visiem pārējiem.</p></div>
+    <div class="perk rv"><div class="ic">💬</div><h3 data-t="p2h">Tava balss skaitās</h3><p data-t="p2p">Katra atsauksme tiek izlasīta. Testētāju idejas nosaka, ko taisām nākamo.</p></div>
+    <div class="perk rv"><div class="ic">⛽</div><h3 data-t="p3h">Lētāka degviela</h3><p data-t="p3p">Cenu karte ar autovadītāju ziņotām cenām palīdz atrast lētāko staciju tuvumā.</p></div>
+  </div>
+</section>
+
+<section class="j-sec" style="padding-top:0">
+  <h2 class="t rv" data-t="sH">Kā tas notiek</h2>
+  <p class="s rv" data-t="sS">Trīs soļi, un MYKARR ir tavā telefonā.</p>
+  <div class="steps">
+    <div class="stp rv"><h3 data-t="s1h">Atstāj e-pastu</h3><p data-t="s1p">Sava Google konta e-pastu, augstāk šajā lapā.</p></div>
+    <div class="stp rv"><h3 data-t="s2h">Mēs tevi pievienojam</h3><p data-t="s2p">Ielikšu tavu e-pastu testētāju sarakstā Google Play.</p></div>
+    <div class="stp rv"><h3 data-t="s3h">Instalē un brauc</h3><p data-t="s3p">Saņemsi e-pastu ar saiti. Atver to telefonā un instalē MYKARR no Google Play.</p></div>
+  </div>
+</section>
+
+<section class="j-sec" style="padding-top:0">
+  <h2 class="t rv" data-t="qH">Jautājumi</h2>
+  <div class="faq" style="margin-top:26px">
+    <details class="rv"><summary data-t="q1">Kāpēc vajag Google konta e-pastu?</summary><p data-t="a1">Google Play ielaiž testā tikai tos Google kontus, kas ir testētāju sarakstā. Ja ieraksti citu e-pastu, tests tev Google Play neparādīsies.</p></details>
+    <details class="rv"><summary data-t="q2">Man ir iPhone. Vai varu pieteikties?</summary><p data-t="a2">Jā! Pagaidām tests ir Android telefoniem, bet iPhone versija nāks. Piesakies, un tev pastāstīsim, kad tā būs gatava.</p></details>
+    <details class="rv"><summary data-t="q3">Vai tas maksā?</summary><p data-t="a3">Nē, testēšana ir bez maksas.</p></details>
+    <details class="rv"><summary data-t="q4">Kā izņemt savu e-pastu no saraksta?</summary><p data-t="a4">Uzraksti uz <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a>, un to izdzēsīsim.</p></details>
+  </div>
+</section>
+
+<div class="again rv"><a class="j-btn" href="#" id="toTop" style="text-decoration:none;display:inline-block" data-t="again">Pieteikties testam ↑</a></div>
+
+<footer><div class="in">
+  <nav><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a><a href="privacy" data-s="priv">Privātuma politika</a><a href="terms" data-s="terms">Lietošanas noteikumi</a><a href="delete-account" data-s="del">Konta dzēšana</a></nav>
+  <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
+</div></footer>
+
+<script src="assets/site.js"></script>
+<script>
+MK.texts = {
+  en: {
+    kicker: 'Closed testing on Google Play',
+    h1: 'Be one of the <em>first</em> to drive with MYKARR',
+    lead: 'Car costs, service reminders and a fuel price map for all of Latvia, in one app. Leave your email and we\'ll add you to the test.',
+    'ph:email': 'your.name@gmail.com', send: 'Sign me up',
+    agree: 'I agree that MYKARR uses this email to add me to the test and to write to me about it. More: <a href="/privacy">privacy policy</a>.',
+    gNote: 'Use the email of your <b>Google account</b> (the one you use on Google Play), otherwise the test won\'t show up for you.',
+    dH: 'You\'re on the list!', dP: 'When we add you to the test, you\'ll get an email with the Google Play link.', share: '📣 Tell a friend',
+    t1: '🔒 No spam', t2: '🆓 Free', t3: '🇱🇻 Made in Latvia',
+    fl1: 'cheapest 95 nearby', fl2: 'Roadworthiness test', fl2s: 'in 14 days',
+    pH: 'What you get', pS: 'Testers see new things first and help decide what MYKARR becomes.',
+    p1h: 'First in line', p1p: 'New features reach you before anyone else.',
+    p2h: 'Your voice counts', p2p: 'Every piece of feedback gets read. Testers\' ideas decide what we build next.',
+    p3h: 'Cheaper fuel', p3p: 'The price map with prices reported by drivers helps you find the cheapest station nearby.',
+    sH: 'How it works', sS: 'Three steps and MYKARR is on your phone.',
+    s1h: 'Leave your email', s1p: 'The email of your Google account, at the top of this page.',
+    s2h: 'We add you', s2p: 'I put your email on the tester list in Google Play.',
+    s3h: 'Install and drive', s3p: 'You get an email with a link. Open it on your phone and install MYKARR from Google Play.',
+    qH: 'Questions',
+    q1: 'Why does it need my Google account email?', a1: 'Google Play only lets Google accounts that are on the tester list into the test. With another email, the test won\'t show up for you on Google Play.',
+    q2: 'I have an iPhone. Can I sign up?', a2: 'Yes! For now the test is for Android phones, but the iPhone version is coming. Sign up and we\'ll tell you when it\'s ready.',
+    q3: 'Does it cost anything?', a3: 'No, testing is free.',
+    q4: 'How do I take my email off the list?', a4: 'Write to <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a> and we\'ll delete it.',
+    again: 'Sign up for the test ↑',
+    eEmail: 'That email doesn\'t look right.', eAgree: 'Tick the box to agree, so we may write to you.',
+    eSend: 'Couldn\'t sign you up. Check your internet and try again.', eBusy: 'Lots of sign-ups right now. Please try again in a few minutes.',
+    wGmail: 'Is this your Google account? Google Play needs that email. Tap Sign me up again if it is.',
+    shareText: 'I signed up to test MYKARR, a Latvian car app with a fuel price map. Join too:',
+  },
+  ru: {
+    kicker: 'Закрытое тестирование в Google Play',
+    h1: 'Будь среди <em>первых</em>, кто ездит с MYKARR',
+    lead: 'Расходы на авто, напоминания о сервисе и карта цен на топливо по всей Латвии — в одном приложении. Оставь e-mail, и мы добавим тебя в тест.',
+    'ph:email': 'tvoj.email@gmail.com', send: 'Записаться',
+    agree: 'Я согласен, что MYKARR использует этот e-mail, чтобы добавить меня в тест и писать мне о нём. Подробнее: <a href="/privacy">политика конфиденциальности</a>.',
+    gNote: 'Укажи e-mail своего <b>аккаунта Google</b> (того, что в Google Play), иначе тест у тебя не появится.',
+    dH: 'Ты в списке!', dP: 'Когда мы добавим тебя в тест, ты получишь письмо со ссылкой на Google Play.', share: '📣 Рассказать другу',
+    t1: '🔒 Без спама', t2: '🆓 Бесплатно', t3: '🇱🇻 Сделано в Латвии',
+    fl1: 'самый дешёвый 95 рядом', fl2: 'Техосмотр', fl2s: 'через 14 дней',
+    pH: 'Что ты получаешь', pS: 'Тестеры первыми видят новое и влияют на то, каким станет MYKARR.',
+    p1h: 'Первым в очереди', p1p: 'Новые функции приходят к тебе раньше всех.',
+    p2h: 'Твой голос важен', p2p: 'Каждый отзыв читаем. Идеи тестеров решают, что мы сделаем дальше.',
+    p3h: 'Дешевле топливо', p3p: 'Карта с ценами от водителей помогает найти самую дешёвую заправку рядом.',
+    sH: 'Как это работает', sS: 'Три шага — и MYKARR у тебя в телефоне.',
+    s1h: 'Оставь e-mail', s1p: 'E-mail своего аккаунта Google, вверху этой страницы.',
+    s2h: 'Мы добавляем тебя', s2p: 'Я добавлю твой e-mail в список тестеров в Google Play.',
+    s3h: 'Установи и езди', s3p: 'Ты получишь письмо со ссылкой. Открой её в телефоне и установи MYKARR из Google Play.',
+    qH: 'Вопросы',
+    q1: 'Зачем нужен e-mail аккаунта Google?', a1: 'Google Play пускает в тест только аккаунты Google из списка тестеров. С другим e-mail тест у тебя в Google Play не появится.',
+    q2: 'У меня iPhone. Можно записаться?', a2: 'Да! Пока тест для телефонов Android, но версия для iPhone будет. Записывайся, и мы сообщим, когда она будет готова.',
+    q3: 'Это платно?', a3: 'Нет, тестирование бесплатное.',
+    q4: 'Как удалить свой e-mail из списка?', a4: 'Напиши на <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a>, и мы его удалим.',
+    again: 'Записаться в тест ↑',
+    eEmail: 'Этот e-mail выглядит неправильно.', eAgree: 'Отметь согласие, чтобы мы могли тебе написать.',
+    eSend: 'Не удалось записать. Проверь интернет и попробуй ещё раз.', eBusy: 'Сейчас много записей. Попробуй через несколько минут.',
+    wGmail: 'Это твой аккаунт Google? Google Play нужен именно он. Если да, нажми «Записаться» ещё раз.',
+    shareText: 'Я записался тестировать MYKARR — латвийское приложение для авто с картой цен на топливо. Присоединяйся:',
+  },
+  lvExtra: {
+    eEmail: 'Šis e-pasts neizskatās pareizs.', eAgree: 'Atzīmē piekrišanu, lai mēs drīkstētu tev rakstīt.',
+    eSend: 'Neizdevās pieteikt. Pārbaudi internetu un mēģini vēlreiz.', eBusy: 'Šobrīd piesakās ļoti daudzi. Pamēģini pēc pāris minūtēm.',
+    wGmail: 'Vai tas ir tavs Google konts? Google Play vajag tieši to. Ja jā, nospied Pieteikties vēlreiz.',
+    shareText: 'Es pieteicos testēt MYKARR – latviešu auto lietotni ar degvielas cenu karti. Piesakies arī tu:',
+  },
+};
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const form = $('form'), email = $('email'), note = $('note'), send = $('send');
+  const GOOGLE = /@(gmail\.com|googlemail\.com)$/i;
+  const OK = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
+  let warnedFor = null;
+  const say = (key, cls) => { note.className = 'j-note ' + (cls || ''); note.innerHTML = key ? MK.t(key) : ''; };
+  // Where people came from (?ref=discord, ?ref=fb…), stored with the email.
+  const params = new URLSearchParams(location.search);
+  const source = (params.get('ref') || params.get('utm_source') ||
+    (document.referrer && !document.referrer.includes(location.host) ? new URL(document.referrer).hostname : '') || 'web').slice(0, 40);
+
+  email.addEventListener('input', () => { if (note.textContent) say(''); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('website').value) return; // a bot filled the hidden field
+    const v = email.value.trim();
+    if (!OK.test(v)) { say('eEmail', 'err'); email.focus(); return; }
+    if (!$('agree').checked) { say('eAgree', 'err'); return; }
+    // Play's tester list needs a Google account: warn once for other addresses.
+    if (!GOOGLE.test(v) && warnedFor !== v.toLowerCase()) { warnedFor = v.toLowerCase(); say('wGmail', 'warn'); return; }
+    send.disabled = true;
+    try {
+      const r = await MK.rpc('join_testers', { p_email: v, p_lang: MK.lang(), p_source: source });
+      if (r === 'invalid') { say('eEmail', 'err'); return; }
+      if (r === 'busy') { say('eBusy', 'err'); return; }
+      form.style.display = 'none'; $('done').style.display = 'block'; celebrate();
+    } catch (_) { say('eSend', 'err'); }
+    finally { send.disabled = false; }
+  });
+
+  $('share').addEventListener('click', async () => {
+    const url = 'https://app-mykarr.github.io/join';
+    const text = MK.t('shareText');
+    if (navigator.share) { try { await navigator.share({ title: 'MYKARR', text, url }); } catch (_) {} return; }
+    try { await navigator.clipboard.writeText(text + ' ' + url); $('share').textContent = '✓ ' + url; } catch (_) { location.href = url; }
+  });
+  $('toTop').addEventListener('click', (e) => {
+    e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => { if (form.style.display !== 'none') email.focus({ preventScroll: true }); }, 500);
+  });
+
+  function celebrate() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#0DD8BF', '#ff5722', '#ffd166', '#7cf3e2', '#e9eef5'];
+    for (let i = 0; i < 70; i++) {
+      const c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = Math.random() * 0.6 + 's';
+      c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3800);
+    }
+  }
+})();
+</script>
+</body>
+</html>

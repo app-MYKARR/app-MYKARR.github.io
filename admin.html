@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin – MYKARR</title>
+<link rel="icon" href="icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+main{max-width:1120px;margin:0 auto;padding:28px 20px 70px}
+h1{font-size:30px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.login{max-width:440px;margin:40px auto}
+.login h1{font-size:24px}
+input[type=email],input[type=search]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input:focus{border-color:var(--accent)}
+.btn1{border:0;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:800;padding:11px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.btn2{border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:600;padding:9px 13px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.btn2:hover{border-color:var(--accent)}
+.btn2.danger:hover{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.45;cursor:default}
+.msg{margin-top:12px;font-size:15px}.msg.err{color:var(--err)}.msg.ok{color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+.stat span{color:var(--muted);font-size:14px}
+.stat.hi{border-color:var(--accent);background:var(--hero)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--muted);font:inherit;font-weight:700;padding:9px 13px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--on-accent)}
+.bar .search{flex:1;min-width:180px}
+.sel{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.sel.show{display:flex}
+.sel b{margin-right:4px}
+.tbl{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--muted);font-weight:700;position:sticky;top:0;background:var(--card)}
+tr:last-child td{border-bottom:0}
+tr.new td:nth-child(2){font-weight:700}
+td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-align:middle}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+.tag.new{background:var(--accent);color:var(--on-accent)}
+.tag.warn{background:rgba(240,140,42,.18);color:var(--orange)}
+.muted{color:var(--muted)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.who{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:2000}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body data-own-lang>
+<header class="top"><div class="in">
+  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
+  <div class="spacer"></div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Dark / light" title="Dark / light"></button>
+</div></header>
+<main>
+  <!-- signed out -->
+  <div id="vLogin" class="card login" style="display:none">
+    <h1>MYKARR admin</h1>
+    <p class="sub">Sign in with the email of your MYKARR admin account. We'll email you a sign-in link.</p>
+    <form id="loginForm"><input type="email" id="loginEmail" autocomplete="email" placeholder="you@gmail.com" required>
+      <button class="btn1" style="width:100%;margin-top:10px" id="loginBtn">Email me a sign-in link</button></form>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+  <!-- signed in, not admin -->
+  <div id="vNo" class="card login" style="display:none">
+    <h1>Not an admin</h1>
+    <p class="sub" id="noText">This account isn't a MYKARR admin.</p>
+    <button class="btn2" data-signout>Sign out</button>
+  </div>
+  <!-- admin -->
+  <div id="vAdmin" style="display:none">
+    <div class="who">
+      <div><h1>Tester sign-ups</h1><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a> · signed in as <span id="me"></span></div></div>
+      <div style="display:flex;gap:8px"><button class="btn2" id="reload">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat hi"><b id="nNew">0</b><span>New (not downloaded)</span></div>
+      <div class="stat"><b id="nDone">0</b><span>Already downloaded</span></div>
+      <div class="stat"><b id="nAll">0</b><span>Total</span></div>
+      <div class="stat"><b id="nWeek">0</b><span>Last 7 days</span></div>
+    </div>
+    <div class="bar">
+      <button class="btn1" id="dlNew">⬇ Download new as CSV</button>
+      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="done">Downloaded</button><button data-f="all">All</button></div>
+      <input type="search" class="search" id="q" placeholder="Search email…">
+    </div>
+    <div class="sel" id="selBar"><b id="selN">0 selected</b>
+      <button class="btn2" id="selCopy">Copy emails</button>
+      <button class="btn2" id="selDl">Download CSV</button>
+      <button class="btn2" id="selMark">Mark downloaded</button>
+      <button class="btn2" id="selUnmark">Mark as new</button>
+      <button class="btn2 danger" id="selDel">Delete</button>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Email</th><th>Lang</th><th>From</th><th>Signed up</th><th>Downloaded</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><div class="empty" id="empty" style="display:none">Nothing here.</div></div>
+    <p class="muted" style="font-size:14px;margin-top:14px">⚠ = not a Gmail address. Google Play only accepts Google accounts, so those may not get into the test.
+      In Play Console: Testing → Closed testing → Testers → your email list → Upload CSV.</p>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="assets/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const sb = supabase.createClient(MK.supabaseUrl, MK.supabaseKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+  const here = location.origin + location.pathname;
+  const GOOGLE = /@(gmail\.com|googlemail\.com)$/i;
+  let rows = [], filter = 'new', picked = new Set();
+
+  const show = (v) => ['vLogin', 'vNo', 'vAdmin'].forEach((id) => ($(id).style.display = id === v ? 'block' : 'none'));
+  const toast = (t) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => (e.style.display = 'none'), 2600); };
+  const fmt = (d) => d ? new Date(d).toLocaleString('lv-LV', { timeZone: 'Europe/Riga', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---- sign in
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const m = $('loginMsg'); $('loginBtn').disabled = true; m.className = 'msg'; m.textContent = '';
+    const { error } = await sb.auth.signInWithOtp({ email: $('loginEmail').value.trim(), options: { shouldCreateUser: false, emailRedirectTo: here } });
+    $('loginBtn').disabled = false;
+    if (error) { m.className = 'msg err'; m.textContent = error.message; return; }
+    m.className = 'msg ok'; m.textContent = 'Check your inbox and open the link on this computer.';
+  });
+  document.querySelectorAll('[data-signout]').forEach((b) => b.addEventListener('click', async () => { await sb.auth.signOut(); show('vLogin'); }));
+
+  async function start() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { show('vLogin'); return; }
+    $('me').textContent = session.user.email || '';
+    await load();
+  }
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN') start(); });
+
+  // ---- data
+  async function load() {
+    const { data, error } = await sb.rpc('admin_tester_signups', { p_only_new: false });
+    if (error) {
+      if (/not_admin|not_signed_in|blocked/.test(error.message)) { $('noText').textContent = 'This account isn\'t a MYKARR admin (' + error.message + ').'; show('vNo'); }
+      else { show('vAdmin'); toast('Could not load: ' + error.message); }
+      return;
+    }
+    rows = data || []; picked.clear(); show('vAdmin'); draw();
+  }
+  const visible = () => {
+    const q = $('q').value.trim().toLowerCase();
+    return rows.filter((r) => (filter === 'all' || (filter === 'new' ? !r.exported_at : !!r.exported_at)) && (!q || r.email.includes(q)));
+  };
+  function draw() {
+    const nNew = rows.filter((r) => !r.exported_at).length;
+    $('nNew').textContent = nNew; $('nDone').textContent = rows.length - nNew; $('nAll').textContent = rows.length;
+    $('nWeek').textContent = rows.filter((r) => Date.now() - new Date(r.created_at) < 7 * 864e5).length;
+    $('dlNew').textContent = '⬇ Download ' + nNew + ' new as CSV'; $('dlNew').disabled = !nNew;
+    const v = visible();
+    $('rows').innerHTML = v.map((r) => '<tr class="' + (r.exported_at ? '' : 'new') + '">' +
+      '<td><input type="checkbox" data-id="' + r.id + '"' + (picked.has(r.id) ? ' checked' : '') + '></td>' +
+      '<td>' + esc(r.email) + (r.exported_at ? '' : '<span class="tag new">NEW</span>') + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
+      '<td>' + esc((r.lang || '').toUpperCase() || '—') + '</td><td class="muted">' + esc(r.source || '—') + '</td>' +
+      '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td></tr>').join('');
+    $('empty').style.display = v.length ? 'none' : 'block';
+    $('all').checked = v.length > 0 && v.every((r) => picked.has(r.id));
+    drawSel();
+  }
+  function drawSel() {
+    $('selBar').classList.toggle('show', picked.size > 0);
+    $('selN').textContent = picked.size + ' selected';
+  }
+  $('rows').addEventListener('change', (e) => {
+    const id = +e.target.dataset.id; if (!id) return;
+    e.target.checked ? picked.add(id) : picked.delete(id); drawSel();
+    const v = visible(); $('all').checked = v.length > 0 && v.every((r) => picked.has(r.id));
+  });
+  $('all').addEventListener('change', (e) => { visible().forEach((r) => e.target.checked ? picked.add(r.id) : picked.delete(r.id)); draw(); });
+  $('filter').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.f; picked.clear();
+    document.querySelectorAll('#filter button').forEach((x) => x.classList.toggle('on', x === b)); draw();
+  });
+  $('q').addEventListener('input', draw);
+  $('reload').addEventListener('click', load);
+
+  // ---- actions
+  async function mark(ids, done) {
+    const { error } = await sb.rpc('admin_mark_testers_exported', { p_ids: ids, p_exported: done });
+    if (error) { toast('Error: ' + error.message); return false; }
+    return true;
+  }
+  function csv(list) {
+    // Play Console: one email per line, no header.
+    const blob = new Blob([list.map((r) => r.email).join('\r\n') + '\r\n'], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mykarr-testers-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async function downloadAndMark(list) {
+    if (!list.length) return;
+    csv(list);
+    const fresh = list.filter((r) => !r.exported_at).map((r) => r.id);
+    if (fresh.length && await mark(fresh, true)) toast(list.length + ' emails downloaded and marked');
+    await load();
+  }
+  const selected = () => rows.filter((r) => picked.has(r.id));
+  $('dlNew').addEventListener('click', () => downloadAndMark(rows.filter((r) => !r.exported_at)));
+  $('selDl').addEventListener('click', () => downloadAndMark(selected()));
+  $('selCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(selected().map((r) => r.email).join(', ')); toast('Copied ' + picked.size + ' emails (not marked as downloaded)'); }
+    catch (_) { toast('Copy failed'); }
+  });
+  $('selMark').addEventListener('click', async () => { if (await mark([...picked], true)) { toast('Marked as downloaded'); load(); } });
+  $('selUnmark').addEventListener('click', async () => { if (await mark([...picked], false)) { toast('Marked as new'); load(); } });
+  $('selDel').addEventListener('click', async () => {
+    const list = selected();
+    if (!confirm('Delete ' + list.length + ' email(s) for good?\n\n' + list.slice(0, 8).map((r) => r.email).join('\n') + (list.length > 8 ? '\n…' : ''))) return;
+    for (const r of list) {
+      const { error } = await sb.rpc('admin_delete_tester_signup', { p_id: r.id });
+      if (error) { toast('Error: ' + error.message); break; }
+    }
+    toast('Deleted'); load();
+  });
+
+  start();
+})();
+</script>
+</body>
+</html>
