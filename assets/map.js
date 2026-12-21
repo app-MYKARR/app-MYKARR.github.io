@@ -222,7 +222,7 @@
   document.getElementById('grab').addEventListener('click', () => panel.classList.toggle('min'));
   if (narrow()) expand(false);
 
-  const promo = () => `<div class="promo"><b>${MK.t('promoH')}</b>${MK.t('promoP')}<br><a href="/#install">${MK.t('promoA')}</a></div>`;
+  const promo = () => `<div class="promo"><b>${MK.t('promoH')}</b>${MK.t('promoP')}<br><a href="join">${MK.t('promoA')}</a></div>`;
 
   function renderIntro() {
     state.view = 'intro';

@@ -70,14 +70,15 @@
 
   // ---- header and footer texts shared by every page (data-s="key")
   MK.shellT = {
-    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties' },
-    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in' },
-    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти' },
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест' },
   };
   MK.applyShell = (l) => {
     const d = MK.shellT[l] || MK.shellT.lv;
     document.querySelectorAll('[data-s]').forEach((e) => { if (d[e.dataset.s]) e.textContent = d[e.dataset.s]; });
     document.querySelectorAll('[data-theme-toggle]').forEach((e) => { e.title = d.theme; e.setAttribute('aria-label', d.theme); });
+    document.querySelectorAll('[data-joinbtn]').forEach((e) => { e.textContent = d.join; });
     document.querySelectorAll('[data-account]').forEach((e) => { const t = MK.signedIn() ? d.me : d.signIn; e.title = t; e.setAttribute('aria-label', t); });
     document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('on', b.dataset.set === l));
   };
@@ -94,6 +95,16 @@
     a.dataset.account = '';
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
     toggle.parentNode.insertBefore(a, toggle);
+    // "Join beta": always one click away (not on the join page itself)
+    if (!/\/join(\.html)?$/.test(location.pathname)) {
+      const j = document.createElement('a');
+      j.className = 'joinbtn';
+      j.href = 'join';
+      j.dataset.joinbtn = '';
+      j.textContent = 'Pievienoties';
+      const anchor = document.querySelector('.top .in .social') || a;
+      anchor.parentNode.insertBefore(j, anchor);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
