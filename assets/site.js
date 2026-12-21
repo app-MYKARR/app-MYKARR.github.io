@@ -70,9 +70,9 @@
 
   // ---- header and footer texts shared by every page (data-s="key")
   MK.shellT = {
-    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties', garage: 'Garāža', profile: 'Profils', lang: 'Valoda' },
-    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta', garage: 'Garage', profile: 'Profile', lang: 'Language' },
-    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест', garage: 'Гараж', profile: 'Профиль', lang: 'Язык' },
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Beta', garage: 'Garāža', profile: 'Profils', lang: 'Valoda' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Beta', garage: 'Garage', profile: 'Profile', lang: 'Language' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'Бета', garage: 'Гараж', profile: 'Профиль', lang: 'Язык' },
   };
   MK.applyShell = (l) => {
     const d = MK.shellT[l] || MK.shellT.lv;
