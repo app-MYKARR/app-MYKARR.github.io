@@ -61,7 +61,9 @@
 @media (max-width:860px){.hl{grid-template-columns:1fr}.shot{max-width:300px;margin:0 auto;order:-1}}
 
 /* feature grid */
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:30px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin-top:30px}
+@media (max-width:860px){.grid{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 .card .ic{font-size:26px;line-height:1}
@@ -122,7 +124,7 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   <div>
     <span class="pill"><span class="dot"></span><span data-t="beta">Slēgtais tests · Google Play</span></span>
     <h1 data-t="title">Tava auto labākais draugs</h1>
-    <p class="sub" data-t="sub">Serviss, degviela, atgādinājumi, sodi un tūnings vienuviet, plus visas Latvijas degvielas cenu karte. Nofotografē čeku vai sodu, un MYKARR aizpildīs pārējo.</p>
+    <p class="sub" data-t="sub">Izmaksas, atgādinājumi un degvielas cenas visā Latvijā. Viss vienā lietotnē.</p>
     <div class="ctas">
       <a class="btn" href="join">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -159,15 +161,14 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   <div class="rv">
     <div class="kicker" data-t="hlK">Ko MYKARR prot</div>
     <h2 data-t="whatH">Viss par tavu auto vienuviet</h2>
-    <p class="lead" data-t="whatP">Strādā arī bez interneta un bez konta. Ar kontu tavi dati ir drošībā mākonī un tos var kopīgot ar ģimeni.</p>
   </div>
   <div class="hl rv">
     <div class="tabs" id="tabs">
-      <button class="tab on" data-shot="map"><span class="ic">⛽</span><div><b data-t="f7h">Degvielas cenu karte</b><span data-t="f7p">Visas Latvijas DUS ar cenām no autovadītājiem un DUS tīkliem. Lētākā stacija tuvumā un Navigēt.</span></div></button>
-      <button class="tab" data-shot="station"><span class="ic">📍</span><div><b data-t="f8h">Ne tikai degviela</b><span data-t="f8p">Automazgātavas, uzlādes stacijas, servisi, detaļu un riepu veikali ar vērtējumiem un darba laikiem.</span></div></button>
-      <button class="tab" data-shot="reminders"><span class="ic">🔔</span><div><b data-t="f2h">Nekad nepalaid garām</b><span data-t="f2p">apkopes, apdrošināšanu un sodu termiņus ar mūsu atgādinājumiem.</span></div></button>
-      <button class="tab" data-shot="home"><span class="ic">📸</span><div><b data-t="f1h">Nofočē, mēs aizpildīsim</b><span data-t="f1p">degvielas čekus, servisa rēķinus, auto detaļas un tagad arī sodus.</span></div></button>
-      <button class="tab" data-shot="badges"><span class="ic">🏅</span><div><b data-t="f10h">Nozīmītes</b><span data-t="f10p">Par auto kopšanu un palīdzību citiem. Atblokē profila vākus un ielūdz draugus.</span></div></button>
+      <button class="tab on" data-shot="map"><span class="ic">⛽</span><div><b data-t="f7h">Degvielas cenu karte</b><span data-t="f7p">Lētākā DUS tuvumā.</span></div></button>
+      <button class="tab" data-shot="station"><span class="ic">📍</span><div><b data-t="f8h">Ne tikai degviela</b><span data-t="f8p">Mazgātavas, uzlāde, servisi, riepas.</span></div></button>
+      <button class="tab" data-shot="reminders"><span class="ic">🔔</span><div><b data-t="f2h">Atgādinājumi</b><span data-t="f2p">Apkope, apdrošināšana un sodi laikā.</span></div></button>
+      <button class="tab" data-shot="home"><span class="ic">📸</span><div><b data-t="f1h">Nofočē čeku</b><span data-t="f1p">Pārējo aizpildīsim mēs.</span></div></button>
+      <button class="tab" data-shot="badges"><span class="ic">🏅</span><div><b data-t="f10h">Nozīmītes</b><span data-t="f10p">Par rūpēm par auto un palīdzību citiem.</span></div></button>
     </div>
     <div class="shot" id="shot">
       <img class="on" data-img="map" src="img/map_lv.jpg" alt="" data-name="map">
@@ -179,13 +180,12 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   </div>
 
   <div class="grid">
-    <div class="card rv"><div class="ic">👨‍👩‍👧</div><h3><span data-t="f9h">Brauciet kopā</span><span class="new" data-t="nw">Jauns</span></h3><p data-t="f9p">Kopīgo auto ar ģimeni, redzi, kurš ko pievienoja, un nodod auto ar visu vēsturi.</p></div>
-    <div class="card rv"><div class="ic">💶</div><h3 data-t="f5h">Izdevumi</h3><p data-t="f5p">ērti pārskatāmi un viegli saprotami.</p></div>
-    <div class="card rv"><div class="ic">📋</div><h3 data-t="f3h">Tava auto dati</h3><p data-t="f3p">vienā vietā. Atver, apskaties, nokopē!</p></div>
-    <div class="card rv"><div class="ic">🔧</div><h3 data-t="f6h">Tūnings un projekti</h3><p data-t="f6p">Detaļas, bildes pirms un pēc, un cik esi ieguldījis savā projektā.</p></div>
-    <div class="card rv"><div class="ic">🚓</div><h3 data-t="f11h">Sodi</h3><p data-t="f11p">Nofotografē sodu: summa, atlaides termiņš un apmaksas datums aizpildās paši.</p></div>
-    <div class="card rv"><div class="ic">💻</div><h3><span data-t="f13h">Profils arī datorā</span><span class="new" data-t="nw2">Jauns</span></h3><p data-t="f13p">Pieslēdzies mājaslapā ar to pašu kontu: tavas nozīmītes, statistika un profils. <a href="profile">Atvērt profilu</a></p></div>
-    <div class="card rv"><div class="ic">🖼️</div><h3 data-t="f12h">Profila vāki</h3><p data-t="f12p">30 mēraparātu vāks, ko atver nozīmītes. Daži ir slepeni.</p></div>
+    <div class="card rv"><div class="ic">👨‍👩‍👧</div><h3 data-t="f9h">Brauciet kopā</h3><p data-t="f9p">Kopīgo auto ar ģimeni.</p></div>
+    <div class="card rv"><div class="ic">💶</div><h3 data-t="f5h">Izdevumi</h3><p data-t="f5p">Redzi, kur aiziet nauda.</p></div>
+    <div class="card rv"><div class="ic">🔧</div><h3 data-t="f6h">Tūnings</h3><p data-t="f6p">Detaļas, bildes un izmaksas.</p></div>
+    <div class="card rv"><div class="ic">🚓</div><h3 data-t="f11h">Sodi</h3><p data-t="f11p">Nofočē, termiņi aizpildās paši.</p></div>
+    <div class="card rv"><div class="ic">💻</div><h3><span data-t="f13h">Garāža datorā</span><span class="new" data-t="nw2">Jauns</span></h3><p data-t="f13p">Tavi auto un profils arī pārlūkā. <a href="garage">Atvērt</a></p></div>
+    <div class="card rv"><div class="ic">🖼️</div><h3 data-t="f12h">Profila vāki</h3><p data-t="f12p">30 vāki, daži slepeni.</p></div>
   </div>
 </div></section>
 
@@ -193,65 +193,53 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   <div class="teaser rv">
     <div class="pins" id="pins"></div>
     <div class="txt">
-      <div class="kicker" data-t="mapK">Jauns: karte tīmeklī</div>
-      <h2 data-t="mapH">Degvielas cenas, arī bez lietotnes</h2>
-      <p class="lead" data-t="mapP">Apskati visas Latvijas DUS cenas, mazgātavas, uzlādes stacijas un servisus tieši pārlūkā. Cenas ziņot un apstiprināt var lietotnē.</p>
+      <div class="kicker" data-t="mapK">Karte tīmeklī</div>
+      <h2 data-t="mapH">Degvielas cenas arī pārlūkā</h2>
+      <p class="lead" data-t="mapP">Visas Latvijas DUS, mazgātavas un uzlādes stacijas.</p>
       <p style="margin-top:22px"><a class="btn" href="map" data-t="mapB">Atvērt karti</a></p>
     </div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="rv">
-    <div class="kicker" data-t="newK">Versija 1.1.1</div>
-    <h2 data-t="newH">Kas jauns</h2>
-    <p class="lead" data-t="newP">Degvielas cenu karte, auto kopīgošana, sodu skenēšana, nozīmītes un vēl. Tagad caur Google Play, ar automātiskiem atjauninājumiem.</p>
-  </div>
-  <div class="wn rv"><img data-img="whatsnew" src="img/whatsnew_lv.jpg" alt="MYKARR 1.1.0" loading="lazy"></div>
-</div></section>
-
-<section class="alt" id="install"><div class="wrap">
+<section id="install"><div class="wrap">
   <div class="rv">
     <div class="kicker" data-t="howK">Kā tikt pie MYKARR</div>
     <h2 data-t="howH">Trīs soļi līdz lietotnei</h2>
-    <p class="lead" data-t="howP">MYKARR ir slēgtajā testā Google Play. Testā var tikt ikviens, kas piesakās.</p>
   </div>
   <ol class="steps rv">
-    <li data-t="s1">Atstāj sava <b>Google konta</b> e-pastu lapā <a href="join">Pievienoties testam</a>.</li>
-    <li data-t="s2">Mēs tevi pievienojam testam un atsūtām e-pastu ar saiti.</li>
-    <li data-t="s3">Atver saiti telefonā, nospied <b>Kļūt par testētāju</b> un instalē MYKARR no Google Play.</li>
+    <li data-t="s1">Atstāj <a href="join">savu <b>Google konta</b> e-pastu</a>.</li>
+    <li data-t="s2">Saņem e-pastu ar saiti.</li>
+    <li data-t="s3">Instalē MYKARR no Google Play.</li>
   </ol>
   <p class="rv" style="margin:22px 0 0"><a class="btn" href="join" data-t="howB">Pievienoties testam</a></p>
-  <div class="note rv" data-t="note">Ir iPhone? Piesakies tik un tā, iOS versija nāks, un mēs tev pastāstīsim. Instalēji agrāko versiju no faila (mykarr.apk)? Pieslēdzies savam kontam, lai dati ir mākonī, noņem to un instalē MYKARR no Google Play. Pēc pieslēgšanās tavi dati atgriezīsies.</div>
-</div></section>
-
-<section><div class="wrap">
-  <div class="rv">
-    <div class="kicker" data-t="roadK">Plāns</div>
-    <h2 data-t="roadH">Kas būs tālāk</h2>
-    <p class="lead" data-t="roadP">MYKARR aug kopā ar saviem pirmajiem lietotājiem.</p>
-  </div>
-  <div class="road rv">
-    <div class="row"><span class="tag done" data-t="tDone">Gatavs</span><div><b data-t="r7h">Degvielas cenu karte un auto kopīgošana</b><span class="d" data-t="r7p">Iznāca versijā 1.1. Karte tagad ir arī tīmeklī.</span></div></div>
-    <div class="row"><span class="tag done" data-t="tDone2">Gatavs</span><div><b data-t="r8h">Profils tīmeklī</b><span class="d" data-t="r8p">Pieslēdzies mājaslapā ar to pašu kontu un redzi savas nozīmītes un statistiku. <a href="profile">Atvērt profilu</a></span></div></div>
-    <div class="row"><span class="tag now" data-t="tNow">Tagad</span><div><b data-t="r1h">Slēgtais tests Google Play</b><span class="d" data-t="r1p">Pirmie autovadītāji testē lietotni un saka, kas jāuzlabo. <a href="join">Pievienojies</a>.</span></div></div>
-    <div class="row"><span class="tag soon" data-t="tSoon">Nākamais</span><div><b data-t="r2h">Visiem Google Play</b><span class="d" data-t="r2p">Kad tests būs galā, MYKARR būs pieejams ikvienam Google Play veikalā.</span></div></div>
-    <div class="row"><span class="tag soon" data-t="tSoon2">Drīzumā</span><div><b data-t="r3h">App Store</b><span class="d" data-t="r3p">MYKARR nāks arī uz iPhone. Tavs konts un dati būs pieejami abos.</span></div></div>
-    <div class="row"><span class="tag later" data-t="tLater1">Vēlāk</span><div><b data-t="r9h">Garāža tīmeklī</b><span class="d" data-t="r9p">Savi auto, uzpildes un serviss arī no datora.</span></div></div>
-    <div class="row"><span class="tag later" data-t="tLater2">Vēlāk</span><div><b data-t="r5h">Kopiena</b><span class="d" data-t="r5p">Jautājumi un atbildes, pamācības un tirgus detaļām un auto ar pilnu servisa vēsturi.</span></div></div>
-  </div>
+  <div class="note rv" data-t="note">Ir iPhone? Piesakies tik un tā, paziņosim, kad būs gatavs.</div>
 </div></section>
 
 <section class="alt"><div class="wrap">
   <div class="rv">
+    <div class="kicker" data-t="roadK">Plāns</div>
+    <h2 data-t="roadH">Kas būs tālāk</h2>
+  </div>
+  <div class="road rv">
+    <div class="row"><span class="tag done" data-t="tDone">Gatavs</span><div><b data-t="r7h">Cenu karte un auto kopīgošana</b></div></div>
+    <div class="row"><span class="tag done" data-t="tDone2">Gatavs</span><div><b data-t="r8h">Profils un garāža tīmeklī</b></div></div>
+    <div class="row"><span class="tag now" data-t="tNow">Tagad</span><div><b data-t="r1h">Slēgtais tests Google Play</b></div></div>
+    <div class="row"><span class="tag soon" data-t="tSoon">Nākamais</span><div><b data-t="r2h">Visiem Google Play</b></div></div>
+    <div class="row"><span class="tag soon" data-t="tSoon2">Drīzumā</span><div><b data-t="r3h">iPhone (App Store)</b></div></div>
+    <div class="row"><span class="tag later" data-t="tLater2">Vēlāk</span><div><b data-t="r5h">Kopiena un tirgus</b></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="rv">
     <div class="kicker" data-t="comK">Kopiena</div>
     <h2 data-t="fbH">Tu esi viens no pirmajiem</h2>
-    <p class="lead" data-t="fbP">Pastāsti, kas patīk, kas kaitina un kā tev pietrūkst.</p>
+    <p class="lead" data-t="fbP">Saki, kas patīk un kas ne.</p>
   </div>
   <div class="comm rv">
-    <a href="https://discord.gg/vzVGD6CJgU"><div class="ic" style="background:#5865F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></div><b>Discord</b><span data-t="cDc">Jaunumi, idejas un kļūdu ziņojumi. Runā ar mums tieši.</span></a>
-    <a href="https://www.facebook.com/profile.php?id=61597390247213"><div class="ic" style="background:#1877F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></div><b>Facebook</b><span data-t="cFb">Seko jaunumiem un jaunām versijām.</span></a>
-    <a href="feedback"><div class="ic" style="background:var(--accent);color:var(--on-accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z"/></svg></div><b data-t="cFbH">Atsauksmes</b><span data-t="cFbP">Aizpildi īsu formu. Lasām katru.</span></a>
+    <a href="https://discord.gg/vzVGD6CJgU"><div class="ic" style="background:#5865F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></div><b>Discord</b><span data-t="cDc">Jaunumi, idejas, kļūdas.</span></a>
+    <a href="https://www.facebook.com/profile.php?id=61597390247213"><div class="ic" style="background:#1877F2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></div><b>Facebook</b><span data-t="cFb">Jaunumi un versijas.</span></a>
+    <a href="feedback"><div class="ic" style="background:var(--accent);color:var(--on-accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4V5z"/></svg></div><b data-t="cFbH">Atsauksmes</b><span data-t="cFbP">Īsa forma, lasām katru.</span></a>
   </div>
 </div></section>
 
@@ -326,6 +314,34 @@ lTest:"Тестировщикам",lFb:"Отзывы",lPriv:"Политика к
 countFmt:"{n} заправок с ценами",confirmed:"подтверждено",published:"цена сети",noPrice:"цены пока нет"},
 lvExtra:{countFmt:"{n} DUS ar cenām",confirmed:"apstiprināta",published:"tīkla publicēta",noPrice:"cenas vēl nav"}
 };
+
+// shorter texts (2026-12-21): these replace the longer ones above
+Object.assign(MK.texts.en, {
+  sub: "Costs, reminders and fuel prices across Latvia. All in one app.",
+  f7p: "The cheapest station nearby.", f8p: "Car washes, chargers, repairs, tyres.", f2h: "Reminders", f2p: "Service, insurance and tickets on time.",
+  f1h: "Snap a receipt", f1p: "We fill in the rest.", f10p: "For caring for your car and helping others.",
+  f9p: "Share a car with your family.", f5p: "See where the money goes.", f6h: "Builds", f6p: "Parts, photos and costs.",
+  f11p: "Snap it, the deadlines fill in.", f13h: "Garage on a computer", f13p: "Your cars and profile in the browser too. <a href=\"garage\">Open</a>",
+  f12p: "30 covers, some of them secret.",
+  mapK: "Map on the web", mapH: "Fuel prices in your browser", mapP: "Every station in Latvia, plus car washes and chargers.",
+  s1: "Leave <a href=\"join\">your <b>Google account</b> email</a>.", s2: "Get an email with the link.", s3: "Install MYKARR from Google Play.",
+  note: "Got an iPhone? Sign up anyway, we'll tell you when it's ready.",
+  r7h: "Price map and car sharing", r8h: "Profile and garage on the web", r3h: "iPhone (App Store)", r5h: "Community and marketplace",
+  fbP: "Tell us what you like and what you don't.", cDc: "News, ideas, bugs.", cFb: "News and new versions.", cFbP: "A short form, we read every one.",
+});
+Object.assign(MK.texts.ru, {
+  sub: "Расходы, напоминания и цены на топливо по всей Латвии. Всё в одном приложении.",
+  f7p: "Самая дешёвая заправка рядом.", f8p: "Мойки, зарядки, сервисы, шины.", f2h: "Напоминания", f2p: "Сервис, страховка и штрафы вовремя.",
+  f1h: "Сфоткай чек", f1p: "Остальное заполним мы.", f10p: "За заботу о машине и помощь другим.",
+  f9p: "Делись машиной с семьёй.", f5p: "Смотри, куда уходят деньги.", f6h: "Тюнинг", f6p: "Детали, фото и затраты.",
+  f11p: "Сфоткай, сроки заполнятся сами.", f13h: "Гараж на компьютере", f13p: "Твои машины и профиль и в браузере. <a href=\"garage\">Открыть</a>",
+  f12p: "30 обложек, некоторые секретные.",
+  mapK: "Карта в браузере", mapH: "Цены на топливо в браузере", mapP: "Все заправки Латвии, мойки и зарядки.",
+  s1: "Оставь <a href=\"join\">e-mail <b>аккаунта Google</b></a>.", s2: "Получи письмо со ссылкой.", s3: "Установи MYKARR из Google Play.",
+  note: "У тебя iPhone? Всё равно записывайся, сообщим, когда будет готово.",
+  r7h: "Карта цен и общие машины", r8h: "Профиль и гараж в браузере", r3h: "iPhone (App Store)", r5h: "Сообщество и рынок",
+  fbP: "Скажи, что нравится, а что нет.", cDc: "Новости, идеи, ошибки.", cFb: "Новости и новые версии.", cFbP: "Короткая форма, читаем каждую.",
+});
 
 // ---- the gauge behind the phone: ticks, labels and a needle that sweeps
 (function () {
