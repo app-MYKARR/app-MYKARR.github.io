@@ -61,6 +61,12 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
 .tag.inv{background:rgba(47,191,113,.18);color:var(--green)}
 pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0}
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1500;padding:16px}
+.modal.show{display:flex}
+.modal .card{width:100%;max-width:640px;max-height:92vh;overflow:auto}
+.modal input[type=text],.modal textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.modal textarea{min-height:300px;font-size:14px;line-height:1.5}
+.modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:2000}
 @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -101,10 +107,9 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <div class="steps">
       <div class="stepc"><h3>1 · Add them to Google Play</h3><p>Download the CSV, then Play Console → Closed testing → Testers → your list → Upload CSV → Save.</p>
         <div class="btns"><button class="btn1" id="dlNew">⬇ Download new as CSV</button></div></div>
-      <div class="stepc"><h3>2 · Email them the link</h3><p>Google doesn't email testers. Opens Gmail with everyone in BCC and the text ready, in their language.</p>
+      <div class="stepc"><h3>2 · Email them the link</h3><p>Google doesn't email testers. Sends each person their own email from app.mykarr@gmail.com, in their language.</p>
         <div class="btns" id="mailBtns"></div></div>
     </div>
-    <div class="confirm" id="confirm"><span id="confirmText"></span><button class="btn1" id="confirmYes">Yes, mark as invited</button><button class="btn2" id="confirmNo">Not yet</button></div>
     <div class="addbox card" id="addBox"><b>Add emails by hand</b> <span class="muted" style="font-size:14px">(people already in Play Console). They go straight to step 2.</span>
       <textarea id="addText" placeholder="one@gmail.com, two@gmail.com&#10;three@gmail.com" style="margin-top:8px"></textarea>
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">Language: <select id="addLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
@@ -132,6 +137,14 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">The invite email (LV / EN / RU)</summary><div id="mailPreview"></div></details>
   </div>
 </main>
+<div class="modal" id="sendModal"><div class="card">
+  <h2 style="margin:0 0 2px;font-size:20px" id="smTitle">Send the invite</h2>
+  <div class="muted" style="font-size:14px" id="smTo"></div>
+  <label for="smSubject">Subject</label><input type="text" id="smSubject" maxlength="200">
+  <label for="smBody">Text (you can change it before sending)</label><textarea id="smBody" maxlength="6000"></textarea>
+  <div class="msg" id="smMsg"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn1" id="smSend">Send</button><button class="btn2" id="smClose">Cancel</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <script src="assets/site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -280,7 +293,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
 'Что исправить или улучшить? Пиши сюда: https://app-mykarr.github.io/feedback\nИли заходи в Discord: https://discord.gg/vzVGD6CJgU\n\nСпасибо!\nРалфс, MYKARR' },
   };
   const BATCH = 40;
-  let pending = null;
+  let sending = null;
   function drawMail(wait) {
     const box = $('mailBtns'); box.innerHTML = '';
     ['lv', 'en', 'ru'].forEach((l) => {
@@ -289,25 +302,38 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
         const part = list.slice(i, i + BATCH);
         const b = document.createElement('button'); b.className = 'btn1';
         b.textContent = '✉ ' + l.toUpperCase() + ' (' + part.length + ')' + (list.length > BATCH ? ' · ' + (i / BATCH + 1) : '');
-        b.onclick = () => openGmail(l, part); box.appendChild(b);
+        b.onclick = () => openSend(l, part); box.appendChild(b);
       }
     });
     if (!box.children.length) box.innerHTML = '<span class="muted" style="font-size:14px">Nobody waiting for an email.</span>';
     $('mailPreview').innerHTML = ['lv', 'en', 'ru'].map((l) => '<p style="margin:12px 0 0"><b>' + l.toUpperCase() + ' · ' + esc(MAIL[l].su) + '</b></p><pre class="mail">' + esc(MAIL[l].body) + '</pre>').join('');
   }
-  function openGmail(l, list) {
-    const u = 'https://mail.google.com/mail/?view=cm&fs=1&bcc=' + encodeURIComponent(list.map((r) => r.email).join(',')) +
-      '&su=' + encodeURIComponent(MAIL[l].su) + '&body=' + encodeURIComponent(MAIL[l].body);
-    window.open(u, '_blank');
-    pending = list.map((r) => r.id);
-    $('confirmText').textContent = 'Sent the ' + l.toUpperCase() + ' email to ' + list.length + ' people?';
-    $('confirm').classList.add('show');
+  function openSend(l, list) {
+    sending = list;
+    $('smTitle').textContent = 'Send the ' + l.toUpperCase() + ' invite to ' + list.length + (list.length === 1 ? ' person' : ' people');
+    $('smTo').textContent = 'From app.mykarr@gmail.com · each person gets their own email: ' + list.slice(0, 6).map((r) => r.email).join(', ') + (list.length > 6 ? '…' : '');
+    $('smSubject').value = MAIL[l].su; $('smBody').value = MAIL[l].body;
+    $('smMsg').className = 'msg'; $('smMsg').textContent = '';
+    $('smSend').disabled = false; $('smSend').textContent = 'Send to ' + list.length; $('smClose').textContent = 'Cancel';
+    $('sendModal').classList.add('show');
   }
-  $('confirmYes').addEventListener('click', async () => {
-    if (pending && await markInv(pending, true)) toast(pending.length + ' marked as invited');
-    pending = null; $('confirm').classList.remove('show'); load();
+  $('smClose').addEventListener('click', () => { $('sendModal').classList.remove('show'); load(); });
+  $('smSend').addEventListener('click', async () => {
+    if (!sending) return;
+    const m = $('smMsg'); $('smSend').disabled = true; $('smSend').textContent = 'Sending…';
+    const { data, error } = await sb.functions.invoke('send-tester-invites', {
+      body: { ids: sending.map((r) => r.id), subject: $('smSubject').value, body: $('smBody').value },
+    });
+    let err = error && error.message;
+    if (error && error.context && error.context.json) { try { err = (await error.context.json()).error || err; } catch (_) {} }
+    if (err) { m.className = 'msg err'; m.textContent = 'Not sent: ' + err; $('smSend').disabled = false; $('smSend').textContent = 'Try again'; return; }
+    const f = data.failed || [];
+    m.className = 'msg ' + (f.length ? 'err' : 'ok');
+    m.innerHTML = '✓ Sent ' + data.sent + (data.skipped ? ' · ' + data.skipped + ' skipped (already invited)' : '') +
+      (f.length ? '<br>Failed: ' + f.map((x) => esc(x.email + ' (' + x.error + ')')).join('<br>') : '');
+    $('smSend').textContent = 'Done'; sending = null;
+    $('smClose').textContent = 'Close';
   });
-  $('confirmNo').addEventListener('click', () => { pending = null; $('confirm').classList.remove('show'); });
 
   // ---- add emails by hand
   $('addOpen').addEventListener('click', () => { $('addBox').classList.add('show'); $('addText').focus(); });
