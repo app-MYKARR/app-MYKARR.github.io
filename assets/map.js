@@ -1,5 +1,7 @@
-// MYKARR web map: the same stations, places and prices as the app's Map tab,
-// view only. Reporting and confirming prices stays in the app.
+// MYKARR web map: the same stations, places and prices as the app's Map tab.
+// Everyone sees prices and ratings. Signed in (same account as the app, profile.html), you also see
+// your own ratings ("My ratings"), can rate places, report what's wrong with a place and suggest new
+// ones; the server checks the same rules as in the app. Reporting and confirming prices stays in the app.
 (async function () {
   // A MapTiler key for this website (allowed origin app-mykarr.github.io).
   // Empty: OpenStreetMap's own map pictures (darkened with a filter in dark mode).
@@ -99,6 +101,47 @@
   });
   map.addLayer(cluster);
 
+  // ------------------------------------------------------------ account
+  // Same rules as the app (supabase/place_ratings.sql, place_suggestions.sql); tags as in lib/data/place_tags.dart.
+  const sb = window.supabase ? supabase.createClient(MK.supabaseUrl, MK.supabaseKey, { auth: { persistSession: true } }) : null;
+  const TAGS = {
+    fuel: ['clean', 'friendly_staff', 'fast', 'good_coffee', 'good_food', 'clean_toilets', 'pricey'],
+    car_wash: ['great_result', 'fast', 'good_value', 'friendly_staff', 'open_late', 'pricey'],
+    ev_charger: ['fast_charging', 'always_works', 'often_broken', 'often_busy', 'easy_to_find', 'shops_nearby', 'pricey'],
+    car_repair: ['honest', 'fast', 'good_value', 'knows_their_stuff', 'friendly_staff', 'pricey'],
+    car_parts: ['good_selection', 'helpful_staff', 'good_value', 'fast_orders', 'pricey'],
+    tyres: ['fast', 'good_value', 'tyre_hotel', 'friendly_staff', 'easy_booking', 'pricey'],
+  };
+  const tagLabel = (t) => {
+    const k = 'tag' + t.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+    const l = MK.lang();
+    return (window.APPT && ((APPT[l] && APPT[l][k]) || (APPT.en && APPT.en[k]))) || t.replace(/_/g, ' ');
+  };
+  const rk = (kind, id) => kind + ':' + id;
+  const acc = {
+    user: null, mine: new Map(), summary: new Map(), onlyMine: false, edit: null,
+    async load() {
+      if (!sb) return;
+      try {
+        const { data } = await sb.auth.getSession();
+        this.user = data.session ? data.session.user : null;
+        if (!this.user) return;
+        const r = await sb.rpc('my_place_ratings');
+        this.mine = new Map((r.data || []).map((x) => [rk(x.place_kind, x.place_id), { stars: x.stars, tags: x.tags || [] }]));
+      } catch (_) { this.user = null; }
+    },
+    async loadSummary() {
+      const rows = await MK.rpc('place_ratings_summary').catch(() => []);
+      this.summary = new Map(rows.map((x) => [rk(x.place_kind, x.place_id), x]));
+    },
+  };
+  const errText = (e) => {
+    const m = String((e && e.message) || e);
+    for (const [code, key] of [['rating_locked', 'eLocked'], ['too_many_tags', 'eTags'], ['too_many', 'eTooMany'], ['blocked', 'eBlocked'],
+      ['already_suggested', 'eAlready'], ['exists', 'eExists'], ['outside', 'eOutside'], ['bad_name', 'eName']]) if (m.includes(code)) return MK.t(key);
+    return MK.t('eGeneric');
+  };
+
   // ---------------------------------------------------------------- data
   const pbody = document.getElementById('pbody');
   pbody.innerHTML = `<div class="empty">${MK.t('loading')}</div>`;
@@ -130,6 +173,7 @@
   } catch (e) {
     pricesOk = false;
   }
+  await Promise.all([acc.load(), acc.loadSummary()]);
   const priceOf = (s, g = state.grade) => (fuel.priced[s.id] || {})[g];
   const stationName = (s) => s.name || s.brand || MK.t('uFuel');
   const placeName = (p) => p.name || p.brand || MK.t(kindOf(p.kind).u);
@@ -158,6 +202,13 @@
     if (state.layers.has('fuel')) {
       for (const s of fuel.stations) {
         const p = priceOf(s);
+        const mine = acc.mine.get(rk('fuel', s.id));
+        if (acc.onlyMine) {
+          if (!mine) continue;
+          const m = L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', iconSize: [44, 24], html: `<div class="pin mine">★ ${mine.stars}</div>` }), zIndexOffset: 600, keyboard: false });
+          m.on('click', () => openStation(s, true)); markers.set(s.id, m); list.push(m);
+          continue;
+        }
         if (state.onlyPriced && !p) continue;
         const sel = state.sel && state.sel.id === s.id;
         const icon = p
@@ -171,6 +222,13 @@
     for (const p of places) {
       if (!state.layers.has(p.kind)) continue;
       const k = kindOf(p.kind);
+      const mine = acc.mine.get(rk(p.kind, p.id));
+      if (acc.onlyMine) {
+        if (!mine) continue;
+        const m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', iconSize: [52, 24], html: `<div class="pin mine">${k.e} ★ ${mine.stars}</div>` }), keyboard: false });
+        m.on('click', () => openPlace(p, true)); markers.set(p.kind + ':' + p.id, m); list.push(m);
+        continue;
+      }
       const m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', iconSize: [26, 26], html: `<div class="dotpin" style="background:${k.c}">${k.e}</div>` }), keyboard: false });
       m.on('click', () => openPlace(p, true));
       markers.set(p.kind + ':' + p.id, m); list.push(m);
@@ -189,6 +247,14 @@
     gradesEl.innerHTML = MK.grades.map((g) =>
       `<button class="chip${g === state.grade ? ' on' : ''}" data-grade="${g}" style="${g === state.grade ? 'background:' + MK.gradeColor(g) : ''}">${MK.gradeLabel(g)}</button>`).join('');
     document.getElementById('onlyPriced').checked = state.onlyPriced;
+    const row = document.querySelector('.row2');
+    let mineBtn = document.getElementById('mineBtn');
+    if (acc.user && !mineBtn) {
+      mineBtn = document.createElement('button'); mineBtn.id = 'mineBtn'; mineBtn.className = 'chip';
+      row.insertBefore(mineBtn, document.getElementById('cheapBtn'));
+      mineBtn.addEventListener('click', () => { acc.onlyMine = !acc.onlyMine; drawControls(); draw(); });
+    }
+    if (mineBtn) { mineBtn.classList.toggle('on', acc.onlyMine); mineBtn.textContent = '★ ' + MK.t('mine') + ' (' + acc.mine.size + ')'; }
   }
   layersEl.addEventListener('click', (e) => {
     const b = e.target.closest('[data-layer]'); if (!b) return;
@@ -226,7 +292,9 @@
 
   function renderIntro() {
     state.view = 'intro';
-    pbody.innerHTML = `<div class="intro">${pricesOk ? MK.t('introTxt') : MK.t('pricesFailed')}</div>${promo()}`;
+    pbody.innerHTML = `<div class="intro">${pricesOk ? MK.t('introTxt') : MK.t('pricesFailed')}</div>
+      ${acc.user ? `<div class="acc"><button class="btn small ghost" data-suggest>＋ ${MK.t('suggestB')}</button></div>`
+        : `<div class="acc muted">${MK.t('signInHint')} <a href="profile?next=map">${MK.t('signIn')}</a></div>`}${promo()}`;
     expand(false);
   }
 
@@ -269,6 +337,7 @@
       ${s.hours ? `<div class="hrs">🕒 ${esc(s.hours)}</div>` : ''}
       <div class="prices">${prices}</div>
       <div class="acts"><a class="btn small" href="${navUrl(s.lat, s.lon)}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
+      ${ratingBlock('fuel', s.id)}
     </div>${promo()}`;
     focus([s.lat, s.lon]);
     history.replaceState(null, '', '?s=' + encodeURIComponent(s.id));
@@ -297,11 +366,103 @@
       ${p.hours ? `<div class="hrs">🕒 ${esc(p.hours)}</div>` : ''}
       ${facts.length ? `<div class="facts">${facts.map((f) => `<div>${f}</div>`).join('')}</div>` : ''}
       <div class="acts"><a class="btn small" href="${navUrl(p.lat, p.lon)}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
+      ${ratingBlock(p.kind, p.id)}
     </div>`;
     focus([p.lat, p.lon]);
     history.replaceState(null, '', '?p=' + encodeURIComponent(p.kind + ':' + p.id));
     expand(true);
   }
+
+  // ------------------------------------------------- ratings and reports
+  function ratingBlock(kind, id) {
+    const key = rk(kind, id), sum = acc.summary.get(key), mine = acc.mine.get(key);
+    acc.edit = { kind, id, stars: mine ? mine.stars : 0, tags: new Set(mine ? mine.tags : []) };
+    let h = '<div class="rate"><div class="rh">' + MK.t('ratingsH') + '</div>';
+    if (sum && sum.average != null) h += `<div class="rsum"><b>★ ${Number(sum.average).toFixed(1)}</b> <span class="muted">· ${fill('rCount', { n: sum.ratings })}</span></div>`;
+    else h += `<div class="rsum muted">${sum ? fill('rFew', { n: sum.ratings }) : MK.t('rNone')}</div>`;
+    const top = sum && sum.tags ? Object.entries(sum.tags).sort((a, b) => b[1] - a[1]).slice(0, 4) : [];
+    if (top.length) h += `<div class="rtags">${top.map(([t, n]) => `<span class="tag">${esc(tagLabel(t))} · ${n}</span>`).join('')}</div>`;
+    if (!acc.user) {
+      h += `<div class="rsign"><a href="profile?next=map">${MK.t('signIn')}</a> ${MK.t('rSignIn')}</div></div>`;
+      return h;
+    }
+    h += `<div class="rme"><b>${MK.t(mine ? 'rYours' : 'rRate')}</b>
+      <div class="stars">${[1, 2, 3, 4, 5].map((n) => `<button data-star="${n}" class="${acc.edit.stars >= n ? 'on' : ''}" aria-label="${n}">★</button>`).join('')}</div>
+      <div class="rtags">${(TAGS[kind] || []).map((t) => `<button class="chip${acc.edit.tags.has(t) ? ' on' : ''}" data-tag="${t}">${esc(tagLabel(t))}</button>`).join('')}</div>
+      <div class="racts"><button class="btn small" data-rsave>${MK.t(mine ? 'rUpdate' : 'rSave')}</button>${mine ? `<button class="linkbtn" data-rdel>${MK.t('rRemove')}</button>` : ''}</div>
+      <div class="rmsg" id="rmsg"></div></div>`;
+    if (/^[nws][0-9]+$/.test(id)) h += `<div class="issue" id="issue"><button class="linkbtn" data-issue>${MK.t('wrongQ')}</button></div>`;
+    return h + '</div>';
+  }
+  const reopen = () => { if (state.sel) (state.view === 'station' ? openStation : openPlace)(state.sel, !state.prev); };
+  const say = (id, text, ok) => { const el = document.getElementById(id); if (el) { el.textContent = text; el.className = (id === 'rmsg' ? 'rmsg ' : 'smsg ') + (ok ? 'ok' : 'err'); } };
+  async function saveRating() {
+    const e = acc.edit; if (!e) return;
+    if (!e.stars) { say('rmsg', MK.t('rPick')); return; }
+    const args = { p_kind: e.kind, p_place_id: e.id, p_stars: e.stars, p_tags: [...e.tags], p_lat: null, p_lon: null };
+    let r = await sb.rpc('rate_place', args);
+    // A new rating from an account under 15 days old needs you to be near the place.
+    if (r.error && String(r.error.message).includes('rating_locked')) {
+      say('rmsg', MK.t('rLocating'), true);
+      const me = await locate();
+      if (me) { state.me = me; showMe(); r = await sb.rpc('rate_place', { ...args, p_lat: me.lat, p_lon: me.lon }); }
+    }
+    if (r.error) { say('rmsg', errText(r.error)); return; }
+    acc.mine.set(rk(e.kind, e.id), { stars: e.stars, tags: [...e.tags] });
+    await acc.loadSummary(); drawControls(); draw(); reopen(); say('rmsg', MK.t('rSaved'), true);
+  }
+  async function removeRating() {
+    const e = acc.edit; if (!e) return;
+    const r = await sb.rpc('remove_place_rating', { p_kind: e.kind, p_place_id: e.id });
+    if (r.error) { say('rmsg', errText(r.error)); return; }
+    acc.mine.delete(rk(e.kind, e.id));
+    await acc.loadSummary(); drawControls(); draw(); reopen(); say('rmsg', MK.t('rRemoved'), true);
+  }
+  function issueForm() {
+    const el = document.getElementById('issue'); if (!el) return;
+    el.innerHTML = `<b>${MK.t('wrongQ')}</b>
+      ${['closed', 'moved', 'details'].map((v, i) => `<label class="opt"><input type="radio" name="iss" value="${v}"${i ? '' : ' checked'}> ${MK.t('iss_' + v)}</label>`).join('')}
+      <textarea id="issNote" maxlength="300" placeholder="${esc(MK.t('issNote'))}"></textarea>
+      <div class="racts"><button class="btn small" data-issend>${MK.t('send')}</button><button class="linkbtn" data-iscancel>${MK.t('cancel')}</button></div><div id="smsg" class="smsg"></div>`;
+  }
+  async function sendIssue() {
+    const e = acc.edit; if (!e) return;
+    const what = (document.querySelector('input[name=iss]:checked') || {}).value;
+    const r = await sb.rpc('report_place_issue', { p_kind: e.kind, p_target_id: e.id, p_issue: what, p_note: document.getElementById('issNote').value });
+    if (r.error) { say('smsg', errText(r.error)); return; }
+    document.getElementById('issue').innerHTML = `<div class="smsg ok">${MK.t('issSent')}</div>`;
+  }
+
+  // ---- suggest a new place: drag the map under the aim, fill in the form
+  const aim = document.getElementById('aim');
+  function aimPoint() {
+    const size = map.getSize();
+    const x = narrow() ? size.x / 2 : 420 + (size.x - 420) / 2;
+    const y = narrow() ? size.y * 0.3 : size.y / 2;
+    return L.point(x, y);
+  }
+  function placeAim() { const pt = aimPoint(), r = map.getContainer().getBoundingClientRect(); aim.style.left = (r.left + pt.x) + 'px'; aim.style.top = (r.top + pt.y) + 'px'; }
+  function renderSuggest() {
+    state.view = 'suggest'; state.sel = null;
+    placeAim(); aim.classList.remove('hidden');
+    const kinds = KINDS.map((k, i) => `<label class="opt"><input type="radio" name="sk" value="${k.k}"${i ? '' : ' checked'}> ${k.e} ${MK.t(k.t)}</label>`).join('');
+    const f = (id, key, max) => `<label class="fl">${MK.t(key)}<input id="${id}" maxlength="${max}"></label>`;
+    pbody.innerHTML = `${backBtn()}<div class="card2 sform"><h3>${MK.t('suggestH')}</h3><div class="muted" style="font-size:14px">${MK.t('suggestHint')}</div>
+      <div class="kinds">${kinds}</div>${f('sgName', 'fName', 80)}${f('sgBrand', 'fBrand', 60)}${f('sgAddr', 'fAddr', 120)}${f('sgHours', 'fHours', 120)}${f('sgPhone', 'fPhone', 40)}${f('sgWeb', 'fWeb', 200)}
+      <label class="fl">${MK.t('fNote')}<textarea id="sgNote" maxlength="300"></textarea></label>
+      <div class="racts"><button class="btn small" data-sgsend>${MK.t('send')}</button></div><div id="smsg" class="smsg"></div></div>`;
+    expand(true);
+  }
+  async function sendSuggest() {
+    const ll = map.containerPointToLatLng(aimPoint());
+    const v = (id) => document.getElementById(id).value;
+    const r = await sb.rpc('suggest_place', { p_kind: (document.querySelector('input[name=sk]:checked') || {}).value, p_name: v('sgName'),
+      p_lat: ll.lat, p_lon: ll.lng, p_brand: v('sgBrand'), p_address: v('sgAddr'), p_hours: v('sgHours'), p_phone: v('sgPhone'), p_website: v('sgWeb'), p_note: v('sgNote') });
+    if (r.error) { say('smsg', errText(r.error)); return; }
+    aim.classList.add('hidden');
+    pbody.innerHTML = `${backBtn()}<div class="card2"><h3>✅ ${MK.t('suggestSent')}</h3></div>`;
+  }
+  map.on('resize', () => { if (state.view === 'suggest') placeAim(); });
 
   // Moves the map so the place isn't hidden behind the panel.
   function focus(ll) {
@@ -316,7 +477,22 @@
   }
 
   pbody.addEventListener('click', (e) => {
-    if (e.target.closest('[data-back]')) { const v = state.prev; state.prev = null; state.sel = null; history.replaceState(null, '', location.pathname); draw(); v === 'cheap' ? renderCheap() : v === 'search' ? renderSearch() : renderIntro(); return; }
+    const st = e.target.closest('[data-star]');
+    if (st && acc.edit) { acc.edit.stars = +st.dataset.star; pbody.querySelectorAll('[data-star]').forEach((b) => b.classList.toggle('on', +b.dataset.star <= acc.edit.stars)); return; }
+    const tg = e.target.closest('[data-tag]');
+    if (tg && acc.edit) {
+      const t = tg.dataset.tag;
+      if (acc.edit.tags.has(t)) acc.edit.tags.delete(t); else if (acc.edit.tags.size < 5) acc.edit.tags.add(t); else { say('rmsg', MK.t('eTags')); return; }
+      tg.classList.toggle('on', acc.edit.tags.has(t)); return;
+    }
+    if (e.target.closest('[data-rsave]')) { saveRating(); return; }
+    if (e.target.closest('[data-rdel]')) { removeRating(); return; }
+    if (e.target.closest('[data-issue]')) { issueForm(); return; }
+    if (e.target.closest('[data-iscancel]')) { document.getElementById('issue').innerHTML = `<button class="linkbtn" data-issue>${MK.t('wrongQ')}</button>`; return; }
+    if (e.target.closest('[data-issend]')) { sendIssue(); return; }
+    if (e.target.closest('[data-suggest]')) { renderSuggest(); return; }
+    if (e.target.closest('[data-sgsend]')) { sendSuggest(); return; }
+    if (e.target.closest('[data-back]')) { aim.classList.add('hidden'); const v = state.prev; state.prev = null; state.sel = null; history.replaceState(null, '', location.pathname); draw(); v === 'cheap' ? renderCheap() : v === 'search' ? renderSearch() : renderIntro(); return; }
     const it = e.target.closest('[data-open]'); if (!it) return;
     const [type, id] = [it.dataset.type, it.dataset.open];
     if (type === 's') openStation(fuel.byId.get(id), false);
@@ -414,6 +590,7 @@
     else if (state.view === 'place' && state.sel) openPlace(state.sel, !state.prev);
     else if (state.view === 'cheap') renderCheap(false);
     else if (state.view === 'search') renderSearch();
+    else if (state.view === 'suggest') renderSuggest();
     else renderIntro();
   }
   document.addEventListener('mk:lang', () => { drawControls(); drawLegend(); rerender(); });

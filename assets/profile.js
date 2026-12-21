@@ -613,12 +613,17 @@
   }
 
   // ================================================================ START
+  // ?next=map: go back there after signing in (kept for the Google round trip too).
+  const NEXT = { map: 'map' };
+  try { const n = new URLSearchParams(location.search).get('next'); if (NEXT[n]) sessionStorage.setItem('mk_next', NEXT[n]); } catch (_) {}
+  const goNext = () => { try { const n = sessionStorage.getItem('mk_next'); if (n) { sessionStorage.removeItem('mk_next'); location.href = n; return true; } } catch (_) {} return false; };
   let loadState = 'idle';
   function render() {
     MK.applyShell(lang);
     document.title = (session ? (P ? P.profile.nickname : w('title')) : T('authSignInTitle')) + ' – MYKARR';
     if (!session) { P = null; renderAuth(); return; }
     if (!birthDate() && !ageLater) { renderAge(false); return; }
+    if (goNext()) return;
     if (loadState === 'error') { app.innerHTML = `<div class="pf-loading">${esc(w('loadErr'))}<br><br><button class="pf-btn2" id="rTry">${esc(w('retry'))}</button></div>`; $('rTry').onclick = refresh; return; }
     if (!P) { app.innerHTML = `<div class="pf-loading">${esc(w('loading'))}</div>`; if (loadState !== 'loading') refresh(); return; }
     renderProfile();
