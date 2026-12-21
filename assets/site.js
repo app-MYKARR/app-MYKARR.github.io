@@ -70,19 +70,34 @@
 
   // ---- header and footer texts shared by every page (data-s="key")
   MK.shellT = {
-    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs' },
-    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light' },
-    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая' },
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти' },
   };
   MK.applyShell = (l) => {
     const d = MK.shellT[l] || MK.shellT.lv;
     document.querySelectorAll('[data-s]').forEach((e) => { if (d[e.dataset.s]) e.textContent = d[e.dataset.s]; });
     document.querySelectorAll('[data-theme-toggle]').forEach((e) => { e.title = d.theme; e.setAttribute('aria-label', d.theme); });
+    document.querySelectorAll('[data-account]').forEach((e) => { const t = MK.signedIn() ? d.me : d.signIn; e.title = t; e.setAttribute('aria-label', t); });
     document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('on', b.dataset.set === l));
   };
   document.addEventListener('mk:lang', (e) => MK.applyShell(e.detail));
 
+  // ---- account button in the header: opens the web profile (profile.html)
+  MK.signedIn = () => { try { return !!localStorage.getItem('sb-agnolfwvnnorbohlezsb-auth-token'); } catch (e) { return false; } };
+  function addAccountButton() {
+    const toggle = document.querySelector('.top .in [data-theme-toggle]');
+    if (!toggle || document.querySelector('[data-account]')) return;
+    const a = document.createElement('a');
+    a.className = 'iconbtn' + (MK.signedIn() ? ' on' : '');
+    a.href = 'profile';
+    a.dataset.account = '';
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+    toggle.parentNode.insertBefore(a, toggle);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    addAccountButton();
     if (ownLang()) MK.applyShell(MK.lang());
     else MK.setLang(store.get('lang') || 'lv');
     // reveal on scroll
