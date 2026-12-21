@@ -70,9 +70,9 @@
 
   // ---- header and footer texts shared by every page (data-s="key")
   MK.shellT = {
-    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties' },
-    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta' },
-    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест' },
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties', garage: 'Garāža' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta', garage: 'Garage' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест', garage: 'Гараж' },
   };
   MK.applyShell = (l) => {
     const d = MK.shellT[l] || MK.shellT.lv;
@@ -95,6 +95,15 @@
     a.dataset.account = '';
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
     toggle.parentNode.insertBefore(a, toggle);
+    // "Garage" in the menu once signed in (garage.html, view only)
+    const nav = document.querySelector('.top .nav');
+    if (nav && MK.signedIn() && !nav.querySelector('[data-s="garage"]')) {
+      const g = document.createElement('a');
+      g.href = 'garage'; g.dataset.s = 'garage'; g.textContent = 'Garāža';
+      if (/\/garage(\.html)?$/.test(location.pathname)) g.className = 'on';
+      const mapLink = nav.querySelector('[data-s="map"]');
+      nav.insertBefore(g, mapLink ? mapLink.nextSibling : null);
+    }
     // "Join beta": always one click away (not on the join page itself)
     if (!/\/(join|admin)(\.html)?$/.test(location.pathname)) {
       const j = document.createElement('a');

@@ -16,21 +16,21 @@
   if (!['lv', 'en', 'ru'].includes(lang)) lang = 'lv';
   const W = {
     en: { loading: 'Loading…', title: 'Profile', signedAs: 'Signed in as', admin: 'Admin panel', cover: 'Profile cover', noCover: 'No cover',
-      appNote: 'Your garage, fill-ups and services live in the MYKARR app. Badges here are counted from the same account.',
+      appNote: 'Badges here are counted from your cars and records. See them all in Garage; add and edit in the MYKARR app.', garage: 'Garage',
       getApp: 'Get the app', loadErr: 'Couldn\'t load your profile. Check your internet and try again.', retry: 'Try again',
       photoErr: 'Couldn\'t read that picture. Try a JPG or PNG.', saveErr: 'Couldn\'t save. Check your internet and try again.',
       codeSent: 'We sent a 6-digit code to {email}. Check spam too.', checkEmail: 'Account created. Enter the code from your email.',
       googleSoon: 'Google sign-in isn\'t set up on the website yet. Use email and password for now.', of: 'of', placeTyped: 'or type your own',
       locked: 'Locked', close: 'Close', mapStepNote: '' },
     lv: { loading: 'Ielādē…', title: 'Profils', signedAs: 'Pierakstījies kā', admin: 'Admina panelis', cover: 'Profila vāks', noCover: 'Bez vāka',
-      appNote: 'Tava garāža, uzpildes un serviss dzīvo MYKARR lietotnē. Nozīmītes šeit tiek skaitītas no tā paša konta.',
+      appNote: 'Nozīmītes šeit tiek skaitītas no taviem auto un ierakstiem. Tos visus vari apskatīt Garāžā; pievienot un labot var MYKARR lietotnē.', garage: 'Garāža',
       getApp: 'Lejupielādēt lietotni', loadErr: 'Neizdevās ielādēt profilu. Pārbaudi internetu un mēģini vēlreiz.', retry: 'Mēģināt vēlreiz',
       photoErr: 'Neizdevās nolasīt attēlu. Pamēģini JPG vai PNG.', saveErr: 'Neizdevās saglabāt. Pārbaudi internetu un mēģini vēlreiz.',
       codeSent: 'Nosūtījām 6 ciparu kodu uz {email}. Pārbaudi arī surogātpastu.', checkEmail: 'Konts izveidots. Ievadi kodu no e-pasta.',
       googleSoon: 'Google pieteikšanās mājaslapā vēl nav iestatīta. Pagaidām izmanto e-pastu un paroli.', of: 'no', placeTyped: 'vai ieraksti savu',
       locked: 'Slēgts', close: 'Aizvērt', mapStepNote: '' },
     ru: { loading: 'Загрузка…', title: 'Профиль', signedAs: 'Вы вошли как', admin: 'Панель админа', cover: 'Обложка профиля', noCover: 'Без обложки',
-      appNote: 'Твой гараж, заправки и сервис живут в приложении MYKARR. Значки здесь считаются по тому же аккаунту.',
+      appNote: 'Значки здесь считаются по твоим авто и записям. Все они видны в Гараже; добавлять и изменять — в приложении MYKARR.', garage: 'Гараж',
       getApp: 'Скачать приложение', loadErr: 'Не удалось загрузить профиль. Проверь интернет и попробуй ещё раз.', retry: 'Попробовать снова',
       photoErr: 'Не удалось прочитать картинку. Попробуй JPG или PNG.', saveErr: 'Не удалось сохранить. Проверь интернет и попробуй ещё раз.',
       codeSent: 'Мы отправили 6-значный код на {email}. Проверь и спам.', checkEmail: 'Аккаунт создан. Введи код из письма.',
@@ -477,7 +477,7 @@
           ${loc ? `<div class="pf-meta">📍 ${esc(loc)}</div>` : ''}
           ${since ? `<div class="pf-meta pf-small">${esc(T('profileMemberSince', { date: since.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) }))}</div>` : ''}
           ${pr.bio ? `<div class="pf-bio">${esc(pr.bio)}</div>` : ''}
-          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
+          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><a class="pf-btn2" href="garage">🚗 ${esc(w('garage'))}</a><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
           <div class="pf-meta pf-small" style="margin-top:12px">${esc(w('signedAs'))} ${esc(user.email || '')}</div></div>
       </div>
       ${questDone < 6 ? `<div class="pf-card pf-pad pf-quest"><h2 class="pf-h">${esc(T('questTitle'))}</h2>
@@ -614,7 +614,7 @@
 
   // ================================================================ START
   // ?next=map: go back there after signing in (kept for the Google round trip too).
-  const NEXT = { map: 'map' };
+  const NEXT = { map: 'map', garage: 'garage' };
   try { const n = new URLSearchParams(location.search).get('next'); if (NEXT[n]) sessionStorage.setItem('mk_next', NEXT[n]); } catch (_) {}
   const goNext = () => { try { const n = sessionStorage.getItem('mk_next'); if (n) { sessionStorage.removeItem('mk_next'); location.href = n; return true; } } catch (_) {} return false; };
   let loadState = 'idle';

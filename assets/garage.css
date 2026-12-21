@@ -1,0 +1,105 @@
+/* MYKARR web garage (garage.html + assets/garage.js). Builds on profile.css. */
+main#app.gr{max-width:1040px}
+/* chart series: palette slots 1–3 (blue, orange, aqua), dark steps on the dark theme */
+.gr{--c1:#338ced;--c2:#e76624;--c3:#00a888}
+html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:#f47230;--c3:#00b894}
+.gr-tip{--c1:#338ced;--c2:#e76624;--c3:#00a888}
+.gr-hero{font-size:44px;line-height:1;margin-bottom:10px}
+.gr-empty{text-align:center;padding:40px 24px}
+.gr-empty p{max-width:520px;margin:0 auto 12px}
+.gr-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.gr-top h1{margin:0;font-size:30px}
+/* car switcher */
+.gr-cars{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.gr-cars button{display:flex;align-items:center;gap:9px;flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:6px 14px 6px 6px;border-radius:14px;cursor:pointer}
+.gr-cars button:hover{border-color:var(--accent)}
+.gr-cars button.on{border-color:var(--accent);background:var(--card2)}
+.gr-cars img,.gr-cars .ph{width:38px;height:38px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;background:var(--card2)}
+.gr-cars i{font-style:normal;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:7px;padding:1px 6px}
+/* car card */
+.gr-car{display:flex;gap:0;align-items:stretch}
+.gr-photo{width:42%;min-height:210px;color:var(--muted);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:60px;flex:none}
+.gr-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.gr-carinfo{padding:20px 22px;display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:0}
+.gr-carinfo h2{margin:0;font-size:26px;line-height:1.2}
+.gr-chip{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.gr-plate{display:inline-flex;align-self:flex-start;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:19px;letter-spacing:.08em;overflow:hidden;margin:4px 0}
+.gr-plate b{background:#0b3fa8;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:0 5px 3px;letter-spacing:0}
+.gr-plate{padding-right:10px}
+.gr-plate b{margin-right:9px}
+.gr-km{font-size:16px;color:var(--muted)}
+.gr-km b{font-size:30px;color:var(--fg);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.gr-car{flex-direction:column}.gr-photo{width:100%;min-height:180px;max-height:240px}}
+/* tiles */
+.gr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gr-tile{background:var(--card2);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.gr-tile span{font-size:13px;color:var(--muted)}
+.gr-tile b{font-size:21px;font-variant-numeric:tabular-nums}
+.gr-tile small{font-size:12px;color:var(--muted)}
+/* chart */
+.gr-ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.gr-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gr-seg button{border:0;background:var(--card);color:var(--muted);font:inherit;font-size:14px;font-weight:700;padding:6px 12px;cursor:pointer}
+.gr-seg button.on{background:var(--card2);color:var(--fg)}
+.gr-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:6px 0 4px}
+.gr-legend span{display:inline-flex;align-items:center;gap:6px}
+.gr-legend i,.gr-tip i{width:11px;height:11px;border-radius:3px;display:inline-block}
+i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
+.gr-chart{width:100%;height:auto;display:block}
+.gr-chart .c1{fill:var(--c1)}.gr-chart .c2{fill:var(--c2)}.gr-chart .c3{fill:var(--c3)}
+.gr-chart .gl{stroke:var(--line);stroke-width:1}
+.gr-chart .base{stroke:var(--muted);stroke-width:1;opacity:.6}
+.gr-chart .yl{fill:var(--muted);font-size:12px;text-anchor:end;font-variant-numeric:tabular-nums}
+.gr-chart .xl{fill:var(--muted);font-size:12px;text-anchor:middle}
+.gr-chart .hit{fill:transparent;cursor:default}
+.gr-chart .hit.on{fill:var(--fg);opacity:.05}
+.gr-tip{position:fixed;z-index:1600;display:none;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--shadow);font-size:14px;min-width:190px}
+.gr-tip b{display:block;margin-bottom:6px}
+.gr-tip div{display:flex;align-items:center;gap:7px}
+.gr-tip span{margin-left:auto;padding-left:14px;font-variant-numeric:tabular-nums}
+.gr-tip .t{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700}
+/* tables */
+.gr-scroll{overflow-x:auto}
+.gr-table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.gr-table th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gr-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.gr-table .r{text-align:right;font-variant-numeric:tabular-nums}
+.gr-table .nw{white-space:nowrap}
+.gr-recs tbody tr{cursor:pointer}
+.gr-recs tbody tr:hover,.gr-recs tbody tr:focus{background:var(--card2);outline:none}
+/* reminders */
+.gr-rems{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.gr-rem{border:1.5px solid var(--line);border-left:5px solid var(--green);border-radius:14px;padding:12px 14px;background:var(--card2)}
+.gr-rem.dueSoon{border-left-color:var(--orange)}
+.gr-rem.urgent{border-left-color:var(--red)}
+.gr-rem.overdue{border-color:var(--red);border-left-color:var(--red)}
+.gr-rem-h{display:flex;justify-content:space-between;align-items:flex-start;gap:6px 8px;margin-bottom:6px;flex-wrap:wrap}
+.gr-pill{font-size:13px;font-weight:700;border-radius:12px;padding:2px 9px;border:1.5px solid currentColor;text-align:right}
+.gr-pill.ok{color:var(--green)}.gr-pill.dueSoon{color:var(--orange)}.gr-pill.urgent{color:var(--red)}
+.gr-pill.overdue{background:var(--red);border-color:var(--red);color:#fff}
+/* records */
+.gr-kinds{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.gr-kinds button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.gr-kinds button span{color:var(--muted);font-weight:600;margin-left:3px}
+.gr-kinds button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gr-kinds button.on span{color:var(--on-accent);opacity:.75}
+.gr-filters{display:flex;gap:8px;flex-wrap:wrap}
+.gr-filters input{flex:1;min-width:200px}
+.gr-filters select{width:auto;min-width:130px}
+.gr-filters input,.gr-filters select{padding:9px 12px}
+.gr-kind{display:inline-block;font-size:12px;font-weight:800;border-radius:7px;padding:2px 8px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.gr-kind.k-fuel{color:var(--c1)}.gr-kind.k-service{color:var(--c2)}.gr-kind.k-ticket{color:var(--red)}.gr-kind.k-modification{color:var(--accent-ink)}
+.gr-recs .mkm{display:none}
+@media (max-width:640px){.gr-recs th:nth-child(2),.gr-recs td:nth-child(2),.gr-recs th:nth-child(4),.gr-recs td:nth-child(4){display:none}.gr-recs .mkm{display:block}.gr-table{font-size:14px}.gr-table td{padding:9px 6px}.gr-rems{grid-template-columns:1fr}.gr-tiles{grid-template-columns:1fr 1fr}.gr-top h1{font-size:26px}}
+/* details sheet */
+.gr-det-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.gr-det dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:12px 0}
+.gr-det dt{color:var(--muted);font-size:14px}
+.gr-det dd{margin:0;font-weight:600}
+.gr-det h3{font-size:15px;margin:16px 0 6px}
+.gr-notes{white-space:pre-wrap;margin:0}
+.gr-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.gr-ph{position:relative;aspect-ratio:1;border-radius:12px;background:var(--card2);overflow:hidden}
+.gr-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.gr-ph i{position:absolute;left:6px;top:6px;font-style:normal;font-size:12px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px}
+.gr-ph.miss::after{content:"🖼";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.4;font-size:28px}
