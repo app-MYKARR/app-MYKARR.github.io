@@ -63,7 +63,8 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
 @media (max-width:700px){.steps{grid-template-columns:1fr}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:1500;padding:16px}
 .modal.show{display:flex}
-.modal .card{width:100%;max-width:640px;max-height:92vh;overflow:auto}
+.modal .card{width:100%;max-width:720px;max-height:94vh;overflow:auto}
+.modal iframe{width:100%;height:560px;border:1px solid var(--line);border-radius:12px;background:#eef2f4;margin-top:10px}
 .modal input[type=text],.modal textarea{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
 .modal textarea{min-height:300px;font-size:14px;line-height:1.5}
 .modal label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
@@ -140,8 +141,10 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   <h2 style="margin:0 0 2px;font-size:20px" id="smTitle">Send the invite</h2>
   <div class="muted" style="font-size:14px" id="smTo"></div>
   <div class="seg" id="smLang" style="display:inline-flex;margin-top:10px"><button data-l="lv">LV</button><button data-l="en">EN</button><button data-l="ru">RU</button></div>
+  <div class="seg" id="smView" style="display:inline-flex;margin:10px 0 0 8px"><button data-v="pre" class="on">Preview</button><button data-v="edit">Edit text</button></div>
   <label for="smSubject">Subject</label><input type="text" id="smSubject" maxlength="200">
-  <label for="smBody">Text (you can change it before sending)</label><textarea id="smBody" maxlength="6000"></textarea>
+  <iframe id="smPreview" title="Email preview"></iframe>
+  <div id="smEdit" style="display:none"><label for="smBody">Text · an empty line starts a new block · "1. " = a step · a line with only a link = a button · "! " = highlighted box</label><textarea id="smBody" maxlength="6000"></textarea></div>
   <div class="msg" id="smMsg"></div>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn1" id="smSend">Send</button><button class="btn2" id="smClose">Cancel</button></div>
 </div></div>
@@ -273,23 +276,87 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
 '1. Telefonā atver šo saiti un nospied "Kļūt par testētāju" (Become a tester):\n' + OPTIN + '\n\n' +
 '2. Tad instalē MYKARR no Google Play:\n' + STORE + '\n\n' +
 'Ja Google Play saka, ka lietotne nav pieejama, pārbaudi, vai telefonā esi pierakstījies ar to pašu Google kontu, ar kuru pieteicies, un pamēģini vēlreiz pēc pāris minūtēm.\n\n' +
-'Viens lūgums: paliec testā un patur lietotni telefonā vismaz 14 dienas. Tā Google ļauj MYKARR iznākt visiem.\n\n' +
+'! Viens lūgums: paliec testā un patur lietotni telefonā vismaz 14 dienas. Tā Google ļauj MYKARR iznākt visiem.\n\n' +
 'Ko labot vai uzlabot? Raksti šeit: https://app-mykarr.github.io/feedback\nVai nāc uz Discord: https://discord.gg/vzVGD6CJgU\n\nPaldies!\nRalfs, MYKARR' },
     en: { su: 'You\'re in: the MYKARR test on Google Play', body:
 'Hi!\n\nThanks for signing up to test MYKARR. Your Google account has been added to the test, so you can install the app right now:\n\n' +
 '1. On your phone, open this link and tap "Become a tester":\n' + OPTIN + '\n\n' +
 '2. Then install MYKARR from Google Play:\n' + STORE + '\n\n' +
 'If Google Play says the app isn\'t available, check that your phone is signed in with the same Google account you signed up with, and try again in a few minutes.\n\n' +
-'One favour: please stay in the test and keep the app on your phone for at least 14 days. That\'s what lets Google release MYKARR to everyone.\n\n' +
+'! One favour: please stay in the test and keep the app on your phone for at least 14 days. That\'s what lets Google release MYKARR to everyone.\n\n' +
 'Something to fix or improve? Tell me here: https://app-mykarr.github.io/feedback\nOr join us on Discord: https://discord.gg/vzVGD6CJgU\n\nThanks!\nRalfs, MYKARR' },
     ru: { su: 'Ты в тесте: MYKARR в Google Play', body:
 'Привет!\n\nСпасибо, что записался тестировать MYKARR. Твой аккаунт Google добавлен в тест, так что приложение можно установить уже сейчас:\n\n' +
 '1. Открой эту ссылку в телефоне и нажми «Стать тестировщиком» (Become a tester):\n' + OPTIN + '\n\n' +
 '2. Затем установи MYKARR из Google Play:\n' + STORE + '\n\n' +
 'Если Google Play пишет, что приложение недоступно, проверь, что в телефоне выбран тот же аккаунт Google, с которым ты записался, и попробуй снова через пару минут.\n\n' +
-'Одна просьба: оставайся в тесте и не удаляй приложение хотя бы 14 дней. Только так Google разрешит выпустить MYKARR для всех.\n\n' +
+'! Одна просьба: оставайся в тесте и не удаляй приложение хотя бы 14 дней. Только так Google разрешит выпустить MYKARR для всех.\n\n' +
 'Что исправить или улучшить? Пиши сюда: https://app-mykarr.github.io/feedback\nИли заходи в Discord: https://discord.gg/vzVGD6CJgU\n\nСпасибо!\nРалфс, MYKARR' },
   };
+  // ---- the email design (HTML, works in Gmail / Outlook / phones), built from the editable text
+  const SITE = 'https://app-mykarr.github.io';
+  const BTN = {
+    [OPTIN]: { lv: 'Kļūt par testētāju', en: 'Become a tester', ru: 'Стать тестировщиком' },
+    [STORE]: { lv: 'Instalēt no Google Play', en: 'Install from Google Play', ru: 'Установить из Google Play' },
+  };
+  const FOOT = {
+    lv: 'Tu saņem šo e-pastu, jo pieteicies MYKARR testam vietnē app-mykarr.github.io. Ja vairs negribi saņemt ziņas, vienkārši atbildi uz šo e-pastu.',
+    en: 'You\'re getting this because you signed up to test MYKARR at app-mykarr.github.io. Don\'t want these? Just reply to this email.',
+    ru: 'Ты получил это письмо, потому что записался в тест MYKARR на app-mykarr.github.io. Не хочешь писем? Просто ответь на это письмо.',
+  };
+  const URL_RE = /(https?:\/\/[^\s<]+)/g;
+  const linkify = (t) => esc(t).replace(URL_RE, (u) => '<a href="' + u + '" style="color:#08857a;font-weight:600;text-decoration:none">' + u.replace(/^https?:\/\//, '').replace(/\/$/, '') + '</a>');
+  const button = (u, l) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 4px"><tr><td style="border-radius:12px;background:#0DD8BF">' +
+    '<a href="' + u + '" style="display:inline-block;padding:13px 22px;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:#04221e;text-decoration:none;border-radius:12px">' +
+    esc((BTN[u] && BTN[u][l]) || 'Open') + ' &rarr;</a></td></tr></table>';
+  function renderEmail(text, l) {
+    const blocks = text.replace(/\r/g, '').trim().split(/\n\s*\n/);
+    const P = 'margin:0 0 16px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#33414d';
+    let body = '';
+    blocks.forEach((b, i) => {
+      const lines = b.split('\n').map((x) => x.trim()).filter(Boolean);
+      if (!lines.length) return;
+      if (i === 0 && lines.length === 1 && lines[0].length < 40) {
+        body += '<h1 style="margin:0 0 12px;font:800 26px/1.25 Arial,Helvetica,sans-serif;color:#0b1a1e">' + esc(lines[0]) + '</h1>'; return;
+      }
+      const step = lines[0].match(/^(\d+)\.\s+(.*)$/);
+      if (step) {
+        const rest = lines.slice(1);
+        const txt = [step[2]].concat(rest.filter((x) => !/^https?:\/\/\S+$/.test(x))).map(linkify).join('<br>');
+        const btns = rest.filter((x) => /^https?:\/\/\S+$/.test(x)).map((u) => button(u, l)).join('');
+        body += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;background:#f4f8f9;border:1px solid #e1e9ec;border-radius:14px"><tr>' +
+          '<td width="44" valign="top" style="padding:16px 0 16px 16px"><div style="width:32px;height:32px;border-radius:16px;background:#0DD8BF;color:#04221e;font:800 16px/32px Arial,Helvetica,sans-serif;text-align:center">' + step[1] + '</div></td>' +
+          '<td valign="top" style="padding:16px 16px 14px 12px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1d2a33">' + txt + btns + '</td></tr></table>';
+        return;
+      }
+      if (lines[0].startsWith('! ')) {
+        lines[0] = lines[0].slice(2);
+        body += '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr><td style="background:#fff6e8;border-left:4px solid #f08c2a;border-radius:10px;padding:14px 16px;font:15px/1.55 Arial,Helvetica,sans-serif;color:#5b3a12">⏳ ' + lines.map(linkify).join('<br>') + '</td></tr></table>';
+        return;
+      }
+      if (lines.length === 1 && /^https?:\/\/\S+$/.test(lines[0])) { body += button(lines[0], l); return; }
+      body += '<p style="' + P + '">' + lines.map(linkify).join('<br>') + '</p>';
+    });
+    const banner = SITE + '/img/email/banner_' + (l === 'lv' ? 'lv' : l === 'ru' ? 'ru' : 'en') + '.jpg';
+    const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>MYKARR</title></head>' +
+      '<body style="margin:0;padding:0;background:#eef2f4">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f4"><tr><td align="center" style="padding:24px 12px">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(20,40,50,.08)">' +
+      '<tr><td><img src="' + banner + '" width="600" alt="MYKARR" style="display:block;width:100%;height:auto;border:0"></td></tr>' +
+      '<tr><td style="padding:28px 28px 12px">' + body + '</td></tr>' +
+      '<tr><td style="padding:0 28px 26px"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>' +
+      '<td style="padding-right:8px"><a href="https://discord.gg/vzVGD6CJgU" style="display:inline-block;padding:9px 14px;border:1px solid #d6e0e4;border-radius:10px;font:600 14px Arial,Helvetica,sans-serif;color:#33414d;text-decoration:none">Discord</a></td>' +
+      '<td style="padding-right:8px"><a href="https://www.facebook.com/profile.php?id=61597390247213" style="display:inline-block;padding:9px 14px;border:1px solid #d6e0e4;border-radius:10px;font:600 14px Arial,Helvetica,sans-serif;color:#33414d;text-decoration:none">Facebook</a></td>' +
+      '<td><a href="' + SITE + '" style="display:inline-block;padding:9px 14px;border:1px solid #d6e0e4;border-radius:10px;font:600 14px Arial,Helvetica,sans-serif;color:#33414d;text-decoration:none">' + ({ lv: 'Mājaslapa', en: 'Website', ru: 'Сайт' }[l] || 'Website') + '</a></td>' +
+      '</tr></table></td></tr></table>' +
+      '<p style="max-width:560px;margin:16px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a8893">' + esc(FOOT[l] || FOOT.en) + '<br>MYKARR · Mārupe, Latvija</p>' +
+      '</td></tr></table></body></html>';
+    const plain = text.replace(/^! /gm, '');
+    return { html, plain };
+  }
+  let smLang = 'lv';
+  const drawPreview = () => { $('smPreview').srcdoc = renderEmail($('smBody').value, smLang).html; };
+
   const BATCH = 40;
   let sending = null;
   function drawMail(wait) {
@@ -304,7 +371,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       }
     });
     if (!box.children.length) box.innerHTML = '<span class="muted" style="font-size:14px">Nobody waiting for an email.</span>';
-    $('mailPreview').innerHTML = ['lv', 'en', 'ru'].map((l) => '<p style="margin:12px 0 0"><b>' + l.toUpperCase() + ' · ' + esc(MAIL[l].su) + '</b></p><pre class="mail">' + esc(MAIL[l].body) + '</pre>').join('');
+    $('mailPreview').innerHTML = ['lv', 'en', 'ru'].map((l) => '<p style="margin:12px 0 0"><b>' + l.toUpperCase() + ' · ' + esc(MAIL[l].su) + '</b></p><pre class="mail">' + esc(MAIL[l].body.replace(/^! /gm, '')) + '</pre>').join('');
   }
   function openSend(l, list) {
     sending = list;
@@ -316,10 +383,18 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     $('sendModal').classList.add('show');
   }
   function setSmLang(l) {
-    $('smSubject').value = MAIL[l].su; $('smBody').value = MAIL[l].body;
+    smLang = l;
+    $('smSubject').value = MAIL[l].su; $('smBody').value = MAIL[l].body; drawPreview();
     document.querySelectorAll('#smLang button').forEach((x) => x.classList.toggle('on', x.dataset.l === l));
     if (sending) $('smTitle').textContent = 'Send the ' + l.toUpperCase() + ' invite to ' + sending.length + (sending.length === 1 ? ' person' : ' people');
   }
+  $('smBody').addEventListener('input', () => { clearTimeout(drawPreview._t); drawPreview._t = setTimeout(drawPreview, 250); });
+  $('smView').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#smView button').forEach((x) => x.classList.toggle('on', x === b));
+    const edit = b.dataset.v === 'edit';
+    $('smEdit').style.display = edit ? 'block' : 'none'; $('smPreview').style.height = edit ? '320px' : '560px';
+  });
   $('smLang').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && sending) setSmLang(b.dataset.l); });
   $('smClose').addEventListener('click', () => { $('sendModal').classList.remove('show'); load(); });
   $('smSend').addEventListener('click', async () => {
@@ -328,7 +403,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     const notInPlay = sending.filter((r) => !r.exported_at).map((r) => r.id);
     if (notInPlay.length && !(await mark(notInPlay, true))) { $('smSend').disabled = false; $('smSend').textContent = 'Try again'; return; }
     const { data, error } = await sb.functions.invoke('send-tester-invites', {
-      body: { ids: sending.map((r) => r.id), subject: $('smSubject').value, body: $('smBody').value },
+      body: (() => { const r = renderEmail($('smBody').value, smLang); return { ids: sending.map((x) => x.id), subject: $('smSubject').value, body: r.plain, html: r.html }; })(),
     });
     let err = error && error.message;
     if (error && error.context && error.context.json) { try { err = (await error.context.json()).error || err; } catch (_) {} }
