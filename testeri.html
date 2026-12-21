@@ -7,7 +7,7 @@
 <meta name="description" content="MYKARR beta testa saraksts: ko izmēģināt un kā pastāstīt, kas jāuzlabo.">
 <link rel="icon" href="icon.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=20261221h">
+<link rel="stylesheet" href="assets/site.css?v=20261221i">
 <style>
 main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
 h1{font-size:32px;line-height:1.2;margin:4px 0 8px}
@@ -60,7 +60,7 @@ h2.sec .ico{font-size:22px}
 
 <main>
   <h1 data-t="h1">Paldies, ka testē MYKARR! 🙌</h1>
-  <p class="lead" data-t="lead">Šis ir tavs testa saraksts. Ej pa punktiem savā tempā, atzīmē izdarīto, un visu, kas šķiet dīvaini, salūzis vai pietrūkst, raksti atsauksmēs.</p>
+  <p class="lead" data-t="lead">Ej cauri sarakstam un atzīmē izdarīto. Kas šķiet dīvaini, raksti atsauksmēs.</p>
 
   <div class="progress">
     <div class="ptext"><span data-t="prog">Izdarīts</span><span><b id="pDone">0</b> / <span id="pAll">0</span></span></div>
@@ -70,22 +70,21 @@ h2.sec .ico{font-size:22px}
   <div class="join">
     <h2 data-t="jH">Kā pievienoties testam Google Play</h2>
     <ol>
-      <li data-t="j1">Piesakies lapā <a href="join"><b>Pievienoties testam</b></a> ar savu <b>Gmail</b> adresi (to, kas ir tavā Android telefonā). Mēs tevi pievienosim un atsūtīsim e-pastu ar saiti.</li>
-      <li data-t="j2">Kad esi sarakstā, telefonā atver testa saiti un nospied <b>Kļūt par testētāju</b>.</li>
-      <li data-t="j3">Instalē MYKARR no Google Play. Ja tev ir vecā versija no šīs mājaslapas, vispirms piesakies savā kontā (lai dati ir mākonī), tad to noņem.</li>
-      <li data-t="j4">Paliec testā <b>14 dienas pēc kārtas</b>. Neizej no testa un nenoņem lietotni: Google to pārbauda, pirms MYKARR drīkst iznākt visiem.</li>
+      <li data-t="j1">Piesakies ar savu <b>Gmail</b> adresi lapā <a href="join"><b>Beta</b></a>.</li>
+      <li data-t="j2">Atver testa saiti un nospied <b>Kļūt par testētāju</b>.</li>
+      <li data-t="j3">Instalē MYKARR no Google Play.</li>
+      <li data-t="j4">Paliec testā <b>14 dienas</b> pēc kārtas.</li>
     </ol>
     <p class="links"><a class="btn" href="https://play.google.com/apps/testing/com.mykarr.app" data-t="jB">Kļūt par testētāju</a> <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.mykarr.app" data-t="jP">Atvērt Google Play</a></p>
-    <p class="small" data-t="jN">Saite strādā tikai tad, kad tava adrese ir pievienota testam.</p>
+    <p class="small" data-t="jN">Saite strādā, kad esi pievienots testam.</p>
   </div>
 
   <div class="before">
     <h2 data-t="bH">Pirms sāc</h2>
     <ul>
-      <li data-t="b1">Vajadzīgs Android telefons ar Google kontu. iPhone versija būs vēlāk.</li>
-      <li data-t="b2">Lieto MYKARR kā parasti, ar savu īsto auto. Jo īstāki dati, jo labāks tests.</li>
-      <li data-t="b3">Paturi lietotni telefonā <b>vismaz 14 dienas</b> un ieskaties tajā ik pa laikam.</li>
-      <li data-t="b4">Nekas nav “nepareizi”. Ja kaut kas nav skaidrs, tā ir kļūda mūsu pusē, un to ir svarīgi zināt.</li>
+      <li data-t="b1">Android telefons ar Google kontu.</li>
+      <li data-t="b2">Lieto ar savu īsto auto.</li>
+      <li data-t="b3">Paturi lietotni <b>vismaz 14 dienas</b>.</li>
     </ul>
   </div>
 
@@ -93,7 +92,7 @@ h2.sec .ico{font-size:22px}
 
   <div class="end">
     <h2 data-t="eH">Gatavs? Pastāsti, kā gāja!</h2>
-    <p data-t="eP">Katra atsauksme, pat īsa, palīdz MYKARR kļūt labākam.</p>
+    <p data-t="eP">Pat īsa atsauksme palīdz.</p>
     <a class="btn" href="/feedback" data-t="eB">Atstāt atsauksmi</a> <a class="btn" style="background:#5865F2;color:#fff" href="https://discord.gg/vzVGD6CJgU" data-t="dcB">Pievienojies Discord</a>
     <div><button class="reset" id="reset" data-t="reset">Sākt sarakstu no jauna</button></div>
   </div>
@@ -104,125 +103,125 @@ h2.sec .ico{font-size:22px}
   <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
 </div></footer>
 
-<script src="assets/site.js?v=20261221h"></script>
+<script src="assets/site.js?v=20261221i"></script>
 <script>
 // Each item: [id, title, description, optional tip]. The id keeps a tick
 // remembered even if the wording changes later.
 const LIST={
 lv:[
  ["🚀","Sākums",[
-  ["install","Instalē MYKARR no Google Play","Kad esi pievienojies testam (augšā), instalē lietotni no Google Play. Atjauninājumi nāks paši."],
-  ["intro","Izej cauri ievadam","Izvēlies valodu, pievieno savu auto un iestati eļļas un ziemas riepu atgādinājumus."],
-  ["account","Izveido kontu vai piesakies","Ar e-pastu vai Google. Tas ir svarīgi: bez konta mēs neredzam, ka testē, un karte, kopīgošana un skenēšana nestrādā.","Ievadi arī dzimšanas datumu."],
+  ["install","Instalē MYKARR no Google Play","Atjauninājumi nāks paši."],
+  ["intro","Izej cauri ievadam","Valoda, auto un pirmie atgādinājumi."],
+  ["account","Izveido kontu vai piesakies","Ar e-pastu vai Google. Bez konta karte un skenēšana nestrādā."],
   ["notif","Atļauj paziņojumus","Lai atgādinājumi tevi sasniegtu."]]],
  ["⛽","Degviela",[
-  ["fuel","Pievieno uzpildi ar roku","Ievadi litrus, summu un staciju.","Izvēlies staciju un degvielas veidu: tad tava cena parādīsies kartē visiem."],
-  ["fuelscan","Noskenē degvielas čeku","Nofotografē čeku un pārbaudi, vai viss aizpildījās pareizi.","Šomēnes tev ir 30 skenējumi."],
+  ["fuel","Pievieno uzpildi ar roku","Ievadi litrus, summu un staciju."],
+  ["fuelscan","Noskenē degvielas čeku","Nofotografē čeku un pārbaudi, vai viss aizpildījās pareizi."],
   ["fuelstats","Apskaties patēriņu","Pēc dažām uzpildēm parādīsies vidējais patēriņš un lētākās stacijas."]]],
  ["🔧","Serviss un atgādinājumi",[
-  ["service","Pievieno servisa ierakstu","Piemēram, pēdējo eļļas maiņu. Atzīmē “Atgādināt nākamreiz”.","Pārbaudi, vai ielikās ierastais intervāls."],
+  ["service","Pievieno servisa ierakstu","Piemēram, pēdējo eļļas maiņu. Atzīmē “Atgādināt nākamreiz”."],
   ["servicescan","Noskenē rēķinu vai detaļu","Servisa rēķinu, riepas sānu vai akumulatora etiķeti."],
   ["specs","Atver “Mana auto dati”","Auto lapā apakšā. Pamēģini nokopēt kādu rindu vai visu."],
   ["done","Atzīmē atgādinājumu kā veiktu","Kartītē “Nākamais” nospied “Atzīmēt kā veiktu”."]]],
  ["🚗","Pārējais",[
-  ["ticket","Pievieno vai noskenē sodu","Ja tev ir īsts sods (bilde vai PDF), nospied “Skenēt sodu”. Citādi pievieno izdomātu ar apmaksas termiņu un pēc tam izdzēs."],
+  ["ticket","Pievieno vai noskenē sodu","Īstu (bilde vai PDF) vai izdomātu, ko pēc tam izdzēs."],
   ["mod","Pievieno modifikāciju","Ar bildi pirms un pēc, ja tev ir kāds projekts."],
   ["mileage","Atjaunini nobraukumu","Auto lapā nospied uz nobraukuma rindas."],
   ["costs","Apskaties izmaksas","Cik auto izmaksājis šogad."]]],
  ["🗺️","Karte",[
-  ["map","Atver Karti","Apakšā cilne “Karte”. Atrodi lētāko degvielu tuvumā: Filtri, saraksts un Navigēt."],
-  ["price","Apstiprini vai izlabo cenu","Kad esi pie DUS, atver staciju un nospied 👍, ja cena sakrīt, vai 👎, ja nesakrīt.","Darbojas 300 m attālumā no stacijas."],
+  ["map","Atver Karti","Lētākā degviela tuvumā, filtri un Navigēt."],
+  ["price","Apstiprini vai izlabo cenu","Pie DUS: 👍 ja cena sakrīt, 👎 ja ne."],
   ["rate","Novērtē vietu","DUS, automazgātavu vai servisu, kur esi bijis."],
-  ["suggest","Iesaki trūkstošu vietu","Pogā ar + kartes stūrī. Vai “Kaut kas nav pareizi?” vietas kartītē."],
-  ["fav","Atrodi lētāko un saglabā izlasē","Pamēģini “Lētākās tuvumā”, filtru “Atvērts tagad” un ♥ vietas kartītē."]]],
+  ["suggest","Iesaki trūkstošu vietu","Ar + kartes stūrī."],
+  ["fav","Atrodi lētāko un saglabā izlasē","“Lētākās tuvumā”, “Atvērts tagad” un ♥."]]],
  ["👥","Kopā",[
-  ["share","Kopīgo auto","Ielūdz kādu pēc e-pasta savā auto lapā un pamēģiniet abi pievienot ierakstus."],
+  ["share","Kopīgo auto","Ielūdz kādu pēc e-pasta auto lapā."],
   ["invite","Dalies ar ielūguma kodu","Profila apakšā, kartītē par draugu ielūgšanu."]]],
  ["👤","Profils un konts",[
-  ["profile","Aizpildi profilu","Segvārds, bilde un no kurienes tu esi (izvēlies no saraksta). Par to ir nozīmīte!"],
+  ["profile","Aizpildi profilu","Segvārds, bilde un no kurienes esi."],
   ["cover","Izvēlies profila vāku","Rediģēt profilu → vāks. Vāki atveras ar nozīmītēm, un daži ir slepeni."],
   ["badges","Apskaties nozīmītes","Kuras jau esi ieguvis?"],
-  ["signout","Izrakstīties un pieslēgties atpakaļ","Profils → Konts → Izrakstīties. Pēc pieslēgšanās visiem datiem jāatgriežas."],
+  ["signout","Izrakstīties un pieslēgties atpakaļ","Datiem jāatgriežas pēc pieslēgšanās."],
   ["settings","Pamēģini iestatījumus","Tumšo režīmu, citu valodu un dublēšanu."]]],
  ["💬","Atsauksme",[
-  ["feedback","Atstāj atsauksmi","Kas patīk, kas kaitina, kas pietrūkst. <a href=\"/feedback\">Atsauksmju forma</a> vai <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
-  ["twoweeks","Turpini lietot 14 dienas","Pieraksti uzpildes un servisus, kad tie notiek. Tā redzam, kā lietotne strādā ikdienā."]]]],
+  ["feedback","Atstāj atsauksmi","<a href=\"/feedback\">Forma</a> vai <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a>."],
+  ["twoweeks","Turpini lietot 14 dienas","Pieraksti uzpildes un servisus, kad tie notiek."]]]],
 en:[
  ["🚀","Getting started",[
-  ["install","Install MYKARR from Google Play","Once you've joined the test (above), install the app from Google Play. Updates will come on their own."],
-  ["intro","Go through the intro","Pick a language, add your car and set up the oil and winter tire reminders."],
-  ["account","Create an account or sign in","With email or Google. This matters: without an account we can't see that you're testing, and the map, sharing and scanning don't work.","Enter your date of birth too."],
+  ["install","Install MYKARR from Google Play","Updates come on their own."],
+  ["intro","Go through the intro","Language, your car and the first reminders."],
+  ["account","Create an account or sign in","With email or Google. Without one the map and scanning don't work."],
   ["notif","Allow notifications","So the reminders can reach you."]]],
  ["⛽","Fuel",[
-  ["fuel","Add a fill-up by hand","Enter litres, amount and station.","Pick the station and fuel grade: then your price shows up on the map for everyone."],
-  ["fuelscan","Scan a fuel receipt","Take a photo of a receipt and check that everything filled in correctly.","You have 30 scans this month."],
+  ["fuel","Add a fill-up by hand","Enter litres, amount and station."],
+  ["fuelscan","Scan a fuel receipt","Take a photo of a receipt and check that everything filled in correctly."],
   ["fuelstats","Check your consumption","After a few fill-ups you'll see average consumption and the cheapest stations."]]],
  ["🔧","Service and reminders",[
-  ["service","Add a service record","For example your last oil change. Tick “Remind me next time”.","Check that the usual interval was filled in."],
+  ["service","Add a service record","For example your last oil change. Tick “Remind me next time”."],
   ["servicescan","Scan an invoice or a part","A service invoice, a tire sidewall or a battery label."],
   ["specs","Open “My car's details”","At the bottom of the car page. Try copying one line or everything."],
   ["done","Mark a reminder as done","On the “Next up” card, tap “Mark as done”."]]],
  ["🚗","Everything else",[
-  ["ticket","Add or scan a ticket","If you have a real one (photo or PDF), tap “Scan ticket”. Otherwise add a made-up one with a pay-by date and delete it afterwards."],
+  ["ticket","Add or scan a ticket","A real one (photo or PDF) or a made-up one you delete later."],
   ["mod","Add a modification","With before and after photos, if you have a project."],
   ["mileage","Update your mileage","On the car page, tap the mileage row."],
   ["costs","Check your costs","What your car has cost this year."]]],
  ["🗺️","Map",[
-  ["map","Open the Map","The “Map” tab at the bottom. Find the cheapest fuel near you: Filters, the list and Navigate."],
-  ["price","Confirm or correct a price","At a fuel station, open it and tap 👍 if the price matches, or 👎 if it doesn't.","Works within 300 m of the station."],
+  ["map","Open the Map","Cheapest fuel nearby, filters and Navigate."],
+  ["price","Confirm or correct a price","At a station: 👍 if the price matches, 👎 if not."],
   ["rate","Rate a place","A fuel station, car wash or repair shop you've been to."],
-  ["suggest","Suggest a missing place","With the + button in the map corner. Or “Something wrong?” on a place's card."],
-  ["fav","Find the cheapest and save favourites","Try “Cheapest nearby”, the “Open now” filter and ♥ on a place's card."]]],
+  ["suggest","Suggest a missing place","With the + in the map corner."],
+  ["fav","Find the cheapest and save favourites","“Cheapest nearby”, “Open now” and ♥."]]],
  ["👥","Together",[
-  ["share","Share a car","Invite someone by email from your car's page, and both try adding records."],
+  ["share","Share a car","Invite someone by email from the car page."],
   ["invite","Share your invite code","At the bottom of the Profile tab, on the invite card."]]],
  ["👤","Profile and account",[
-  ["profile","Fill in your profile","Nickname, photo and where you're from (pick it from the list). There's a badge for it!"],
+  ["profile","Fill in your profile","Nickname, photo and where you're from."],
   ["cover","Pick a profile cover","Edit profile → cover. Covers unlock with badges, and some are secret."],
   ["badges","Look at your badges","Which ones have you earned already?"],
-  ["signout","Sign out and back in","Profile → Account → Sign out. After signing in, all your data should come back."],
+  ["signout","Sign out and back in","Your data should come back after signing in."],
   ["settings","Try the settings","Dark mode, another language and backup."]]],
  ["💬","Feedback",[
-  ["feedback","Leave feedback","What you like, what bugs you, what's missing. <a href=\"/feedback\">Feedback form</a> or <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
-  ["twoweeks","Keep using it for 14 days","Log fill-ups and services as they happen. That's how we see how the app works day to day."]]]],
+  ["feedback","Leave feedback","<a href=\"/feedback\">Form</a> or <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a>."],
+  ["twoweeks","Keep using it for 14 days","Log fill-ups and services as they happen."]]]],
 ru:[
  ["🚀","Начало",[
-  ["install","Установи MYKARR из Google Play","Когда ты присоединился к тесту (выше), установи приложение из Google Play. Обновления будут приходить сами."],
-  ["intro","Пройди вступление","Выбери язык, добавь свою машину и настрой напоминания о масле и зимних шинах."],
-  ["account","Создай аккаунт или войди","Через e-mail или Google. Это важно: без аккаунта мы не видим, что ты тестируешь, а карта, общий доступ и сканирование не работают.","Введи и дату рождения."],
+  ["install","Установи MYKARR из Google Play","Обновления придут сами."],
+  ["intro","Пройди вступление","Язык, машина и первые напоминания."],
+  ["account","Создай аккаунт или войди","Через e-mail или Google. Без аккаунта карта и сканирование не работают."],
   ["notif","Разреши уведомления","Чтобы напоминания до тебя доходили."]]],
  ["⛽","Топливо",[
-  ["fuel","Добавь заправку вручную","Введи литры, сумму и заправку.","Выбери АЗС и вид топлива: тогда твоя цена появится на карте для всех."],
-  ["fuelscan","Отсканируй чек с заправки","Сфоткай чек и проверь, всё ли заполнилось правильно.","В этом месяце у тебя 30 сканирований."],
+  ["fuel","Добавь заправку вручную","Введи литры, сумму и заправку."],
+  ["fuelscan","Отсканируй чек с заправки","Сфоткай чек и проверь, всё ли заполнилось правильно."],
   ["fuelstats","Посмотри расход","После нескольких заправок появится средний расход и самые дешёвые АЗС."]]],
  ["🔧","Сервис и напоминания",[
-  ["service","Добавь запись о сервисе","Например, последнюю замену масла. Отметь «Напомнить в следующий раз».","Проверь, подставился ли обычный интервал."],
+  ["service","Добавь запись о сервисе","Например, последнюю замену масла. Отметь «Напомнить в следующий раз»."],
   ["servicescan","Отсканируй счёт или деталь","Счёт из сервиса, боковину шины или наклейку аккумулятора."],
   ["specs","Открой «Данные моей машины»","Внизу страницы машины. Попробуй скопировать одну строку или всё."],
   ["done","Отметь напоминание как выполненное","В карточке «Следующее» нажми «Отметить как выполненное»."]]],
  ["🚗","Остальное",[
-  ["ticket","Добавь или отсканируй штраф","Если есть настоящий (фото или PDF), нажми «Сканировать штраф». Иначе добавь выдуманный со сроком оплаты и потом удали."],
+  ["ticket","Добавь или отсканируй штраф","Настоящий (фото или PDF) или выдуманный, потом удали."],
   ["mod","Добавь модификацию","С фото до и после, если у тебя есть проект."],
   ["mileage","Обнови пробег","На странице машины нажми на строку с пробегом."],
   ["costs","Посмотри расходы","Сколько машина стоила в этом году."]]],
  ["🗺️","Карта",[
-  ["map","Открой Карту","Вкладка «Карта» внизу. Найди самое дешёвое топливо рядом: Фильтры, список и «Маршрут»."],
-  ["price","Подтверди или исправь цену","На заправке открой её и нажми 👍, если цена совпадает, или 👎, если нет.","Работает в пределах 300 м от заправки."],
+  ["map","Открой Карту","Дешёвое топливо рядом, фильтры и «Маршрут»."],
+  ["price","Подтверди или исправь цену","На заправке: 👍 если цена совпадает, 👎 если нет."],
   ["rate","Оцени место","Заправку, автомойку или сервис, где ты был."],
-  ["suggest","Предложи недостающее место","Кнопкой + в углу карты. Или «Что-то не так?» в карточке места."],
-  ["fav","Найди дешёвое и сохрани в избранное","Попробуй «Дешевле всего рядом», фильтр «Открыто сейчас» и ♥ в карточке места."]]],
+  ["suggest","Предложи недостающее место","Кнопкой + в углу карты."],
+  ["fav","Найди дешёвое и сохрани в избранное","«Дешевле всего рядом», «Открыто сейчас» и ♥."]]],
  ["👥","Вместе",[
-  ["share","Поделись машиной","Пригласи кого-нибудь по e-mail со страницы машины и попробуйте оба добавить записи."],
+  ["share","Поделись машиной","Пригласи по e-mail со страницы машины."],
   ["invite","Поделись кодом приглашения","Внизу вкладки «Профиль», в карточке приглашения."]]],
  ["👤","Профиль и аккаунт",[
-  ["profile","Заполни профиль","Ник, фото и откуда ты (выбери из списка). За это есть значок!"],
+  ["profile","Заполни профиль","Ник, фото и откуда ты."],
   ["cover","Выбери обложку профиля","Изменить профиль → обложка. Обложки открываются значками, а некоторые секретные."],
   ["badges","Посмотри значки","Какие ты уже получил?"],
-  ["signout","Выйди и войди снова","Профиль → Аккаунт → Выйти. После входа все данные должны вернуться."],
+  ["signout","Выйди и войди снова","После входа данные должны вернуться."],
   ["settings","Попробуй настройки","Тёмную тему, другой язык и резервную копию."]]],
  ["💬","Отзыв",[
-  ["feedback","Оставь отзыв","Что нравится, что раздражает, чего не хватает. <a href=\"/feedback\">Форма отзыва</a> или <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a> (#bugs, #ideas)."],
-  ["twoweeks","Пользуйся 14 дней","Записывай заправки и сервис, когда они происходят. Так мы видим, как приложение работает каждый день."]]]]};
+  ["feedback","Оставь отзыв","<a href=\"/feedback\">Форма</a> или <a href=\"https://discord.gg/vzVGD6CJgU\">Discord</a>."],
+  ["twoweeks","Пользуйся 14 дней","Записывай заправки и сервис, когда они происходят."]]]]};
 
 const T={
 en:{hFb:"Feedback",h1:"Thanks for testing MYKARR! 🙌",lead:"This is your test list. Go through it at your own pace, tick off what you've done, and write anything that feels odd, broken or missing in the feedback form.",
@@ -237,6 +236,8 @@ b3:"Держи приложение на телефоне <b>минимум 14 �
 jH:"Как присоединиться к тесту в Google Play",j1:"Запишись на странице <a href=\"join\"><b>Участвовать в тесте</b></a> со своим адресом <b>Gmail</b> (тем, что на твоём Android-телефоне). Мы добавим тебя и пришлём письмо со ссылкой.",j2:"Когда ты в списке, открой на телефоне тестовую ссылку и нажми <b>Стать тестировщиком</b>.",j3:"Установи MYKARR из Google Play. Если у тебя старая версия с этого сайта, сначала войди в свой аккаунт (чтобы данные были в облаке), потом удали её.",j4:"Оставайся в тесте <b>14 дней подряд</b>. Не выходи из теста и не удаляй приложение: Google проверяет это, прежде чем MYKARR выйдет для всех.",jB:"Стать тестировщиком",jP:"Открыть Google Play",jN:"Ссылка работает, только когда твой адрес добавлен в тест.",b4:"Здесь нет ничего «неправильного». Если что-то непонятно, это наша ошибка, и об этом важно знать.",
 eH:"Готово? Расскажи, как прошло!",eP:"Каждый отзыв, даже короткий, помогает сделать MYKARR лучше.",eB:"Оставить отзыв",dcB:"Наш Discord",reset:"Начать список заново",
 lHome:"Главная",lPriv:"Политика конфиденциальности",lTerms:"Условия использования"}};
+Object.assign(T.en, {"lead": "Go through the list and tick off what you've done. Anything odd? Tell us in feedback.", "j1": "Sign up with your <b>Gmail</b> address on the <a href=\"join\"><b>Beta</b></a> page.", "j2": "Open the test link and tap <b>Become a tester</b>.", "j3": "Install MYKARR from Google Play.", "j4": "Stay in the test <b>14 days</b> in a row.", "jN": "The link works once you've been added.", "b1": "An Android phone with a Google account.", "b2": "Use it with your real car.", "b3": "Keep the app for <b>at least 14 days</b>.", "eP": "Even short feedback helps."});
+Object.assign(T.ru, {"lead": "Пройди по списку и отмечай сделанное. Что-то странно? Напиши в отзывах.", "j1": "Запишись со своим адресом <b>Gmail</b> на странице <a href=\"join\"><b>Бета</b></a>.", "j2": "Открой ссылку теста и нажми <b>Стать тестировщиком</b>.", "j3": "Установи MYKARR из Google Play.", "j4": "Оставайся в тесте <b>14 дней</b> подряд.", "jN": "Ссылка работает, когда тебя добавили.", "b1": "Телефон на Android с аккаунтом Google.", "b2": "Пользуйся со своей настоящей машиной.", "b3": "Держи приложение <b>минимум 14 дней</b>.", "eP": "Даже короткий отзыв помогает."});
 const LV={};document.querySelectorAll('[data-t]').forEach(e=>LV[e.dataset.t]=e.innerHTML);T.lv=LV;
 
 let done={};try{done=JSON.parse(localStorage.getItem('mykarr_test_done')||'{}')}catch(e){}
