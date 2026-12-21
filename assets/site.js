@@ -70,32 +70,36 @@
 
   // ---- header and footer texts shared by every page (data-s="key")
   MK.shellT = {
-    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties', garage: 'Garāža' },
-    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta', garage: 'Garage' },
-    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест', garage: 'Гараж' },
+    lv: { home: 'Sākums', map: 'Karte', testers: 'Testētājiem', fb: 'Atsauksmes', priv: 'Privātuma politika', terms: 'Lietošanas noteikumi', del: 'Konta dzēšana', theme: 'Tumšs / gaišs', me: 'Mans profils', signIn: 'Pieslēgties', join: 'Pievienoties', garage: 'Garāža', profile: 'Profils', lang: 'Valoda' },
+    en: { home: 'Home', map: 'Map', testers: 'For testers', fb: 'Feedback', priv: 'Privacy Policy', terms: 'Terms of Service', del: 'Delete account', theme: 'Dark / light', me: 'My profile', signIn: 'Sign in', join: 'Join beta', garage: 'Garage', profile: 'Profile', lang: 'Language' },
+    ru: { home: 'Главная', map: 'Карта', testers: 'Тестерам', fb: 'Отзывы', priv: 'Политика конфиденциальности', terms: 'Условия использования', del: 'Удаление аккаунта', theme: 'Тёмная / светлая', me: 'Мой профиль', signIn: 'Войти', join: 'В бета-тест', garage: 'Гараж', profile: 'Профиль', lang: 'Язык' },
   };
   MK.applyShell = (l) => {
     const d = MK.shellT[l] || MK.shellT.lv;
     document.querySelectorAll('[data-s]').forEach((e) => { if (d[e.dataset.s]) e.textContent = d[e.dataset.s]; });
     document.querySelectorAll('[data-theme-toggle]').forEach((e) => { e.title = d.theme; e.setAttribute('aria-label', d.theme); });
     document.querySelectorAll('[data-joinbtn]').forEach((e) => { e.textContent = d.join; });
-    document.querySelectorAll('[data-account]').forEach((e) => { const t = MK.signedIn() ? d.me : d.signIn; e.title = t; e.setAttribute('aria-label', t); });
+    document.querySelectorAll('[data-account]').forEach((e) => { const t = MK.signedIn() ? d.profile : d.signIn; const l = e.querySelector('span'); if (l) l.textContent = t; e.title = MK.signedIn() ? d.me : d.signIn; });
+    document.querySelectorAll('.langcur').forEach((e) => { e.title = d.lang; });
     document.querySelectorAll('.langs button').forEach((b) => b.classList.toggle('on', b.dataset.set === l));
   };
   document.addEventListener('mk:lang', (e) => MK.applyShell(e.detail));
 
   // ---- account button in the header: opens the web profile (profile.html)
   MK.signedIn = () => { try { return !!localStorage.getItem('sb-agnolfwvnnorbohlezsb-auth-token'); } catch (e) { return false; } };
+  // ---- header: "Sign in" / "Profile" button (profile.html) and "Garage" in the menu once signed in
+  const PERSON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function addAccountButton() {
     const toggle = document.querySelector('.top .in [data-theme-toggle]');
     if (!toggle || document.querySelector('[data-account]')) return;
+    if (/\/admin(\.html)?$/.test(location.pathname)) return;
     const a = document.createElement('a');
-    a.className = 'iconbtn' + (MK.signedIn() ? ' on' : '');
+    a.className = 'acctbtn' + (MK.signedIn() ? ' on' : '') + (/\/profile(\.html)?$/.test(location.pathname) ? ' here' : '');
     a.href = 'profile';
     a.dataset.account = '';
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
-    toggle.parentNode.insertBefore(a, toggle);
-    // "Garage" in the menu once signed in (garage.html, view only)
+    a.innerHTML = PERSON + '<span>' + (MK.signedIn() ? 'Profils' : 'Pieslēgties') + '</span>';
+    const anchor = document.querySelector('.top .in .social') || toggle;
+    anchor.parentNode.insertBefore(a, anchor);
     const nav = document.querySelector('.top .nav');
     if (nav && MK.signedIn() && !nav.querySelector('[data-s="garage"]')) {
       const g = document.createElement('a');
@@ -104,20 +108,40 @@
       const mapLink = nav.querySelector('[data-s="map"]');
       nav.insertBefore(g, mapLink ? mapLink.nextSibling : null);
     }
-    // "Join beta": always one click away (not on the join page itself)
-    if (!/\/(join|admin)(\.html)?$/.test(location.pathname)) {
-      const j = document.createElement('a');
-      j.className = 'joinbtn';
-      j.href = 'join';
-      j.dataset.joinbtn = '';
-      j.textContent = 'Pievienoties';
-      const anchor = document.querySelector('.top .in .social') || a;
-      anchor.parentNode.insertBefore(j, anchor);
-    }
+  }
+
+  // ---- language picker: the current flag; tap it for the others
+  const FLAG = {
+    lv: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#9e3039"/><rect y="8" width="30" height="4" fill="#fff"/></svg>',
+    en: '<svg viewBox="0 0 60 40"><clipPath id="fgb"><rect width="60" height="40"/></clipPath><g clip-path="url(#fgb)"><rect width="60" height="40" fill="#012169"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></g></svg>',
+    ru: '<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/></svg>',
+  };
+  function setupLangs() {
+    document.querySelectorAll('.langs').forEach((box) => {
+      const cur = box.querySelector('.langcur'), menu = box.querySelector('.langmenu');
+      if (!cur || !menu || box.dataset.ready) return;
+      box.dataset.ready = '1';
+      menu.querySelectorAll('button[data-set]').forEach((b) => { if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', '<i class="flag">' + FLAG[b.dataset.set] + '</i>'); });
+      const show = () => {
+        const on = menu.querySelector('button.on') || menu.querySelector('button[data-set="' + (store.get('lang') || 'lv') + '"]') || menu.querySelector('button');
+        cur.innerHTML = '<i class="flag">' + FLAG[on.dataset.set] + '</i><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+        menu.querySelectorAll('button').forEach((b) => b.style.display = b === on ? 'none' : '');
+      };
+      const open = (v) => { box.classList.toggle('open', v); cur.setAttribute('aria-expanded', v); };
+      cur.addEventListener('click', (e) => { e.stopPropagation(); open(!box.classList.contains('open')); });
+      cur.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(!box.classList.contains('open')); } });
+      menu.addEventListener('click', () => setTimeout(() => { open(false); show(); }, 0));
+      document.addEventListener('click', (e) => { if (!box.contains(e.target)) open(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+      // pages set the language themselves too: follow the "on" button
+      new MutationObserver(show).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      show();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     addAccountButton();
+    setupLangs();
     if (ownLang()) MK.applyShell(MK.lang());
     else MK.setLang(store.get('lang') || 'lv');
     // reveal on scroll

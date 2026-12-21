@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://app-mykarr.github.io/img/home_lv.jpg">
 <link rel="icon" href="icon.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=20261221b">
+<link rel="stylesheet" href="assets/site.css?v=20261221c">
 <style>
 .j-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
 .j-hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);pointer-events:none}
@@ -51,6 +51,7 @@
 @keyframes fall{to{transform:translateY(105vh) rotate(600deg);opacity:.2}}
 .j-trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:var(--muted)}
 .j-trust span{display:inline-flex;align-items:center;gap:6px}
+.j-testers{display:inline-flex;align-items:center;gap:6px;margin-top:16px;text-decoration:none}
 /* phones */
 .phones{position:relative;height:560px}
 .phone{position:absolute;width:250px;border-radius:34px;padding:8px;background:linear-gradient(160deg,#2a303c,#0e1117);box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.06);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -90,15 +91,15 @@
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="logo" href="/"><img src="icon.png" alt="">MY<span>KARR</span></a>
-  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="testeri" data-s="testers">Testētājiem</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <a class="logo" href="/" aria-label="MYKARR">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="join" data-s="join" class="navjoin on">Pievienoties</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
   <div class="spacer"></div>
   <div class="social">
     <a class="iconbtn" href="https://discord.gg/vzVGD6CJgU" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.2 18a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.1-.8-9.6-3.5-13.6zM8.1 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/></svg></a>
     <a class="iconbtn" href="https://www.facebook.com/profile.php?id=61597390247213" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.2H8v3.6h2.6V22H14V12.1h2.7l.4-3.6H14z"/></svg></a>
   </div>
   <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
-  <div class="langs"><button data-set="lv">LV</button><button data-set="en">EN</button><button data-set="ru">RU</button></div>
+  <div class="langs"><span class="langcur" role="button" tabindex="0" aria-haspopup="true" aria-label="Valoda / Language / Язык"></span><div class="langmenu"><button data-set="lv">Latviešu</button><button data-set="en">English</button><button data-set="ru">Русский</button></div></div>
 </div></header>
 
 <section class="j-hero"><div class="j-in">
@@ -132,6 +133,7 @@
       </div>
     </div>
     <div class="j-trust"><span data-t="t1">🔒 Bez surogātpasta</span><span data-t="t2">🆓 Bez maksas</span><span data-t="t3">🇱🇻 Taisīts Latvijā</span></div>
+    <a class="j-ghost j-testers" href="testeri"><span data-t="already">Jau testē? Instrukcija testētājiem</span> →</a>
   </div>
 
   <div class="phones" aria-hidden="true">
@@ -180,7 +182,7 @@
   <span>© 2026 Ralfs Karro · Mārupe · <a href="mailto:app.mykarr@gmail.com">app.mykarr@gmail.com</a></span>
 </div></footer>
 
-<script src="assets/site.js?v=20261221b"></script>
+<script src="assets/site.js?v=20261221c"></script>
 <script>
 MK.texts = {
   en: {
@@ -193,7 +195,7 @@ MK.texts = {
     agree: 'I agree that MYKARR uses this email to add me to the test and to write to me about it. More: <a href="/privacy">privacy policy</a>.',
     gNote: 'Use the email of your <b>Google account</b> (the one you use on Google Play), otherwise the test won\'t show up for you.',
     dH: 'You\'re on the list!', dP: 'When we add you to the test, you\'ll get an email with the Google Play link.', share: '📣 Tell a friend',
-    t1: '🔒 No spam', t2: '🆓 Free', t3: '🇱🇻 Made in Latvia',
+    t1: '🔒 No spam', t2: '🆓 Free', t3: '🇱🇻 Made in Latvia', already: 'Already testing? Guide for testers',
     fl1: 'cheapest 95 nearby', fl2: 'Roadworthiness test', fl2s: 'in 14 days',
     pH: 'What you get', pS: 'Testers see new things first and help decide what MYKARR becomes.',
     p1h: 'First in line', p1p: 'New features reach you before anyone else.',
@@ -224,7 +226,7 @@ MK.texts = {
     agree: 'Я согласен, что MYKARR использует этот e-mail, чтобы добавить меня в тест и писать мне о нём. Подробнее: <a href="/privacy">политика конфиденциальности</a>.',
     gNote: 'Укажи e-mail своего <b>аккаунта Google</b> (того, что в Google Play), иначе тест у тебя не появится.',
     dH: 'Ты в списке!', dP: 'Когда мы добавим тебя в тест, ты получишь письмо со ссылкой на Google Play.', share: '📣 Рассказать другу',
-    t1: '🔒 Без спама', t2: '🆓 Бесплатно', t3: '🇱🇻 Сделано в Латвии',
+    t1: '🔒 Без спама', t2: '🆓 Бесплатно', t3: '🇱🇻 Сделано в Латвии', already: 'Уже тестируешь? Инструкция для тестеров',
     fl1: 'самый дешёвый 95 рядом', fl2: 'Техосмотр', fl2s: 'через 14 дней',
     pH: 'Что ты получаешь', pS: 'Тестеры первыми видят новое и влияют на то, каким станет MYKARR.',
     p1h: 'Первым в очереди', p1p: 'Новые функции приходят к тебе раньше всех.',

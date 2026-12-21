@@ -23,7 +23,7 @@ img{max-width:100%}
 /* header */
 .top{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .in{max-width:1120px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.14em;color:var(--fg);text-decoration:none;font-size:17px}
+.logo{display:flex;align-items:center;gap:0;font-weight:800;letter-spacing:.14em;color:var(--fg);text-decoration:none;font-size:17px}
 .logo img{width:30px;height:30px;border-radius:8px}
 .logo span{color:var(--accent)}
 .nav{display:flex;gap:4px;margin-left:12px}
@@ -33,11 +33,19 @@ img{max-width:100%}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;text-decoration:none;flex:none}
 .iconbtn:hover{border-color:var(--accent)}
 .iconbtn svg{width:18px;height:18px}
-.langs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
-.langs button{background:var(--card);border:0;color:var(--muted);padding:7px 9px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.langs button.on{background:var(--accent);color:var(--on-accent)}
+.langs{position:relative;flex:none}
+.langcur{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 8px 0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;user-select:none}
+.langcur:hover,.langs.open .langcur{border-color:var(--accent)}
+.langcur .chev{width:14px;height:14px;transition:transform .15s}
+.langs.open .chev{transform:rotate(180deg)}
+.flag{display:inline-flex;width:24px;height:16px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.25);flex:none}
+.flag svg{width:100%;height:100%;display:block}
+.langmenu{position:absolute;right:0;top:calc(100% + 6px);min-width:160px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none;z-index:1100}
+.langs.open .langmenu{display:block}
+.langmenu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--fg);font:inherit;font-size:15px;font-weight:600;padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.langmenu button:hover{background:var(--card2)}
 .social{display:flex;gap:6px}
-@media (max-width:760px){.nav{display:none}.top .in{padding:9px 14px;gap:8px}}
+@media (max-width:760px){.nav{margin-left:4px}.nav a:not(.navjoin){display:none}.top .in{padding:9px 14px;gap:8px}}
 @media (max-width:400px){.social{display:none}}
 
 /* buttons */
@@ -90,5 +98,11 @@ footer a:hover{color:var(--fg)}
 .iconbtn.on{border-color:var(--accent);color:var(--accent-ink)}
 .joinbtn{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
 .joinbtn:hover{filter:brightness(1.08)}
-@media (max-width:520px){.top .social{display:none}.joinbtn{padding:0 10px;font-size:13px}}
-@media (max-width:440px){.top .logo{font-size:0;gap:0}}
+/* "Join beta" in the menu keeps its button look; "Sign in" / "Profile" sits on the right */
+.nav a.navjoin{background:var(--accent);color:var(--on-accent);font-weight:800;padding:6px 13px;margin-left:4px}
+.nav a.navjoin:hover,.nav a.navjoin.on{background:var(--accent);color:var(--on-accent);filter:brightness(1.08)}
+.acctbtn{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 11px;border-radius:10px;border:1.5px solid var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.acctbtn svg{width:17px;height:17px}
+.acctbtn:hover,.acctbtn.here{background:var(--accent);color:var(--on-accent)}
+@media (max-width:520px){.top .social{display:none}.nav a.navjoin{padding:6px 10px;font-size:13px}.acctbtn{padding:0 9px}.acctbtn span{display:none}}
+@media (max-width:440px){.top .logo{font-size:15px;letter-spacing:.08em}.top .in{gap:6px}}
