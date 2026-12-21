@@ -8,8 +8,10 @@
 <link rel="icon" href="icon.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="assets/admin.css">
 <style>
-main{max-width:1120px;margin:0 auto;padding:28px 20px 70px}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 70px}
 h1{font-size:30px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -96,9 +98,25 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   <!-- admin -->
   <div id="vAdmin" style="display:none">
     <div class="who">
-      <div><h1>Tester sign-ups</h1><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a> · signed in as <span id="me"></span></div></div>
-      <div style="display:flex;gap:8px"><button class="btn2" id="reload">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
+      <div><h1>MYKARR admin</h1><div class="muted" style="font-size:14px">Same data as the app's admin panel · signed in as <span id="me"></span></div></div>
+      <div style="display:flex;gap:8px"><button class="btn2" id="reloadAll">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
     </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="stats">📈 Stats</button><button data-tab="news">📣 News</button><button data-tab="people">👥 People</button>
+      <button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button>
+      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button>
+    </nav>
+    <section class="tab" id="tab-stats"></section>
+    <section class="tab" id="tab-news"></section>
+    <section class="tab" id="tab-people"></section>
+    <section class="tab" id="tab-prices"></section>
+    <section class="tab" id="tab-places"></section>
+    <section class="tab" id="tab-ratings"></section>
+    <section class="tab" id="tab-chains"></section>
+    <section class="tab" id="tab-feedback"></section>
+    <section class="tab" id="tab-testers">
+    <div class="who" style="margin-bottom:12px"><div><h2 style="margin:0;font-size:22px">Tester sign-ups</h2><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a></div></div>
+      <button class="btn2" id="reload">↻ Refresh list</button></div>
     <div class="stats">
       <div class="stat hi"><b id="nNew">0</b><span>1 · New: add to Play</span></div>
       <div class="stat hi"><b id="nWait">0</b><span>2 · In Play: email them</span></div>
@@ -135,6 +153,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <p class="muted" style="font-size:14px;margin-top:14px">⚠ = not a Gmail address. Google Play only accepts Google accounts, so those may not get into the test.
       Wait a few minutes after saving in Play Console before sending the email.</p>
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">The invite email (LV / EN / RU)</summary><div id="mailPreview"></div></details>
+    </section>
   </div>
 </main>
 <div class="modal" id="sendModal"><div class="card">
@@ -149,8 +168,11 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn1" id="smSend">Send</button><button class="btn2" id="smClose">Cancel</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div class="drawer-bg" id="drawerBg"></div><aside class="drawer" id="drawer"></aside>
+<div class="modal" id="admModal"><div class="card" id="admModalCard"></div></div>
 <script src="assets/site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -192,7 +214,9 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       return;
     }
     rows = data || []; picked.clear(); show('vAdmin'); draw();
+    ADM.adminOk = true; if (ADM.start && !ADM.started) ADM.start();
   }
+  window.ADM = { sb, toast, esc, reloadTesters: () => load() };
   const visible = () => {
     const q = $('q').value.trim().toLowerCase();
     const st = (r) => !r.exported_at ? 'new' : !r.invited_at ? 'wait' : 'inv';
@@ -458,5 +482,6 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
+<script src="assets/admin.js"></script>
 </body>
 </html>

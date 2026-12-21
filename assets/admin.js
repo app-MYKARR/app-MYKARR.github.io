@@ -1,0 +1,673 @@
+// MYKARR web admin: everything the app's admin panel has (lib/screens/admin_*.dart),
+// on the same server functions (supabase/admin.sql), so both always agree.
+// Tabs: Stats, News, People, Prices, Places, Ratings, Chains, Feedback (+ Testers in admin.html).
+(function () {
+  const ADM = (window.ADM = window.ADM || {});
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = (t) => ADM.toast(t);
+
+  async function rpc(name, params) {
+    const { data, error } = await ADM.sb.rpc(name, params || {});
+    if (error) throw new Error(error.message);
+    return data;
+  }
+  const errText = (e) => {
+    const t = String(e && e.message || e);
+    if (t.includes('not_admin')) return 'This account isn\'t an admin.';
+    if (t.includes('is_admin')) return 'Admin accounts can only be changed in Supabase.';
+    return 'Error: ' + t;
+  };
+  async function act(fn, done) {
+    try { const r = await fn(); if (done) toast(done); return r ?? true; } catch (e) { toast(errText(e)); return false; }
+  }
+
+  // ---- dates (Riga time)
+  const TZ = 'Europe/Riga';
+  const dayKey = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
+  const hm = (d) => new Date(d).toLocaleTimeString('lv-LV', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+  const day = (d) => d ? new Date(d).toLocaleDateString('lv-LV', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+  function when(d) {
+    if (!d) return '—';
+    const k = dayKey(d), today = dayKey(Date.now()), yest = dayKey(Date.now() - 864e5);
+    if (k === today) return 'today ' + hm(d);
+    if (k === yest) return 'yesterday ' + hm(d);
+    return day(d) + ' ' + hm(d);
+  }
+
+  // ---- names for station and place ids (same lists as the website map)
+  const KIND = { fuel: 'Fuel station', car_wash: 'Car wash', ev_charger: 'EV charger', car_repair: 'Repair shop', car_parts: 'Parts shop', tyres: 'Tyre shop' };
+  const KINDS = Object.keys(KIND);
+  let names = null;
+  async function loadNames(force) {
+    if (names && !force) return names;
+    const [st, pl, approved, closed, edits] = await Promise.all([
+      fetch('data/fuel_stations_lv.json').then((r) => r.json()).catch(() => []),
+      fetch('data/map_places_lv.json').then((r) => r.json()).catch(() => []),
+      MK.rpc('approved_places').catch(() => []),
+      MK.rpc('closed_places').catch(() => []),
+      MK.rpc('place_edits').catch(() => []),
+    ]);
+    const all = new Map(); // "kind:id" -> place (current) with ._orig
+    st.forEach((s) => all.set('fuel:' + s.id, { ...s, kind: 'fuel' }));
+    pl.forEach((p) => all.set(p.kind + ':' + p.id, { ...p }));
+    approved.forEach((a) => { if (!all.has(a.kind + ':' + a.id)) all.set(a.kind + ':' + a.id, { ...a }); });
+    const gone = new Set(closed.map((c) => c.kind + ':' + c.id));
+    for (const p of all.values()) p._orig = { lat: p.lat, lon: p.lon };
+    for (const e of edits) {
+      const p = all.get(e.kind + ':' + e.id); if (!p) continue;
+      for (const k of ['name', 'brand', 'address', 'hours', 'phone', 'website', 'lat', 'lon']) if (e[k] != null) p[k] = e[k];
+      p._edited = e.edited_at;
+    }
+    gone.forEach((k) => { const p = all.get(k); if (p) p._closed = true; });
+    names = {
+      all,
+      get: (kind, id) => all.get(kind + ':' + id),
+      title: (p, kind) => p ? (p.name || p.brand || KIND[kind || p.kind]) : null,
+      station(id) {
+        const s = all.get('fuel:' + id); if (!s) return id;
+        const town = (s.address || '').split(',').pop().trim();
+        return (s.name || s.brand || 'Fuel station') + (town && town !== s.address ? ' · ' + town : '');
+      },
+      place(kind, id) {
+        if (kind === 'fuel') return this.station(id);
+        const p = all.get(kind + ':' + id); if (!p) return KIND[kind] + ' ' + id;
+        return (p.name || p.brand || KIND[kind]) + (p.address ? ' · ' + p.address : '');
+      },
+    };
+    return names;
+  }
+  const gradeChip = (g) => `<span class="grade" style="background:${MK.gradeColor(g)}">${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)}</span>`;
+  const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const tagText = (t) => t.replace(/_/g, ' ');
+  const who = (r) => r.nickname ? r.nickname + (r.email ? ' · ' + r.email : '') : (r.email || '?');
+
+  // ---- modal helpers (one shared modal)
+  const modal = { el: $('admModal'), card: $('admModalCard') };
+  function openModal(html, onReady) {
+    modal.card.innerHTML = html;
+    modal.el.classList.add('show');
+    modal.card.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', closeModal));
+    if (onReady) onReady(modal.card);
+    const f = modal.card.querySelector('[autofocus]'); if (f) f.focus();
+  }
+  function closeModal() { modal.el.classList.remove('show'); modal.card.innerHTML = ''; }
+  modal.el.addEventListener('mousedown', (e) => { if (e.target === modal.el) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (modal.el.classList.contains('show')) closeModal(); else closeDrawer(); } });
+
+  /// Asks for an optional reason. Resolves with the text, or null when cancelled.
+  function askReason(title, action, danger) {
+    return new Promise((done) => {
+      openModal(`<div class="f"><h2 style="margin:0;font-size:20px">${esc(title)}</h2>
+        <label>Reason (optional, only admins see it)</label><input type="text" id="rsn" maxlength="200" autofocus>
+        <div class="row" style="margin-top:14px"><button class="${danger ? 'btn1' : 'btn1'}" id="rsnOk">${esc(action)}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+        let answered = false;
+        const ok = () => { answered = true; const v = c.querySelector('#rsn').value; closeModal(); done(v); };
+        c.querySelector('#rsnOk').onclick = ok;
+        c.querySelector('#rsn').onkeydown = (e) => { if (e.key === 'Enter') ok(); };
+        c.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { if (!answered) done(null); }));
+      });
+    });
+  }
+  function confirmBox(text, okLabel) {
+    return new Promise((done) => {
+      openModal(`<p style="margin:0 0 14px;font-size:17px">${esc(text)}</p>
+        <div class="row"><button class="btn1" id="cOk">${esc(okLabel || 'OK')}</button><button class="btn2" data-close>Cancel</button></div>`, (c) => {
+        c.querySelector('#cOk').onclick = () => { closeModal(); done(true); };
+        c.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => done(false)));
+      });
+    });
+  }
+
+  // ---- tabs
+  const loaders = {};
+  const loaded = new Set();
+  let current = null;
+  function openTab(name) {
+    if (!$('tab-' + name)) name = 'stats';
+    current = name;
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === name));
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + name));
+    if (history.replaceState) history.replaceState(null, '', '#' + name);
+    if (loaders[name] && !loaded.has(name)) { loaded.add(name); loaders[name](); }
+  }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+  $('reloadAll').addEventListener('click', () => {
+    names = null; loaded.clear(); overview();
+    if (current === 'testers') ADM.reloadTesters(); else openTab(current);
+  });
+
+  async function overview() {
+    try {
+      const o = (await rpc('admin_overview'))[0] || {};
+      $('cPlaces').textContent = o.pending_places || '';
+      $('cFeedback').textContent = o.new_feedback || '';
+    } catch (_) { /* tabs show errors */ }
+  }
+
+  const loading = (el) => { el.innerHTML = '<div class="loading">Loading…</div>'; };
+  const failed = (el, e) => { el.innerHTML = '<div class="none err">' + esc(errText(e)) + '</div>'; };
+
+  // =================================================================== STATS
+  let statDays = 30;
+  loaders.stats = async function () {
+    const el = $('tab-stats');
+    el.innerHTML = `<div class="row"><div class="seg" id="stDays">${[7, 30, 90, 365].map((d) => `<button data-d="${d}" class="${d === statDays ? 'on' : ''}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+      <span class="muted" style="font-size:14px">Days in Riga time. Active = opened the app, added to the map or scanned.</span></div><div id="stBody"></div>`;
+    $('stDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; statDays = +b.dataset.d; loaders.stats(); };
+    const body = $('stBody'); loading(body);
+    let data;
+    try { data = await rpc('admin_stats', { p_days: statDays }); } catch (e) { failed(body, e); return; }
+    if (!data || !data.length) { body.innerHTML = '<div class="none">No numbers yet.</div>'; return; }
+    const sum = (k) => data.reduce((s, d) => s + (d[k] || 0), 0);
+    const last = data[data.length - 1];
+    const avgActive = (sum('active_users') / data.length).toFixed(1);
+    body.innerHTML = `<div class="tiles">
+      <div class="tile"><b>${last.total_users}</b><span>Accounts</span><em>+${sum('new_users')} in ${statDays} days</em></div>
+      <div class="tile"><b>${last.active_users}</b><span>Active today</span><em>⌀ ${avgActive} a day</em></div>
+      <div class="tile"><b>${sum('reports')}</b><span>Price reports</span><em>👍 ${sum('confirmations')} confirmations</em></div>
+      <div class="tile"><b>${sum('scans')}</b><span>Scans</span><em>★ ${sum('ratings')} ratings</em></div></div>
+      <div class="charts" id="stCharts"></div>`;
+    const charts = [
+      ['Accounts (total)', 'total_users', true], ['New accounts', 'new_users'], ['Active people', 'active_users'],
+      ['Price reports', 'reports'], ['Confirmations 👍', 'confirmations'], ['Place ratings', 'ratings'], ['Scans', 'scans'],
+    ];
+    const wrap = $('stCharts');
+    charts.forEach(([title, key, line]) => wrap.appendChild(chart(title, data, key, line)));
+  };
+
+  /// One series, one colour: bars per day (or a line for a running total), hover for the day.
+  function chart(title, data, key, line) {
+    const box = document.createElement('div'); box.className = 'chart';
+    const vals = data.map((d) => d[key] || 0);
+    const total = vals.reduce((a, b) => a + b, 0);
+    const max = Math.max(1, ...vals), min = line ? Math.min(...vals) : 0;
+    const W = 600, H = 150, padL = 30, padB = 18, padT = 6;
+    const span = Math.max(1, max - min);
+    const x = (i) => padL + (i + 0.5) * ((W - padL) / vals.length);
+    const y = (v) => padT + (H - padT - padB) * (1 - (v - min) / span);
+    const bw = Math.max(2, (W - padL) / vals.length - 2);
+    const ink = 'var(--muted)', grid = 'var(--line)', col = 'var(--accent)';
+    let marks = '';
+    if (line) {
+      marks = `<path d="${vals.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    } else {
+      marks = vals.map((v, i) => {
+        if (!v) return '';
+        const top = y(v), h = H - padB - top, r = Math.min(4, bw / 2, h);
+        const x0 = x(i) - bw / 2;
+        return `<path d="M${x0} ${H - padB} V${top + r} Q${x0} ${top} ${x0 + r} ${top} H${x0 + bw - r} Q${x0 + bw} ${top} ${x0 + bw} ${top + r} V${H - padB} Z" fill="${col}"/>`;
+      }).join('');
+    }
+    const lab = (i) => new Date(data[i].day + 'T12:00:00').toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit' });
+    const ticks = [0, Math.floor(vals.length / 2), vals.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+    box.innerHTML = `<h3>${esc(title)}</h3><div class="sum">${line ? 'Now ' + vals[vals.length - 1] : total + ' in total'}</div>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(title)}">
+        <line x1="${padL}" x2="${W}" y1="${y(max)}" y2="${y(max)}" stroke="${grid}" stroke-dasharray="3 4"/>
+        <line x1="${padL}" x2="${W}" y1="${H - padB}" y2="${H - padB}" stroke="${grid}"/>
+        <text x="${padL - 6}" y="${y(max) + 4}" text-anchor="end" font-size="11" fill="${ink}">${max}</text>
+        <text x="${padL - 6}" y="${H - padB + 4}" text-anchor="end" font-size="11" fill="${ink}">${min}</text>
+        ${ticks.map((i) => `<text x="${x(i)}" y="${H - 3}" text-anchor="middle" font-size="11" fill="${ink}">${lab(i)}</text>`).join('')}
+        ${marks}
+        <line class="cross" x1="0" x2="0" y1="${padT}" y2="${H - padB}" stroke="${ink}" stroke-width="1" style="display:none"/>
+        <circle class="dot" r="4" fill="${col}" stroke="var(--card)" stroke-width="2" style="display:none"/>
+        <rect x="${padL}" y="0" width="${W - padL}" height="${H}" fill="transparent"/>
+      </svg><div class="tip"></div>`;
+    const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), cross = box.querySelector('.cross'), dot = box.querySelector('.dot');
+    svg.addEventListener('mousemove', (e) => {
+      const r = svg.getBoundingClientRect();
+      const vx = (e.clientX - r.left) / r.width * W;
+      const i = Math.max(0, Math.min(vals.length - 1, Math.floor((vx - padL) / ((W - padL) / vals.length))));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = '';
+      if (line) { dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(vals[i])); dot.style.display = ''; }
+      tip.innerHTML = '<b>' + vals[i] + '</b> · ' + new Date(data[i].day + 'T12:00:00').toLocaleDateString('lv-LV', { weekday: 'short', day: '2-digit', month: '2-digit' });
+      tip.style.display = 'block';
+      tip.style.left = (svg.offsetLeft + x(i) / W * r.width) + 'px';
+      tip.style.top = (svg.offsetTop + y(vals[i]) / H * r.height) + 'px';
+    });
+    svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.style.display = 'none'; dot.style.display = 'none'; });
+    return box;
+  }
+
+  // ==================================================================== NEWS
+  const LANGS = ['lv', 'en', 'ru'];
+  const annLang = (a, l) => [l, 'en', 'lv'].find((x) => (a['title_' + x] || '').trim()) || 'lv';
+  const showingNow = (a) => !a.ended && (!a.starts_at || new Date(a.starts_at) <= new Date()) && (!a.ends_at || new Date(a.ends_at) > new Date());
+  loaders.news = async function () {
+    const el = $('tab-news');
+    el.innerHTML = `<div class="row"><button class="btn1" id="annNew">+ New announcement</button>
+      <span class="muted" style="font-size:14px">Shown on the app's Home screen, even without an account. Up to 3 at a time. Latvian is required; an empty language falls back to English, then Latvian.</span></div><div id="annList"></div>`;
+    $('annNew').onclick = () => editAnnouncement(null);
+    const list = $('annList'); loading(list);
+    let rows;
+    try { rows = await rpc('admin_announcements'); } catch (e) { failed(list, e); return; }
+    if (!rows.length) { list.innerHTML = '<div class="none">No announcements yet.</div>'; return; }
+    list.innerHTML = '<div class="list">' + rows.map((a, i) => {
+      const live = showingNow(a), l = annLang(a, 'lv');
+      const status = live ? (a.ends_at ? 'Showing until ' + day(a.ends_at) : 'Showing, until ended') : 'Ended';
+      const icon = { info: 'ℹ️', update: '🆕', warning: '⚠️' }[a.kind] || 'ℹ️';
+      return `<div class="item click" data-i="${i}"><div style="font-size:22px;${live ? '' : 'opacity:.4'}">${icon}</div><div class="main">
+        <div class="t">${esc(a['title_' + l])}</div>
+        <div class="s">${status} · ${day(a.created_at)} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
+        <div class="acts">${live ? `<button class="btn2 btnsm" data-end="${a.id}">End now</button>` : ''}</div></div>`;
+    }).join('') + '</div>';
+    list.querySelectorAll('[data-end]').forEach((b) => b.onclick = async (e) => {
+      e.stopPropagation();
+      if (await act(() => rpc('admin_end_announcement', { p_id: +b.dataset.end }), 'Ended')) loaders.news();
+    });
+    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editAnnouncement(rows[+it.dataset.i]));
+  };
+
+  function editAnnouncement(a) {
+    const choices = [3, 7, 14, 30, 0];
+    let days = 7;
+    if (a) {
+      if (!a.ends_at) days = 0;
+      else { const left = Math.ceil((new Date(a.ends_at) - Date.now()) / 864e5); days = choices.find((d) => d && d >= left) || 30; }
+    }
+    let kind = a ? a.kind : 'info', lang = 'lv';
+    const t = {}; LANGS.forEach((l) => { t['title_' + l] = a ? a['title_' + l] || '' : ''; t['body_' + l] = a ? a['body_' + l] || '' : ''; });
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit announcement' : 'New announcement'}</h2>
+      <label>Kind</label><div class="chips" id="anKind">${[['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']].map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('')}</div>
+      <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
+      <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
+      <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>
+      <label for="anLink">Link (optional, https://…)</label><input type="text" id="anLink" maxlength="300" value="${esc(a ? a.link_url || '' : '')}">
+      <label>Show for</label><div class="chips" id="anDays">${choices.map((d) => `<button data-d="${d}">${d ? d + ' days' : 'Until I end it'}</button>`).join('')}</div>
+      <label>Preview</label><div id="anPrev"></div>
+      <div class="msg" id="anMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="anSave">${a ? 'Save' : 'Publish'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const mark = () => {
+        c.querySelectorAll('#anKind button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
+        c.querySelectorAll('#anLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
+        c.querySelectorAll('#anDays button').forEach((b) => b.classList.toggle('on', +b.dataset.d === days));
+        q('#anTitle').value = t['title_' + lang]; q('#anBody').value = t['body_' + lang];
+        prev();
+      };
+      const prev = () => {
+        const l = [lang, 'en', 'lv'].find((x) => (t['title_' + x] || '').trim()) || lang;
+        const link = q('#anLink').value.trim();
+        q('#anPrev').innerHTML = `<div class="ann ${kind}"><b>${{ info: 'ℹ️', update: '🆕', warning: '⚠️' }[kind]} ${esc(t['title_' + l] || 'Title')}</b>${t['body_' + l] ? '<p>' + esc(t['body_' + l]) + '</p>' : ''}${link ? '<p style="color:var(--accent-ink);font-weight:700">' + esc(link) + ' ›</p>' : ''}</div>
+          <div class="muted" style="font-size:13px;margin-top:4px">${l !== lang ? 'No ' + lang.toUpperCase() + ' text yet: people with that language see ' + l.toUpperCase() + '.' : 'As shown in ' + l.toUpperCase() + '.'}</div>`;
+      };
+      q('#anKind').onclick = (e) => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; mark(); } };
+      q('#anLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; mark(); } };
+      q('#anDays').onclick = (e) => { const b = e.target.closest('button'); if (b) { days = +b.dataset.d; mark(); } };
+      q('#anTitle').oninput = () => { t['title_' + lang] = q('#anTitle').value; prev(); };
+      q('#anBody').oninput = () => { t['body_' + lang] = q('#anBody').value; prev(); };
+      q('#anLink').oninput = prev;
+      q('#anSave').onclick = async () => {
+        const msg = q('#anMsg'); msg.className = 'msg';
+        if (!t.title_lv.trim()) { msg.className = 'msg err'; msg.textContent = 'The Latvian title is required.'; lang = 'lv'; mark(); return; }
+        const link = q('#anLink').value.trim();
+        if (link && !/^https:\/\//.test(link)) { msg.className = 'msg err'; msg.textContent = 'The link must start with https://'; return; }
+        q('#anSave').disabled = true;
+        const params = { p_id: a ? a.id : null, p_kind: kind, p_link_url: link, p_days: days };
+        LANGS.forEach((l) => { params['p_title_' + l] = t['title_' + l]; params['p_body_' + l] = t['body_' + l]; });
+        if (await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published')) { closeModal(); loaders.news(); }
+        else q('#anSave').disabled = false;
+      };
+      mark();
+    });
+  }
+
+  // ================================================================== PEOPLE
+  let peopleQuery = '';
+  const roleLabel = (u) => u.role === 'admin' ? 'Admin' : u.role === 'team' ? 'MYKARR team' : u.role === 'trusted' ? (u.given ? 'Trusted scout' : 'Trusted scout (earned)') : 'Member';
+  loaders.people = async function () {
+    const el = $('tab-people');
+    el.innerHTML = `<div class="row"><input type="search" class="grow" id="pq" placeholder="Search email or nickname (3+ letters) · empty = everyone" value="${esc(peopleQuery)}"
+      style="font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px"><button class="btn1" id="pqGo">Search</button></div><div id="pList"></div>`;
+    const go = () => { const v = $('pq').value.trim(); if (v && v.length < 3) { toast('Type at least 3 letters'); return; } peopleQuery = v; loaders.people(); };
+    $('pqGo').onclick = go; $('pq').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    const list = $('pList'); loading(list);
+    let users;
+    try { users = await rpc('admin_find_users', { p_query: peopleQuery }); } catch (e) { failed(list, e); return; }
+    if (!users.length) { list.innerHTML = '<div class="none">Nobody found.</div>'; return; }
+    const group = (u) => u.blocked ? 'blocked' : ['admin', 'team', 'trusted'].includes(u.role) ? u.role : 'member';
+    const titles = { admin: 'Admins', team: 'MYKARR team', trusted: 'Trusted scouts', member: 'Members', blocked: 'Blocked' };
+    let html = '<div class="list">';
+    for (const g of Object.keys(titles)) {
+      const inG = users.filter((u) => group(u) === g); if (!inG.length) continue;
+      html += `<div class="grp">${titles[g]} (${inG.length})</div>`;
+      html += inG.map((u) => `<div class="item click" data-u="${u.user_id}">
+        <div style="font-size:20px">${{ admin: '🛡️', team: '⭐', trusted: '✅', member: '👤', blocked: '⛔' }[g]}</div>
+        <div class="main"><div class="t">${esc(u.nickname ? u.nickname + ' · ' + u.email : u.email)}</div>
+        <div class="s">${u.blocked ? '⛔ Blocked · ' : ''}${roleLabel(u)} · ${u.reports} price reports, ${u.backed} backed${u.contradicted ? ' · <span style="color:var(--red)">⚠ ' + u.contradicted + ' contradicted</span>' : ''}</div>
+        <div class="s">Joined ${day(u.created_at)} · last seen ${when(u.last_sign_in_at)}</div></div><div class="s">›</div></div>`).join('');
+    }
+    list.innerHTML = html + '</div>';
+    list.querySelectorAll('[data-u]').forEach((it) => it.onclick = () => openUser(it.dataset.u));
+  };
+
+  // ---- one account, in a side panel (opened from People, Prices, Ratings)
+  const drawer = $('drawer'), drawerBg = $('drawerBg');
+  function closeDrawer() { drawer.classList.remove('on'); drawerBg.classList.remove('on'); }
+  drawerBg.onclick = closeDrawer;
+  let drawerUser = null, drawerDirty = false;
+  async function openUser(id) {
+    drawerUser = id; drawerDirty = false;
+    drawer.classList.add('on'); drawerBg.classList.add('on');
+    drawer.innerHTML = '<div class="loading">Loading…</div>';
+    let d;
+    try { await loadNames(); d = await rpc('admin_user_detail', { p_user: id }); } catch (e) { failed(drawer, e); return; }
+    if (drawerUser !== id) return;
+    const name = d.nickname || d.email || '?';
+    const role = d.role || 'member', given = !!d.given, current = given ? role : 'member';
+    const used = d.scans_used || 0, extra = d.scans_extra || 0;
+    const opt = (v, t, s) => `<label class="radio ${current === v ? 'on' : ''}"><input type="radio" name="role" value="${v}" ${current === v ? 'checked' : ''}><div><b>${t}</b><small>${s}</small></div></label>`;
+    drawer.innerHTML = `<div class="row" style="justify-content:space-between;margin:0"><h2>${esc(name)}</h2><button class="btn2 btnsm" id="dClose">✕ Close</button></div>
+      <div class="muted">${esc(d.email || '')}</div>
+      <div class="muted" style="font-size:14px">Joined ${day(d.created_at)} · last seen ${when(d.last_sign_in_at)}</div>
+      <h3>Role</h3>
+      ${role === 'admin' ? '<p class="muted">Admin accounts can only be changed in Supabase.</p>' :
+        opt('member', role === 'trusted' && !given ? 'Trusted scout (earned)' : 'Member', 'No role given. Trust can still be earned (15 days, 5 backed reports on 3 days).') +
+        opt('trusted', 'Trusted scout', 'Their price reports count as confirmed at once.') +
+        opt('team', 'MYKARR team', 'Shown as MYKARR team; reports confirmed at once.')}
+      ${role === 'admin' ? '' : `<h3>Block from the map</h3>
+      <div class="sw ${d.blocked ? 'on' : ''}"><div><b>${d.blocked ? '⛔ Blocked' : 'Not blocked'}</b><div class="muted" style="font-size:14px">${d.blocked && d.block_reason ? '“' + esc(d.block_reason) + '” · ' : ''}Blocked accounts can't report prices, confirm, rate or suggest places. Blocking hides their last 14 days of reports and all ratings.</div></div>
+        <button class="${d.blocked ? 'btn2' : 'btn1'}" id="dBlock" style="${d.blocked ? '' : 'background:var(--red);color:#fff'}">${d.blocked ? 'Unblock' : 'Block'}</button></div>`}
+      <h3>Scans this month</h3>
+      <div class="sw" style="border-color:var(--line)"><div><b>${used} of ${30 + extra} used</b><div class="muted" style="font-size:14px">${extra ? '+' + extra + ' extra this month' : 'No extra scans'}</div></div>
+        <div class="row" style="margin:0"><button class="btn2" id="dScMinus" ${extra ? '' : 'disabled'}>−10</button><button class="btn1" id="dScPlus">+10</button></div></div>
+      <h3>Price reports (last 30)</h3><div id="dReports"></div>
+      <h3>Ratings (last 30)</h3><div id="dRatings"></div>
+      <h3>Place suggestions (last 10)</h3><div id="dSugg"></div>`;
+    const reload = () => { drawerDirty = true; openUser(id); };
+    $('dClose').onclick = closeDrawer;
+    drawer.querySelectorAll('input[name=role]').forEach((r) => r.onchange = async () => {
+      if (await act(() => rpc('admin_set_role', { p_user: id, p_role: r.value === 'member' ? null : r.value }), 'Saved')) reload();
+    });
+    if ($('dBlock')) $('dBlock').onclick = async () => {
+      if (d.blocked) { if (await act(() => rpc('admin_unblock_user', { p_user: id }), 'Unblocked; their hidden reports and ratings are back')) reload(); return; }
+      const reason = await askReason('Block ' + name + ' from the map?', 'Block');
+      if (reason == null) return;
+      const r = await act(() => rpc('admin_block_user', { p_user: id, p_reason: reason.trim() || null }));
+      if (r) { toast('Blocked · hid ' + (r.reports || 0) + ' price reports and ' + (r.ratings || 0) + ' ratings'); reload(); }
+    };
+    $('dScPlus').onclick = async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: 10 }), '+10 scans this month')) reload(); };
+    $('dScMinus').onclick = async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: -10 }), '−10 scans')) reload(); };
+    reportList($('dReports'), (d.reports || []).map((r) => ({ ...r, user_id: id })), reload, false);
+    ratingList($('dRatings'), (d.ratings || []).map((r) => ({ ...r, user_id: id })), reload, false);
+    const sg = d.suggestions || [];
+    $('dSugg').innerHTML = sg.length ? '<div class="list">' + sg.map((s) => `<div class="item"><div class="main"><div class="t">${esc(KIND[s.kind] || s.kind)} · ${esc(s.name || '')}</div><div class="s">${esc(s.what)} · ${esc(s.status)} · ${day(s.created_at)}</div></div></div>`).join('') + '</div>' : '<div class="muted">None</div>';
+  }
+
+  // ================================================================== PRICES
+  let priceMode = 'suspicious';
+  loaders.prices = async function () {
+    const el = $('tab-prices');
+    el.innerHTML = `<div class="row"><div class="seg" id="prMode">${[['suspicious', 'Suspicious'], ['recent', 'Recent'], ['hidden', 'Hidden']].map(([m, l]) => `<button data-m="${m}" class="${m === priceMode ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <button class="btn1" id="prSet">✎ Set a price</button>
+      <span class="muted" style="font-size:14px">Suspicious = last 14 days, contradicted or 10+ cents from the usual price.</span></div><div id="prList"></div>`;
+    $('prMode').onclick = (e) => { const b = e.target.closest('button'); if (b) { priceMode = b.dataset.m; loaders.prices(); } };
+    $('prSet').onclick = setPrice;
+    const list = $('prList'); loading(list);
+    let rows;
+    try { await loadNames(); rows = await rpc('admin_price_feed', { p_mode: priceMode }); } catch (e) { failed(list, e); return; }
+    reportList(list, rows, () => { loaders.prices(); overview(); }, true);
+  };
+
+  function reportList(el, rows, reload, showWho) {
+    if (!rows.length) { el.innerHTML = '<div class="none">No reports.</div>'; return; }
+    el.innerHTML = '<div class="list">' + rows.map((r, i) => {
+      const hidden = !!r.hidden_at;
+      const diff = r.typical == null ? null : Number(r.price) - Number(r.typical);
+      const tags = [];
+      if (!hidden && r.contradicted) tags.push('<span class="chip r">Contradicted</span>');
+      if (!hidden && !r.contradicted) tags.push(r.backed || r.by_trusted ? '<span class="chip g">Backed</span>' : '<span class="chip o">Not backed yet</span>');
+      if (r.by_trusted) tags.push('<span class="chip t">Trusted</span>');
+      if (r.source && r.source !== 'fillup') tags.push('<span class="chip n">' + esc(r.source) + '</span>');
+      if (hidden) tags.push('<span class="chip n">Hidden ' + when(r.hidden_at) + (r.reason ? ' · “' + esc(r.reason) + '”' : '') + '</span>');
+      return `<div class="item">${gradeChip(r.grade)}<div class="main">
+        <div class="t">${Number(r.price).toFixed(3)} € · ${esc(names.station(r.station_id))}</div>
+        <div class="s">${showWho ? `<a href="#" data-who="${r.user_id}">${esc(who(r))}</a> · ` : ''}${when(r.created_at)}${diff != null ? ' · usual ' + Number(r.typical).toFixed(3) + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + ')' : ''}</div>
+        <div>${tags.join('')}</div></div>
+        <div class="acts"><a class="btn3" href="map?s=${encodeURIComponent(r.station_id)}" target="_blank" rel="noopener">Map</a><button class="btn2 btnsm" data-i="${i}">${hidden ? '↩ Restore' : '🙈 Hide'}</button></div></div>`;
+    }).join('') + '</div>';
+    el.querySelectorAll('[data-who]').forEach((a) => a.onclick = (e) => { e.preventDefault(); if (a.dataset.who !== 'null') openUser(a.dataset.who); });
+    el.querySelectorAll('button[data-i]').forEach((b) => b.onclick = async () => {
+      const r = rows[+b.dataset.i];
+      if (r.hidden_at) { if (await act(() => rpc('admin_restore_report', { p_id: r.id }), 'Restored')) reload(); return; }
+      const reason = await askReason('Hide this price?', 'Hide');
+      if (reason == null) return;
+      if (await act(() => rpc('admin_hide_report', { p_id: r.id, p_reason: reason.trim() || null }), 'Hidden')) reload();
+    });
+  }
+
+  async function setPrice() {
+    await loadNames();
+    const stations = [...names.all.values()].filter((p) => p.kind === 'fuel' && !p._closed);
+    let station = null, grade = '95';
+    openModal(`<div class="f"><h2 style="margin:0;font-size:20px">Set a price</h2>
+      <div class="muted" style="font-size:14px">Saved as a MYKARR team price, confirmed at once.</div>
+      <div id="spBody"></div><div class="msg" id="spMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="spSave" disabled>Save</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const draw = () => {
+        if (!station) {
+          q('#spBody').innerHTML = `<label>Station</label><input type="search" id="spQ" placeholder="Name, brand or street" autofocus><div class="pick" id="spPick"></div>`;
+          const find = () => {
+            const v = MK_fold(q('#spQ').value);
+            const hits = stations.filter((s) => !v || MK_fold((s.name || '') + ' ' + (s.brand || '') + ' ' + (s.address || '')).includes(v)).slice(0, 40);
+            q('#spPick').innerHTML = hits.map((s, i) => `<div data-i="${i}"><b>${esc(s.name || s.brand || 'Fuel station')}</b><small>${esc(s.address || '')}</small></div>`).join('') || '<div class="muted">Nothing found</div>';
+            q('#spPick').querySelectorAll('[data-i]').forEach((d) => d.onclick = () => { station = hits[+d.dataset.i]; draw(); });
+          };
+          q('#spQ').oninput = find; find(); q('#spQ').focus(); q('#spSave').disabled = true;
+        } else {
+          q('#spBody').innerHTML = `<label>Station</label><div class="row" style="margin:0"><div class="grow"><b>${esc(station.name || station.brand || 'Fuel station')}</b><div class="muted" style="font-size:14px">${esc(station.address || '')}</div></div><button class="btn2 btnsm" id="spChange">Change</button></div>
+            <label>Fuel</label><div class="chips" id="spGrades">${MK.grades.map((g) => `<button data-g="${g}" class="${g === grade ? 'on' : ''}">${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)}</button>`).join('')}</div>
+            <label for="spPrice">Price per litre (€)</label><input type="text" id="spPrice" inputmode="decimal" placeholder="1.539">`;
+          q('#spChange').onclick = () => { station = null; draw(); };
+          q('#spGrades').onclick = (e) => { const b = e.target.closest('button'); if (b) { grade = b.dataset.g; q('#spGrades').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); } };
+          q('#spPrice').onkeydown = (e) => { if (e.key === 'Enter') q('#spSave').click(); };
+          q('#spSave').disabled = false; q('#spPrice').focus();
+        }
+      };
+      q('#spSave').onclick = async () => {
+        const price = parseFloat(String(q('#spPrice').value).replace(',', '.'));
+        if (!(price >= 0.5 && price <= 4)) { q('#spMsg').className = 'msg err'; q('#spMsg').textContent = 'Price must be between 0.50 and 4.00'; return; }
+        q('#spSave').disabled = true;
+        if (await act(() => rpc('admin_set_price', { p_station_id: station.id, p_grade: grade, p_price: +price.toFixed(3) }), 'Saved')) { closeModal(); if (current === 'prices') loaders.prices(); }
+        else q('#spSave').disabled = false;
+      };
+      draw();
+    });
+  }
+  const MK_fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // ================================================================== PLACES
+  const WHAT = { new: 'New place', closed: 'Closed', moved: 'Wrong position', details: 'Wrong details' };
+  loaders.places = async function () {
+    const el = $('tab-places');
+    el.innerHTML = `<div class="row"><input type="search" class="grow" id="plQ" placeholder="Edit any place: search name, brand or street"
+      style="font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px"></div>
+      <div id="plFind"></div><h2 style="font-size:18px;margin:18px 0 10px">Waiting for review</h2><div id="plList"></div>`;
+    const list = $('plList'); loading(list);
+    let rows;
+    try { await loadNames(); rows = await rpc('admin_pending_places'); } catch (e) { failed(list, e); return; }
+    // search any place to edit it
+    const all = [...names.all.values()];
+    $('plQ').oninput = () => {
+      const v = MK_fold($('plQ').value.trim());
+      if (v.length < 2) { $('plFind').innerHTML = ''; return; }
+      const hits = all.filter((p) => MK_fold((p.name || '') + ' ' + (p.brand || '') + ' ' + (p.address || '')).includes(v)).slice(0, 30);
+      $('plFind').innerHTML = '<div class="list">' + (hits.map((p, i) => `<div class="item click" data-i="${i}"><div class="main"><div class="t">${esc(p.name || p.brand || KIND[p.kind])}</div>
+        <div class="s">${KIND[p.kind]} · ${esc(p.address || 'no address')}${p._edited ? ' · <span class="chip t">edited</span>' : ''}${p._closed ? ' · <span class="chip r">closed</span>' : ''}</div></div><div class="s">✎ Edit</div></div>`).join('') || '<div class="none">Nothing found</div>') + '</div>';
+      $('plFind').querySelectorAll('[data-i]').forEach((d) => d.onclick = () => editPlace(hits[+d.dataset.i]));
+    };
+    if (!rows.length) { list.innerHTML = '<div class="none">No suggestions waiting. 🎉</div>'; return; }
+    list.innerHTML = '<div class="cards">' + rows.map((p, i) => {
+      const lines = [p.brand, p.address, p.hours, p.phone, p.website, p.target_id ? 'ID ' + p.target_id : null].filter(Boolean);
+      const cur = p.target_id ? names.get(p.kind, p.target_id) : null;
+      return `<div class="cardx"><div class="k">${WHAT[p.what] || p.what} · ${KIND[p.kind] || p.kind}</div>
+        ${p.name ? '<b style="font-size:17px">' + esc(p.name) + '</b>' : cur ? '<b style="font-size:17px">' + esc(names.title(cur)) + '</b>' : ''}
+        ${lines.map((l) => '<div>' + esc(l) + '</div>').join('')}
+        ${p.note ? '<q>' + esc(p.note) + '</q>' : ''}
+        <div class="muted" style="font-size:13px;margin-top:4px">From ${esc(p.sender)} (${p.sender_approved} approved before) · ${day(p.created_at)}</div>
+        <div class="acts">${mapLink(p) ? `<a class="btn3" href="${mapLink(p)}" target="_blank" rel="noopener">🗺 Map</a>` : ''}
+          ${(p.what === 'moved' || p.what === 'details') && p.target_id ? `<button class="btn2 btnsm" data-fix="${i}">✎ Fix it</button>` : ''}
+          <button class="btn2 btnsm" data-rej="${i}">Reject</button><button class="btn1 btnsm" data-ok="${i}">Approve</button></div></div>`;
+    }).join('') + '</div>';
+    const review = async (p, status) => {
+      const q = status === 'rejected' ? 'Reject this suggestion?' : p.what === 'new' ? 'Add “' + (p.name || '?') + '” to the map?' : p.what === 'closed' ? 'Hide this place from the map as closed?' : 'Mark this report as handled?';
+      if (!(await confirmBox(q, status === 'rejected' ? 'Reject' : 'Approve'))) return;
+      if (await act(() => rpc('admin_review_place', { p_id: p.id, p_status: status }), 'Saved')) { names = null; loaders.places(); overview(); }
+    };
+    list.querySelectorAll('[data-ok]').forEach((b) => b.onclick = () => review(rows[+b.dataset.ok], 'approved'));
+    list.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => review(rows[+b.dataset.rej], 'rejected'));
+    list.querySelectorAll('[data-fix]').forEach((b) => b.onclick = () => {
+      const p = rows[+b.dataset.fix], place = names.get(p.kind, p.target_id);
+      if (!place) { toast('That place isn\'t in the website\'s list. Fix it in the app.'); return; }
+      editPlace(place, p);
+    });
+  };
+  function mapLink(p) {
+    if (p.lat != null && p.lon != null) return `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=18/${p.lat}/${p.lon}`;
+    const id = p.target_id; if (!id || id.length < 2) return null;
+    const type = { n: 'node', w: 'way' }[id[0]];
+    return type ? `https://www.openstreetmap.org/${type}/${id.slice(1)}` : null;
+  }
+
+  /// Edit a place's name, details and position (admin_edit_place). [sugg]: the report this fixes.
+  function editPlace(p, sugg) {
+    const F = [['name', 'Name'], ['brand', 'Brand'], ['address', 'Address'], ['hours', 'Opening hours (OSM format, e.g. Mo-Su 07:00-22:00)'], ['phone', 'Phone'], ['website', 'Website']];
+    let pos = { lat: p.lat, lon: p.lon }, emap = null;
+    openModal(`<div class="f"><h2 style="margin:0;font-size:20px">Edit place</h2>
+      <div class="muted" style="font-size:14px">${KIND[p.kind]} · ID ${esc(p.id)}${p._edited ? ' · last edited ' + when(p._edited) : ''}</div>
+      ${sugg ? `<div class="ann warning"><b>${WHAT[sugg.what]} report from ${esc(sugg.sender)}</b>${sugg.note ? '<p>“' + esc(sugg.note) + '”</p>' : ''}${[sugg.name, sugg.address, sugg.hours, sugg.phone, sugg.website].filter(Boolean).map((x) => '<p>' + esc(x) + '</p>').join('')}<p>Saving marks the report approved.</p></div>` : ''}
+      <div class="two">${F.map(([k, l]) => `<div><label for="pe_${k}">${l}</label><input type="text" id="pe_${k}" maxlength="200" value="${esc(p[k] || '')}"></div>`).join('')}</div>
+      <label>Position · drag the pin (grey dot = original spot)</label><div class="emap" id="peMap"></div>
+      <div class="muted" style="font-size:13px;margin-top:4px" id="pePos"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="peSave">Save</button><button class="btn2" data-close>Cancel</button>
+        ${p._edited ? '<span class="grow"></span><button class="btn3 danger" id="peReset">Reset to original</button>' : ''}</div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const showPos = () => { q('#pePos').textContent = pos.lat.toFixed(6) + ', ' + pos.lon.toFixed(6) + (moved() ? ' · moved ' + Math.round(dist(pos, p)) + ' m' : ''); };
+      const moved = () => Math.abs(pos.lat - p.lat) > 1e-7 || Math.abs(pos.lon - p.lon) > 1e-7;
+      if (window.L) {
+        const dark = document.documentElement.dataset.theme !== 'light';
+        emap = L.map(q('#peMap'), { attributionControl: true }).setView([p.lat, p.lon], 17);
+        L.tileLayer(dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+          { maxZoom: 20, attribution: '© OpenStreetMap contributors © CARTO' }).addTo(emap);
+        if (p._orig) L.circleMarker([p._orig.lat, p._orig.lon], { radius: 6, color: '#888', fillOpacity: 0.6 }).addTo(emap);
+        const m = L.marker([p.lat, p.lon], { draggable: true }).addTo(emap);
+        m.on('drag', () => { const ll = m.getLatLng(); pos = { lat: ll.lat, lon: ll.lng }; showPos(); });
+        emap.on('click', (e) => { m.setLatLng(e.latlng); pos = { lat: e.latlng.lat, lon: e.latlng.lng }; showPos(); });
+        setTimeout(() => emap.invalidateSize(), 60);
+      } else q('#peMap').innerHTML = '<div class="none">Map didn\'t load.</div>';
+      showPos();
+      q('#peSave').onclick = async () => {
+        const v = (k) => q('#pe_' + k).value.trim();
+        if (v('website') && !/^https?:\/\//.test(v('website'))) { toast('Website must start with http:// or https://'); return; }
+        q('#peSave').disabled = true;
+        const ok = await act(() => rpc('admin_edit_place', {
+          p_kind: p.kind, p_id: p.id, p_name: v('name'), p_brand: v('brand'), p_address: v('address'), p_hours: v('hours'),
+          p_phone: v('phone'), p_website: v('website'), p_lat: moved() ? pos.lat : null, p_lon: moved() ? pos.lon : null,
+          p_suggestion_id: sugg ? sugg.id : null,
+        }), 'Saved · the app and website show it after their next refresh');
+        if (ok) { closeModal(); names = null; if (current === 'places') loaders.places(); overview(); } else q('#peSave').disabled = false;
+      };
+      if (q('#peReset')) q('#peReset').onclick = async () => {
+        if (!(await confirmBox('Put this place back to the built-in details and position?', 'Reset'))) return;
+        if (await act(() => rpc('admin_reset_place', { p_kind: p.kind, p_id: p.id }), 'Reset to original')) { names = null; if (current === 'places') loaders.places(); }
+      };
+    });
+  }
+  function dist(a, b) {
+    const R = 6371000, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r;
+    const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  // ================================================================= RATINGS
+  let ratingMode = 'recent';
+  loaders.ratings = async function () {
+    const el = $('tab-ratings');
+    el.innerHTML = `<div class="row"><div class="seg" id="raMode">${[['recent', 'Recent'], ['hidden', 'Hidden']].map(([m, l]) => `<button data-m="${m}" class="${m === ratingMode ? 'on' : ''}">${l}</button>`).join('')}</div></div><div id="raList"></div>`;
+    $('raMode').onclick = (e) => { const b = e.target.closest('button'); if (b) { ratingMode = b.dataset.m; loaders.ratings(); } };
+    const list = $('raList'); loading(list);
+    let rows;
+    try { await loadNames(); rows = await rpc('admin_ratings', { p_mode: ratingMode }); } catch (e) { failed(list, e); return; }
+    ratingList(list, rows, loaders.ratings, true);
+  };
+  function ratingList(el, rows, reload, showWho) {
+    if (!rows.length) { el.innerHTML = '<div class="none">No ratings.</div>'; return; }
+    el.innerHTML = '<div class="list">' + rows.map((r, i) => {
+      const hidden = !!r.hidden_at;
+      return `<div class="item"><div class="stars">${stars(r.stars)}</div><div class="main">
+        <div class="t">${esc(names.place(r.place_kind, r.place_id))}</div>
+        <div class="s">${showWho ? `<a href="#" data-who="${r.user_id}">${esc(who(r))}</a> · ` : ''}${KIND[r.place_kind] || ''} · ${when(hidden ? r.hidden_at : r.updated_at)}${hidden ? ' · hidden' : ''}</div>
+        <div>${(r.tags || []).map((t) => '<span class="chip n">' + esc(tagText(t)) + '</span>').join('')}</div></div>
+        <div class="acts"><button class="btn2 btnsm" data-i="${i}">${hidden ? '↩ Restore' : '🙈 Hide'}</button></div></div>`;
+    }).join('') + '</div>';
+    el.querySelectorAll('[data-who]').forEach((a) => a.onclick = (e) => { e.preventDefault(); openUser(a.dataset.who); });
+    el.querySelectorAll('button[data-i]').forEach((b) => b.onclick = async () => {
+      const r = rows[+b.dataset.i];
+      const key = { p_kind: r.place_kind, p_place_id: r.place_id, p_user: r.user_id };
+      if (r.hidden_at) { if (await act(() => rpc('admin_restore_rating', key), 'Restored')) reload(); return; }
+      const reason = await askReason('Hide this rating?', 'Hide');
+      if (reason == null) return;
+      if (await act(() => rpc('admin_hide_rating', { ...key, p_reason: reason.trim() || null }), 'Hidden')) reload();
+    });
+  }
+
+  // ================================================================== CHAINS
+  loaders.chains = async function () {
+    const el = $('tab-chains'); loading(el);
+    let rows;
+    try { rows = await rpc('admin_chain_health'); } catch (e) { failed(el, e); return; }
+    if (!rows.length) { el.innerHTML = '<div class="none">No chain runs yet.</div>'; return; }
+    el.innerHTML = `<p class="muted" style="margin-top:0">Official prices fetched 3× a day by the GitHub Action (tool/chain_prices.py).</p><div class="cards">` + rows.map((c) => {
+      const stale = !c.last_success || (Date.now() - new Date(c.last_success)) > 26 * 3600e3;
+      const bad = stale || c.last_ok === false;
+      const probs = Array.isArray(c.last_problems) ? c.last_problems : [];
+      return `<div class="cardx ${bad ? '' : ''}" style="${bad ? 'border-color:var(--red)' : ''}">
+        <b style="font-size:18px">${bad ? '⚠️' : '✅'} ${esc(c.chain)}</b>
+        <div>Last prices: <b>${when(c.last_success)}</b></div>
+        <div>Last run: ${when(c.last_run)}${c.last_ok === false && c.last_message ? ' · <span style="color:var(--red)">' + esc(c.last_message) + '</span>' : ''}</div>
+        <div>${c.stations} stations with exact prices · ${c.lowest} “from” prices</div>
+        <div class="muted" style="font-size:14px">Last 7 days: ${c.runs_7d} runs, ${c.failed_7d} failed</div>
+        ${stale ? '<div style="color:var(--red)">No new prices for over a day.</div>' : ''}
+        ${probs.length ? '<details><summary class="muted" style="cursor:pointer">' + probs.length + ' station names it couldn\'t place</summary><div style="font-size:13px;margin-top:6px">' + probs.slice(0, 40).map((p) => '• ' + esc(String(p))).join('<br>') + '</div></details>' : ''}
+      </div>`;
+    }).join('') + '</div>';
+  };
+
+  // ================================================================ FEEDBACK
+  let fbAll = false;
+  loaders.feedback = async function () {
+    const el = $('tab-feedback');
+    el.innerHTML = `<div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="fbAll" ${fbAll ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Show done too</label>
+      <span class="muted" style="font-size:14px">From <a href="/feedback">app-mykarr.github.io/feedback</a> and Settings → Leave feedback.</span></div><div id="fbList"></div>`;
+    $('fbAll').onchange = () => { fbAll = $('fbAll').checked; loaders.feedback(); };
+    const list = $('fbList'); loading(list);
+    let rows;
+    try { rows = await rpc('admin_feedback', { p_all: fbAll }); } catch (e) { failed(list, e); return; }
+    if (!rows.length) { list.innerHTML = '<div class="none">No feedback here.</div>'; return; }
+    const parts = [['liked', '❤️ Likes'], ['bugs', '🐞 Bugs'], ['ideas', '💡 Ideas'], ['other', '💬 Other']];
+    list.innerHTML = '<div class="cards">' + rows.map((f, i) => {
+      const meta = [f.name, f.email, f.device, f.lang && f.lang.toUpperCase()].filter(Boolean).map(esc).join(' · ');
+      return `<div class="cardx ${f.status === 'new' ? 'hl' : ''}">
+        <div class="row" style="margin:0;justify-content:space-between">${f.rating ? '<span class="stars" style="width:auto">' + stars(f.rating) + '</span>' : '<span></span>'}<span class="muted" style="font-size:13px">${when(f.created_at)} · ${esc(f.status)}</span></div>
+        ${(f.areas || []).length ? '<div>' + f.areas.map((a) => '<span class="chip n">' + esc(a) + '</span>').join('') + '</div>' : ''}
+        <div class="fb">${parts.filter(([k]) => (f[k] || '').trim()).map(([k, l]) => '<b>' + l + '</b><p>' + esc(f[k].trim()) + '</p>').join('')}</div>
+        ${meta ? '<div class="muted" style="font-size:13px;margin-top:8px;user-select:all">' + meta + '</div>' : ''}
+        <div class="acts">${f.email ? `<a class="btn3" href="mailto:${esc(f.email)}?subject=${encodeURIComponent('MYKARR feedback')}">✉ Reply</a>` : ''}
+          ${f.status !== 'new' ? `<button class="btn2 btnsm" data-s="new" data-i="${i}">Mark new</button>` : `<button class="btn2 btnsm" data-s="read" data-i="${i}">Mark read</button>`}
+          ${f.status !== 'done' ? `<button class="btn1 btnsm" data-s="done" data-i="${i}">✓ Done</button>` : ''}</div></div>`;
+    }).join('') + '</div>';
+    list.querySelectorAll('button[data-s]').forEach((b) => b.onclick = async () => {
+      if (await act(() => rpc('admin_set_feedback_status', { p_id: rows[+b.dataset.i].id, p_status: b.dataset.s }))) { loaders.feedback(); overview(); }
+    });
+  };
+
+  // ------------------------------------------------------------------ start
+  ADM.start = function () {
+    ADM.started = true;
+    overview();
+    openTab((location.hash || '#stats').slice(1));
+  };
+  ADM.openUser = openUser;
+  if (ADM.adminOk && !ADM.started) ADM.start();
+})();
