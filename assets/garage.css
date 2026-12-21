@@ -10,7 +10,8 @@ html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:
 .gr-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .gr-top h1{margin:0;font-size:30px}
 /* car switcher */
-.gr-cars{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.gr-cars{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none}
+.gr-cars::-webkit-scrollbar{display:none}
 .gr-cars button{display:flex;align-items:center;gap:9px;flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:700;font-size:15px;padding:6px 14px 6px 6px;border-radius:14px;cursor:pointer}
 .gr-cars button:hover{border-color:var(--accent)}
 .gr-cars button.on{border-color:var(--accent);background:var(--card2)}
