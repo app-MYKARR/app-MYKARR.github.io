@@ -49,6 +49,18 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
 .muted{color:var(--muted)}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .who{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stepc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stepc h3{margin:0 0 2px;font-size:16px}.stepc p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.stepc .btns{display:flex;gap:8px;flex-wrap:wrap}
+.confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--accent);background:var(--hero);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.confirm.show{display:flex}
+.addbox{display:none;margin-bottom:12px}.addbox.show{display:block}
+.addbox textarea{width:100%;min-height:110px;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.addbox select{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px}
+.tag.inv{background:rgba(47,191,113,.18);color:var(--green)}
+pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:2000}
 @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -81,14 +93,25 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
       <div style="display:flex;gap:8px"><button class="btn2" id="reload">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
     </div>
     <div class="stats">
-      <div class="stat hi"><b id="nNew">0</b><span>New (not downloaded)</span></div>
-      <div class="stat"><b id="nDone">0</b><span>Already downloaded</span></div>
-      <div class="stat"><b id="nAll">0</b><span>Total</span></div>
+      <div class="stat hi"><b id="nNew">0</b><span>1 · New: add to Play</span></div>
+      <div class="stat hi"><b id="nWait">0</b><span>2 · In Play: email them</span></div>
+      <div class="stat"><b id="nInv">0</b><span>3 · Invited</span></div>
       <div class="stat"><b id="nWeek">0</b><span>Last 7 days</span></div>
     </div>
+    <div class="steps">
+      <div class="stepc"><h3>1 · Add them to Google Play</h3><p>Download the CSV, then Play Console → Closed testing → Testers → your list → Upload CSV → Save.</p>
+        <div class="btns"><button class="btn1" id="dlNew">⬇ Download new as CSV</button></div></div>
+      <div class="stepc"><h3>2 · Email them the link</h3><p>Google doesn't email testers. Opens Gmail with everyone in BCC and the text ready, in their language.</p>
+        <div class="btns" id="mailBtns"></div></div>
+    </div>
+    <div class="confirm" id="confirm"><span id="confirmText"></span><button class="btn1" id="confirmYes">Yes, mark as invited</button><button class="btn2" id="confirmNo">Not yet</button></div>
+    <div class="addbox card" id="addBox"><b>Add emails by hand</b> <span class="muted" style="font-size:14px">(people already in Play Console). They go straight to step 2.</span>
+      <textarea id="addText" placeholder="one@gmail.com, two@gmail.com&#10;three@gmail.com" style="margin-top:8px"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">Language: <select id="addLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
+        <button class="btn1" id="addSave">Add</button><button class="btn2" id="addCancel">Cancel</button></div></div>
     <div class="bar">
-      <button class="btn1" id="dlNew">⬇ Download new as CSV</button>
-      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="done">Downloaded</button><button data-f="all">All</button></div>
+      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="wait">To email</button><button data-f="inv">Invited</button><button data-f="all">All</button></div>
+      <button class="btn2" id="addOpen">+ Add emails</button>
       <input type="search" class="search" id="q" placeholder="Search email…">
     </div>
     <div class="sel" id="selBar"><b id="selN">0 selected</b>
@@ -96,14 +119,17 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
       <button class="btn2" id="selDl">Download CSV</button>
       <button class="btn2" id="selMark">Mark downloaded</button>
       <button class="btn2" id="selUnmark">Mark as new</button>
+      <button class="btn2" id="selInv">Mark invited</button>
+      <button class="btn2" id="selUninv">Mark not invited</button>
       <button class="btn2 danger" id="selDel">Delete</button>
     </div>
     <div class="tbl"><table>
-      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Email</th><th>Lang</th><th>From</th><th>Signed up</th><th>Downloaded</th></tr></thead>
+      <thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>Email</th><th>Lang</th><th>From</th><th>Signed up</th><th>Added to Play</th><th>Invited</th></tr></thead>
       <tbody id="rows"></tbody>
     </table><div class="empty" id="empty" style="display:none">Nothing here.</div></div>
     <p class="muted" style="font-size:14px;margin-top:14px">⚠ = not a Gmail address. Google Play only accepts Google accounts, so those may not get into the test.
-      In Play Console: Testing → Closed testing → Testers → your email list → Upload CSV.</p>
+      Wait a few minutes after saving in Play Console before sending the email.</p>
+    <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">The invite email (LV / EN / RU)</summary><div id="mailPreview"></div></details>
   </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -153,19 +179,22 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
   }
   const visible = () => {
     const q = $('q').value.trim().toLowerCase();
-    return rows.filter((r) => (filter === 'all' || (filter === 'new' ? !r.exported_at : !!r.exported_at)) && (!q || r.email.includes(q)));
+    const st = (r) => !r.exported_at ? 'new' : !r.invited_at ? 'wait' : 'inv';
+    return rows.filter((r) => (filter === 'all' || st(r) === filter) && (!q || r.email.includes(q)));
   };
   function draw() {
     const nNew = rows.filter((r) => !r.exported_at).length;
-    $('nNew').textContent = nNew; $('nDone').textContent = rows.length - nNew; $('nAll').textContent = rows.length;
+    const wait = rows.filter((r) => r.exported_at && !r.invited_at);
+    $('nNew').textContent = nNew; $('nWait').textContent = wait.length; $('nInv').textContent = rows.filter((r) => r.invited_at).length;
+    drawMail(wait);
     $('nWeek').textContent = rows.filter((r) => Date.now() - new Date(r.created_at) < 7 * 864e5).length;
     $('dlNew').textContent = '⬇ Download ' + nNew + ' new as CSV'; $('dlNew').disabled = !nNew;
     const v = visible();
     $('rows').innerHTML = v.map((r) => '<tr class="' + (r.exported_at ? '' : 'new') + '">' +
       '<td><input type="checkbox" data-id="' + r.id + '"' + (picked.has(r.id) ? ' checked' : '') + '></td>' +
-      '<td>' + esc(r.email) + (r.exported_at ? '' : '<span class="tag new">NEW</span>') + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
+      '<td>' + esc(r.email) + (r.exported_at ? '' : '<span class="tag new">NEW</span>') + (r.invited_at ? '<span class="tag inv">✓ invited</span>' : '') + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
       '<td>' + esc((r.lang || '').toUpperCase() || '—') + '</td><td class="muted">' + esc(r.source || '—') + '</td>' +
-      '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td></tr>').join('');
+      '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td><td class="muted">' + fmt(r.invited_at) + '</td></tr>').join('');
     $('empty').style.display = v.length ? 'none' : 'block';
     $('all').checked = v.length > 0 && v.every((r) => picked.has(r.id));
     drawSel();
@@ -216,6 +245,82 @@ td input,th input{width:17px;height:17px;accent-color:var(--accent);vertical-ali
     try { await navigator.clipboard.writeText(selected().map((r) => r.email).join(', ')); toast('Copied ' + picked.size + ' emails (not marked as downloaded)'); }
     catch (_) { toast('Copy failed'); }
   });
+  async function markInv(ids, yes) {
+    const { error } = await sb.rpc('admin_mark_testers_invited', { p_ids: ids, p_invited: yes });
+    if (error) { toast('Error: ' + error.message); return false; }
+    return true;
+  }
+  $('selInv').addEventListener('click', async () => { if (await markInv([...picked], true)) { toast('Marked as invited'); load(); } });
+  $('selUninv').addEventListener('click', async () => { if (await markInv([...picked], false)) { toast('Marked as not invited'); load(); } });
+
+  // ---- step 2: the invite email, opened in Gmail with everyone in BCC
+  const OPTIN = 'https://play.google.com/apps/testing/com.mykarr.app';
+  const STORE = 'https://play.google.com/store/apps/details?id=com.mykarr.app';
+  const MAIL = {
+    lv: { su: 'Tu esi iekšā: MYKARR tests Google Play', body:
+'Sveiki!\n\nPaldies, ka pieteicies testēt MYKARR. Tavs Google konts ir pievienots testam, tāpēc vari lietotni uzinstalēt jau tagad:\n\n' +
+'1. Telefonā atver šo saiti un nospied "Kļūt par testētāju" (Become a tester):\n' + OPTIN + '\n\n' +
+'2. Tad instalē MYKARR no Google Play:\n' + STORE + '\n\n' +
+'Ja Google Play saka, ka lietotne nav pieejama, pārbaudi, vai telefonā esi pierakstījies ar to pašu Google kontu, ar kuru pieteicies, un pamēģini vēlreiz pēc pāris minūtēm.\n\n' +
+'Viens lūgums: paliec testā un patur lietotni telefonā vismaz 14 dienas. Tā Google ļauj MYKARR iznākt visiem.\n\n' +
+'Ko labot vai uzlabot? Raksti šeit: https://app-mykarr.github.io/feedback\nVai nāc uz Discord: https://discord.gg/vzVGD6CJgU\n\nPaldies!\nRalfs, MYKARR' },
+    en: { su: 'You\'re in: the MYKARR test on Google Play', body:
+'Hi!\n\nThanks for signing up to test MYKARR. Your Google account has been added to the test, so you can install the app right now:\n\n' +
+'1. On your phone, open this link and tap "Become a tester":\n' + OPTIN + '\n\n' +
+'2. Then install MYKARR from Google Play:\n' + STORE + '\n\n' +
+'If Google Play says the app isn\'t available, check that your phone is signed in with the same Google account you signed up with, and try again in a few minutes.\n\n' +
+'One favour: please stay in the test and keep the app on your phone for at least 14 days. That\'s what lets Google release MYKARR to everyone.\n\n' +
+'Something to fix or improve? Tell me here: https://app-mykarr.github.io/feedback\nOr join us on Discord: https://discord.gg/vzVGD6CJgU\n\nThanks!\nRalfs, MYKARR' },
+    ru: { su: 'Ты в тесте: MYKARR в Google Play', body:
+'Привет!\n\nСпасибо, что записался тестировать MYKARR. Твой аккаунт Google добавлен в тест, так что приложение можно установить уже сейчас:\n\n' +
+'1. Открой эту ссылку в телефоне и нажми «Стать тестировщиком» (Become a tester):\n' + OPTIN + '\n\n' +
+'2. Затем установи MYKARR из Google Play:\n' + STORE + '\n\n' +
+'Если Google Play пишет, что приложение недоступно, проверь, что в телефоне выбран тот же аккаунт Google, с которым ты записался, и попробуй снова через пару минут.\n\n' +
+'Одна просьба: оставайся в тесте и не удаляй приложение хотя бы 14 дней. Только так Google разрешит выпустить MYKARR для всех.\n\n' +
+'Что исправить или улучшить? Пиши сюда: https://app-mykarr.github.io/feedback\nИли заходи в Discord: https://discord.gg/vzVGD6CJgU\n\nСпасибо!\nРалфс, MYKARR' },
+  };
+  const BATCH = 40;
+  let pending = null;
+  function drawMail(wait) {
+    const box = $('mailBtns'); box.innerHTML = '';
+    ['lv', 'en', 'ru'].forEach((l) => {
+      const list = wait.filter((r) => (MAIL[r.lang] ? r.lang : 'en') === l);
+      for (let i = 0; i < list.length; i += BATCH) {
+        const part = list.slice(i, i + BATCH);
+        const b = document.createElement('button'); b.className = 'btn1';
+        b.textContent = '✉ ' + l.toUpperCase() + ' (' + part.length + ')' + (list.length > BATCH ? ' · ' + (i / BATCH + 1) : '');
+        b.onclick = () => openGmail(l, part); box.appendChild(b);
+      }
+    });
+    if (!box.children.length) box.innerHTML = '<span class="muted" style="font-size:14px">Nobody waiting for an email.</span>';
+    $('mailPreview').innerHTML = ['lv', 'en', 'ru'].map((l) => '<p style="margin:12px 0 0"><b>' + l.toUpperCase() + ' · ' + esc(MAIL[l].su) + '</b></p><pre class="mail">' + esc(MAIL[l].body) + '</pre>').join('');
+  }
+  function openGmail(l, list) {
+    const u = 'https://mail.google.com/mail/?view=cm&fs=1&bcc=' + encodeURIComponent(list.map((r) => r.email).join(',')) +
+      '&su=' + encodeURIComponent(MAIL[l].su) + '&body=' + encodeURIComponent(MAIL[l].body);
+    window.open(u, '_blank');
+    pending = list.map((r) => r.id);
+    $('confirmText').textContent = 'Sent the ' + l.toUpperCase() + ' email to ' + list.length + ' people?';
+    $('confirm').classList.add('show');
+  }
+  $('confirmYes').addEventListener('click', async () => {
+    if (pending && await markInv(pending, true)) toast(pending.length + ' marked as invited');
+    pending = null; $('confirm').classList.remove('show'); load();
+  });
+  $('confirmNo').addEventListener('click', () => { pending = null; $('confirm').classList.remove('show'); });
+
+  // ---- add emails by hand
+  $('addOpen').addEventListener('click', () => { $('addBox').classList.add('show'); $('addText').focus(); });
+  $('addCancel').addEventListener('click', () => $('addBox').classList.remove('show'));
+  $('addSave').addEventListener('click', async () => {
+    const emails = $('addText').value.split(/[\s,;]+/).filter((e) => e.includes('@'));
+    if (!emails.length) { toast('No emails found'); return; }
+    const { data, error } = await sb.rpc('admin_add_tester_signups', { p_emails: emails, p_lang: $('addLang').value });
+    if (error) { toast('Error: ' + error.message); return; }
+    toast(data + ' added' + (emails.length - data ? ', ' + (emails.length - data) + ' already on the list or not valid' : ''));
+    $('addText').value = ''; $('addBox').classList.remove('show'); load();
+  });
+
   $('selMark').addEventListener('click', async () => { if (await mark([...picked], true)) { toast('Marked as downloaded'); load(); } });
   $('selUnmark').addEventListener('click', async () => { if (await mark([...picked], false)) { toast('Marked as new'); load(); } });
   $('selDel').addEventListener('click', async () => {
