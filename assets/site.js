@@ -170,7 +170,27 @@
     });
   }
 
+  // ---- visitor counter (supabase/site_visits.sql): one call per page open, no cookies;
+  // the server keeps only a daily fingerprint, never the IP address. Not on the admin page or local copies.
+  function countVisit() {
+    try {
+      if (!/^https:$/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+      if (navigator.webdriver) return;
+      let page = location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '').toLowerCase() || 'home';
+      if (page === 'index') page = 'home';
+      if (page === 'admin') return;
+      const code = new URLSearchParams(location.search).get('ref');
+      fetch(MK.supabaseUrl + '/rest/v1/rpc/track_visit', {
+        method: 'POST', keepalive: true,
+        headers: { apikey: MK.supabaseKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_page: page, p_ref: document.referrer || null, p_code: code || null,
+          p_lang: store.get('lang') || 'lv', p_mobile: matchMedia('(max-width: 760px)').matches }),
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    countVisit();
     addAccountButton();
     setupDrawer();
     setupLangs();

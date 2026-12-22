@@ -174,7 +174,48 @@
     ];
     const wrap = $('stCharts');
     charts.forEach(([title, key, line]) => wrap.appendChild(chart(title, data, key, line)));
+    siteStats(body);
   };
+
+  // ---- website visitors (supabase/site_visits.sql): who opened which page, and from where
+  const HOST_NAMES = { 'facebook.com': 'Facebook', 'instagram.com': 'Instagram', 'google.com': 'Google', 'google.lv': 'Google',
+    'discord.com': 'Discord', 'tiktok.com': 'TikTok', 'reddit.com': 'Reddit', 't.co': 'X / Twitter', 'x.com': 'X / Twitter',
+    'play.google.com': 'Google Play', 'mail.google.com': 'Gmail', 'bing.com': 'Bing', 'duckduckgo.com': 'DuckDuckGo', 'youtube.com': 'YouTube' };
+  const PAGE_NAMES = { home: 'Home', map: 'Map', join: 'Join (Beta)', garage: 'Garage', profile: 'Profile', testeri: 'For testers',
+    feedback: 'Feedback', privacy: 'Privacy policy', terms: 'Terms', 'delete-account': 'Delete account' };
+  async function siteStats(body) {
+    const box = document.createElement('div');
+    box.className = 'site-stats';
+    box.innerHTML = '<h2 class="sec-h">🌐 Website visitors</h2><div class="loading">Loading…</div>';
+    body.appendChild(box);
+    let v;
+    try { v = await rpc('admin_site_stats', { p_days: statDays }); }
+    catch (e) {
+      box.innerHTML = '<h2 class="sec-h">🌐 Website visitors</h2><div class="none">Not counting yet. Run <b>supabase/site_visits.sql</b> in Supabase → SQL Editor.</div>';
+      return;
+    }
+    const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+    const table = (head, rows) => rows.length ? `<table class="mini"><thead><tr>${head.map((h, i) => `<th${i ? ' class="r"' : ''}>${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="r"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>';
+    const maxSrc = Math.max(1, ...v.sources.map((x) => x.visitors));
+    box.innerHTML = `<h2 class="sec-h">🌐 Website visitors</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">One person = one visitor a day, however often they reload. No cookies, no IP addresses kept. Bots are skipped. Your own visits count too.</p>
+      <div class="tiles">
+        <div class="tile"><b>${v.visitors}</b><span>Visitors</span><em>${statDays} days</em></div>
+        <div class="tile"><b>${v.views}</b><span>Page views</span><em>⌀ ${v.visitors ? (v.views / v.visitors).toFixed(1) : 0} per visit</em></div>
+        <div class="tile"><b>${pct(v.mobile, v.visitors)}%</b><span>On a phone</span><em>${Object.entries(v.langs).sort((a, b) => b[1] - a[1]).map(([l, n]) => l.toUpperCase() + ' ' + n).join(' · ')}</em></div>
+        <div class="tile"><b>${v.signups}</b><span>Tester sign-ups</span><em>${v.join_visitors} opened Join · ${pct(v.signups, v.join_visitors)}% signed up</em></div>
+      </div>
+      <div class="charts" id="siteCharts"></div>
+      <div class="site-grid">
+        <div class="card"><h3>Pages</h3>${table(['Page', 'Visitors', 'Views'], v.pages.map((p) => [esc(PAGE_NAMES[p.page] || p.page), p.visitors, p.views]))}</div>
+        <div class="card"><h3>Where they came from</h3>${v.sources.length ? v.sources.map((x) => `<div class="src"><span>${esc(x.host ? (HOST_NAMES[x.host] || x.host) : 'Direct (typed, bookmark or app)')}</span><b>${x.visitors}</b><i style="width:${x.visitors / maxSrc * 100}%"></i></div>`).join('') : '<div class="none" style="padding:14px">Nothing yet.</div>'}</div>
+        <div class="card"><h3>Your ?ref= links</h3>${table(['Link', 'Visitors', 'Sign-ups'], v.codes.map((c) => ['<code>?ref=' + esc(c.code) + '</code>', c.visitors, c.signups]))}
+          <p class="muted" style="font-size:13px;margin:10px 0 0">Add <code>?ref=something</code> to any link you share (e.g. <code>app-mykarr.github.io/join?ref=fb1</code>) to see what each post or ad brings.</p></div>
+      </div>`;
+    box.querySelector('#siteCharts').appendChild(chart('Visitors per day', v.days, 'visitors'));
+    box.querySelector('#siteCharts').appendChild(chart('Page views per day', v.days, 'views'));
+  }
 
   /// One series, one colour: bars per day (or a line for a running total), hover for the day.
   function chart(title, data, key, line) {

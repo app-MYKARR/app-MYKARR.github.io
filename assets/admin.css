@@ -84,3 +84,17 @@
 .ann.warning{background:rgba(240,140,42,.14);border-color:rgba(240,140,42,.5)}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.f .two{grid-template-columns:1fr}}
 .tab h2{letter-spacing:0}
+
+/* website visitors (Stats tab) */
+.site-stats{margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.sec-h{font-size:22px;margin:0 0 6px}
+.site-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}
+.site-grid .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.site-grid h3{margin:0 0 10px;font-size:15px}
+.mini{width:100%;border-collapse:collapse;font-size:14px}
+.mini th{text-align:left;color:var(--muted);font-weight:700;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.mini td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.mini .r{text-align:right;font-variant-numeric:tabular-nums}
+.src{position:relative;display:flex;justify-content:space-between;padding:7px 10px;margin-bottom:6px;border-radius:9px;overflow:hidden;font-size:14px}
+.src span,.src b{position:relative;z-index:1}
+.src i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 20%,transparent);border-radius:9px}
