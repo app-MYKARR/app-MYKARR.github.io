@@ -115,26 +115,26 @@
   // ---- phone menu: ☰ opens a panel with MYKARR on top and every menu item under it
   function setupDrawer() {
     const inner = document.querySelector('.top .in'), nav = document.querySelector('.top .nav');
-    if (!inner || !nav || document.querySelector('.drawer')) return;
+    if (!inner || !nav || document.querySelector('.mnav')) return;
     const btn = document.createElement('button');
     btn.className = 'iconbtn menubtn'; btn.type = 'button'; btn.dataset.menuOpen = '';
     btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
     inner.insertBefore(btn, inner.firstChild);
     const dr = document.createElement('div');
-    dr.className = 'drawer'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true');
+    dr.className = 'mnav'; dr.setAttribute('role', 'dialog'); dr.setAttribute('aria-modal', 'true');
     const links = [...nav.querySelectorAll('a')].map((a) => a.cloneNode(true));
     const acct = document.querySelector('[data-account]');
     const extra = [['testeri', 'testers', 'Testētājiem']];
     const social = [...document.querySelectorAll('.top .social a')].map((a) => { const c = a.cloneNode(true); c.className = 'dsocial'; c.insertAdjacentHTML('beforeend', '<span>' + (c.getAttribute('aria-label') || '') + '</span>'); return c; });
-    dr.innerHTML = '<div class="drawer-panel"><div class="drawer-head"><a class="logo" href="/" aria-label="MYKARR">MY<span>KARR</span></a><button class="iconbtn" type="button" data-menu-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><nav class="drawer-nav"></nav><div class="drawer-foot"></div></div>';
-    const dn = dr.querySelector('.drawer-nav'), df = dr.querySelector('.drawer-foot');
+    dr.innerHTML = '<div class="mnav-panel"><div class="mnav-head"><a class="logo" href="/" aria-label="MYKARR">MY<span>KARR</span></a><button class="iconbtn" type="button" data-menu-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><nav class="mnav-nav"></nav><div class="mnav-foot"></div></div>';
+    const dn = dr.querySelector('.mnav-nav'), df = dr.querySelector('.mnav-foot');
     links.forEach((a) => dn.appendChild(a));
     extra.forEach(([href, key, text]) => { if (dn.querySelector('[href="' + href + '"]')) return; const a = document.createElement('a'); a.href = href; a.dataset.s = key; a.textContent = text; if (location.pathname.replace(/\.html$/, '').endsWith('/' + href)) a.className = 'on'; dn.appendChild(a); });
     if (acct) { const a = acct.cloneNode(true); a.removeAttribute('data-account'); a.dataset.accountCopy = ''; a.className = 'acctbtn wide' + (acct.classList.contains('here') ? ' here' : ''); df.appendChild(a); }
-    if (social.length) { const row = document.createElement('div'); row.className = 'drawer-social'; social.forEach((c) => row.appendChild(c)); df.appendChild(row); }
+    if (social.length) { const row = document.createElement('div'); row.className = 'mnav-social'; social.forEach((c) => row.appendChild(c)); df.appendChild(row); }
     document.body.appendChild(dr);
-    const open = (v) => { dr.classList.toggle('open', v); document.documentElement.classList.toggle('drawer-on', v); btn.setAttribute('aria-expanded', v); if (v) dr.querySelector('[data-menu-close]').focus(); };
+    const open = (v) => { dr.classList.toggle('open', v); document.documentElement.classList.toggle('mnav-on', v); btn.setAttribute('aria-expanded', v); if (v) dr.querySelector('[data-menu-close]').focus(); };
     btn.addEventListener('click', () => open(true));
     dr.addEventListener('click', (e) => { if (e.target === dr || e.target.closest('[data-menu-close]') || e.target.closest('a')) open(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dr.classList.contains('open')) { open(false); btn.focus(); } });
