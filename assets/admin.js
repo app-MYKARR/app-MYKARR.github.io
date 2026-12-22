@@ -16,6 +16,9 @@
     const t = String(e && e.message || e);
     if (t.includes('not_admin')) return 'This account isn\'t an admin.';
     if (t.includes('is_admin')) return 'Admin accounts can only be changed in Supabase.';
+    if (t.includes('own_report')) return 'That\'s your own price: it\'s confirmed already.';
+    if (t.includes('already_confirmed')) return 'You\'ve confirmed it already.';
+    if (t.includes('admin_confirm_report') || t.includes('admin_my_confirmations')) return 'Run supabase/admin_confirm_price.sql in Supabase first.';
     return 'Error: ' + t;
   };
   async function act(fn, done) {
@@ -436,22 +439,26 @@
   }
 
   // ================================================================== PRICES
-  let priceMode = 'suspicious';
+  let priceMode = 'confirm';
   loaders.prices = async function () {
     const el = $('tab-prices');
-    el.innerHTML = `<div class="row"><div class="seg" id="prMode">${[['suspicious', 'Suspicious'], ['recent', 'Recent'], ['hidden', 'Hidden']].map(([m, l]) => `<button data-m="${m}" class="${m === priceMode ? 'on' : ''}">${l}</button>`).join('')}</div>
+    el.innerHTML = `<div class="row"><div class="seg" id="prMode">${[['confirm', '✓ To confirm'], ['suspicious', 'Suspicious'], ['recent', 'Recent'], ['hidden', 'Hidden']].map(([m, l]) => `<button data-m="${m}" class="${m === priceMode ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="btn1" id="prSet">✎ Set a price</button>
-      <span class="muted" style="font-size:14px">Suspicious = last 14 days, contradicted or 10+ cents from the usual price.</span></div><div id="prList"></div>`;
+      <span class="muted" style="font-size:14px">${priceMode === 'confirm' ? 'Recent prices nobody has backed up yet. ✓ Confirm = your 👍: the price shows as confirmed on the map.' : 'Suspicious = last 14 days, contradicted or 10+ cents from the usual price.'}</span></div><div id="prList"></div>`;
     $('prMode').onclick = (e) => { const b = e.target.closest('button'); if (b) { priceMode = b.dataset.m; loaders.prices(); } };
     $('prSet').onclick = setPrice;
     const list = $('prList'); loading(list);
     let rows;
-    try { await loadNames(); rows = await rpc('admin_price_feed', { p_mode: priceMode }); } catch (e) { failed(list, e); return; }
+    try { await loadNames(); rows = await rpc('admin_price_feed', { p_mode: priceMode === 'confirm' ? 'recent' : priceMode }); } catch (e) { failed(list, e); return; }
+    if (priceMode === 'confirm') rows = rows.filter((r) => !r.backed && !r.by_trusted && !r.contradicted);
     reportList(list, rows, () => { loaders.prices(); overview(); }, true);
   };
 
-  function reportList(el, rows, reload, showWho) {
+  async function reportList(el, rows, reload, showWho) {
     if (!rows.length) { el.innerHTML = '<div class="none">No reports.</div>'; return; }
+    // which ones this admin already confirmed (✓ Confirm / ↩ Undo)
+    let mine = new Set();
+    try { mine = new Set((await rpc('admin_my_confirmations', { p_ids: rows.filter((r) => !r.hidden_at).map((r) => r.id) }) || []).map(Number)); } catch (_) {}
     el.innerHTML = '<div class="list">' + rows.map((r, i) => {
       const hidden = !!r.hidden_at;
       const diff = r.typical == null ? null : Number(r.price) - Number(r.typical);
@@ -465,9 +472,19 @@
         <div class="t">${Number(r.price).toFixed(3)} € · ${esc(names.station(r.station_id))}</div>
         <div class="s">${showWho ? `<a href="#" data-who="${r.user_id}">${esc(who(r))}</a> · ` : ''}${when(r.created_at)}${diff != null ? ' · usual ' + Number(r.typical).toFixed(3) + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + ')' : ''}</div>
         <div>${tags.join('')}</div></div>
-        <div class="acts"><a class="btn3" href="map?s=${encodeURIComponent(r.station_id)}" target="_blank" rel="noopener">Map</a><button class="btn2 btnsm" data-i="${i}">${hidden ? '↩ Restore' : '🙈 Hide'}</button></div></div>`;
+        <div class="acts"><a class="btn3" href="map?s=${encodeURIComponent(r.station_id)}" target="_blank" rel="noopener">Map</a>${hidden ? '' : mine.has(Number(r.id))
+          ? `<button class="btn2 btnsm" data-unc="${i}" title="Take your confirmation back">↩ Unconfirm</button>`
+          : (r.by_trusted || r.backed ? '' : `<button class="btn1 btnsm" data-conf="${i}">✓ Confirm</button>`)}<button class="btn2 btnsm" data-i="${i}">${hidden ? '↩ Restore' : '🙈 Hide'}</button></div></div>`;
     }).join('') + '</div>';
     el.querySelectorAll('[data-who]').forEach((a) => a.onclick = (e) => { e.preventDefault(); if (a.dataset.who !== 'null') openUser(a.dataset.who); });
+    el.querySelectorAll('button[data-conf]').forEach((b) => b.onclick = async () => {
+      const r = rows[+b.dataset.conf]; b.disabled = true;
+      if (await act(() => rpc('admin_confirm_report', { p_id: r.id }), 'Confirmed: it shows on the map as a confirmed price')) reload(); else b.disabled = false;
+    });
+    el.querySelectorAll('button[data-unc]').forEach((b) => b.onclick = async () => {
+      const r = rows[+b.dataset.unc]; b.disabled = true;
+      if (await act(() => rpc('admin_unconfirm_report', { p_id: r.id }), 'Confirmation taken back')) reload(); else b.disabled = false;
+    });
     el.querySelectorAll('button[data-i]').forEach((b) => b.onclick = async () => {
       const r = rows[+b.dataset.i];
       if (r.hidden_at) { if (await act(() => rpc('admin_restore_report', { p_id: r.id }), 'Restored')) reload(); return; }
