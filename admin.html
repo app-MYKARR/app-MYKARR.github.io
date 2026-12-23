@@ -35,6 +35,7 @@ button:disabled{opacity:.45;cursor:default}
 .seg button{border:0;background:var(--card);color:var(--muted);font:inherit;font-weight:700;padding:9px 13px;cursor:pointer}
 .seg button.on{background:var(--accent);color:var(--on-accent)}
 .bar .search{flex:1;min-width:180px}
+.tag.rem{background:color-mix(in srgb,#f5a524 18%,transparent);color:#f5a524}
 .sel{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:12px}
 .sel.show{display:flex}
 .sel b{margin-right:4px}
@@ -255,7 +256,9 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   let appStatus = new Map(), statusOk = false;
   // "In app" = their account was made or used AFTER we added them (an old beta-APK account alone doesn't count:
   // they may never have installed the Google Play version)
-  const since = (r) => new Date(r.invited_at || r.exported_at || r.created_at).getTime() - 3600e3;
+  const firstInv = (r) => r.first_invited_at || r.invited_at;   // the first invite (reminders don't move it)
+  const since = (r) => new Date(firstInv(r) || r.exported_at || r.created_at).getTime() - 3600e3;
+  const daysAgo = (d) => (Date.now() - new Date(d)) / 864e5;
   const inApp = (r) => {
     const x = appStatus.get(r.id); if (!x || !x.has_account) return false;
     const t = Math.max(x.joined_at ? new Date(x.joined_at).getTime() : 0, x.last_active ? new Date(x.last_active).getTime() : 0);
@@ -266,8 +269,11 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   let REMIND_AFTER_DAYS = 2;
   try { REMIND_AFTER_DAYS = +localStorage.getItem('mk_remind_days') || 2; } catch (_) {}
   // old beta-APK users are left out here: they get the 👋 Welcome back email from 💤 Old users instead
-  const remindable = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r) && Date.now() - new Date(r.invited_at) > REMIND_AFTER_DAYS * 864e5;
-  const tooNew = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r) && !remindable(r);
+  // …and not reminded in that same window, so nobody gets two reminders close together
+  const remindedRecently = (r) => r.reminded_at && daysAgo(r.reminded_at) < REMIND_AFTER_DAYS;
+  const remindable = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r)
+    && daysAgo(firstInv(r)) > REMIND_AFTER_DAYS && !remindedRecently(r);
+  const tooNew = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r) && !remindedRecently(r) && !remindable(r);
   const ago = (d) => { if (!d) return ''; const days = Math.floor((Date.now() - new Date(d)) / 864e5); return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'; };
   window.ADM = { sb, toast, esc, reloadTesters: () => load() };
   const visible = () => {
@@ -291,16 +297,20 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     $('remindAll').textContent = '🔔 Remind all ' + rows.filter(remindable).length;
     $('remindAll').disabled = !rows.filter(remindable).length;
     const olds = rows.filter((r) => r.platform !== 'ios' && r.invited_at && statusOk && oldAccount(r)).length;
+    const remd = rows.filter((r) => r.platform !== 'ios' && statusOk && !inApp(r) && remindedRecently(r)).length;
     $('remindNote').textContent = [fresh ? fresh + ' invited more recently are left out for now' : '',
+      remd ? remd + ' already reminded in the last ' + REMIND_AFTER_DAYS + (REMIND_AFTER_DAYS === 1 ? ' day' : ' days') : '',
       olds ? olds + ' with an old APK account → 💤 Old users' : ''].filter(Boolean).join(' · ');
     $('dlNew').textContent = '⬇ Download ' + nNew + ' new as CSV'; $('dlNew').disabled = !nNew;
     const v = visible();
     $('rows').innerHTML = v.map((r) => '<tr class="' + (r.exported_at ? '' : 'new') + '">' +
       '<td><input type="checkbox" data-id="' + r.id + '"' + (picked.has(r.id) ? ' checked' : '') + '></td>' +
-      '<td>' + esc(r.email) + (r.exported_at || r.platform === 'ios' ? '' : '<span class="tag new">NEW</span>') + (r.invited_at ? '<span class="tag inv">✓ invited</span>' : '') + (GOOGLE.test(r.email) || r.platform === 'ios' ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
+      '<td>' + esc(r.email) + (r.exported_at || r.platform === 'ios' ? '' : '<span class="tag new">NEW</span>') + (r.invited_at ? '<span class="tag inv">✓ invited</span>' : '') +
+        (r.reminders ? '<span class="tag rem" title="Last reminder: ' + fmt(r.reminded_at) + '">🔔 ' + (r.reminders > 1 ? r.reminders + '× · ' : '') + ago(r.reminded_at) + '</span>' : '') +
+        (r.welcomed_at ? '<span class="tag rem" title="Welcome back email: ' + fmt(r.welcomed_at) + '">👋 ' + ago(r.welcomed_at) + '</span>' : '') + (GOOGLE.test(r.email) || r.platform === 'ios' ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td>' +
       '<td>' + (r.platform === 'ios' ? '<span class="tag" style="background:var(--card2)">🍎 iPhone</span>' : '<span class="muted">📱 Android</span>') + '</td>' +
       '<td>' + esc((r.lang || '').toUpperCase() || '—') + '</td><td class="muted">' + esc(r.source || '—') + '</td>' +
-      '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td><td class="muted">' + fmt(r.invited_at) + '</td>' +
+      '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td><td class="muted">' + fmt(firstInv(r)) + '</td>' +
       '<td>' + (!statusOk ? '<span class="muted">—</span>' : inApp(r)
         ? '<span class="tag inv" title="Account made ' + fmt(appStatus.get(r.id).joined_at) + '">✓ in app</span> <span class="muted" style="font-size:13px">' + (appStatus.get(r.id).last_active ? 'active ' + ago(appStatus.get(r.id).last_active) : '') + '</span>'
         : oldAccount(r) ? '<span class="muted" title="Has an account from before (old beta APK?), but hasn\'t used MYKARR since being invited">💤 old account · ' + (appStatus.get(r.id).last_active ? ago(appStatus.get(r.id).last_active) : 'never') + '</span>'
@@ -341,7 +351,8 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     $('oldRows').innerHTML = oldRows.map((r) => '<tr><td><input type="checkbox" data-uid="' + r.user_id + '"></td>' +
       '<td>' + esc(r.email) + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td><td>' + esc(r.nickname || '—') + '</td>' +
       '<td class="muted">' + fmt(r.created_at) + '</td><td>' + (r.last_active ? ago(r.last_active) : '<span class="muted">never</span>') + '</td>' +
-      '<td>' + (r.on_list ? '<span class="tag inv">' + esc(LIST_STATUS[r.list_status] || 'on list') + '</span>' : '<span class="muted">not on list</span>') + '</td></tr>').join('');
+      '<td>' + (r.on_list ? '<span class="tag inv">' + esc(LIST_STATUS[r.list_status] || 'on list') + '</span>' : '<span class="muted">not on list</span>') +
+      (() => { const t = rows.find((x) => x.email.toLowerCase() === r.email.toLowerCase()); return t && t.welcomed_at ? ' <span class="tag rem" title="' + fmt(t.welcomed_at) + '">👋 sent ' + ago(t.welcomed_at) + '</span>' : ''; })() + '</td></tr>').join('');
     $('oldEmpty').style.display = oldRows.length ? 'none' : 'block';
     $('oldAll').checked = false;
   }
@@ -616,6 +627,12 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     if (error && error.context && error.context.json) { try { err = (await error.context.json()).error || err; } catch (_) {} }
     if (err) { m.className = 'msg err'; m.textContent = 'Not sent: ' + err; $('smSend').disabled = false; $('smSend').textContent = 'Try again'; return; }
     const f = data.failed || [];
+    if (mailKind !== 'invite' && data.sent) {
+      const bad = new Set(f.map((x) => x.email));
+      const ok = sending.filter((r) => !bad.has(r.email)).map((r) => r.id);
+      const { error: rErr } = await sb.rpc('admin_mark_testers_reminded', { p_ids: ok, p_kind: mailKind });
+      if (rErr) toast('Sent, but couldn\'t save the 🔔 mark: run supabase/tester_reminders.sql');
+    }
     m.className = 'msg ' + (f.length ? 'err' : 'ok');
     m.innerHTML = '✓ Sent ' + data.sent + (data.skipped ? ' · ' + data.skipped + ' skipped (already invited)' : '') +
       (f.length ? '<br>Failed: ' + f.map((x) => esc(x.email + ' (' + x.error + ')')).join('<br>') : '');
