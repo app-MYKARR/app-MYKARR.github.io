@@ -735,7 +735,7 @@
 
   // ================================================================ CAR DATA
   // supabase/app_stats.sql → admin_app_stats(days, include_mine): everyone's garages added up.
-  let carDays = 90;
+  let carDays = 30;
   let incMine = (() => { try { return localStorage.getItem('mk_include_mine') !== '0'; } catch (e) { return true; } })();
   let lastCar = null;
   const nf = (v, d) => v == null || isNaN(v) ? '—' : new Intl.NumberFormat('lv-LV', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(v);
@@ -763,11 +763,12 @@
 
   loaders.cardata = async function () {
     const el = $('tab-cardata');
-    el.innerHTML = `<div class="row">
+    el.innerHTML = `<div class="row"><div class="seg" id="cdDays">${[30, 90, 365, 0].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d === 0 ? 'All time' : d + ' days'}</button>`).join('')}</div>
       <label class="cd-sw"><input type="checkbox" id="cdMine" ${incMine ? 'checked' : ''}> Include my accounts</label>
       <span class="grow"></span><button class="btn1 btnsm" id="cdCard">📸 Social card</button></div>
-      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up. test@mykarr.com is always left out.
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up; every number follows the day buttons. test@mykarr.com is always left out.
       ${incMine ? 'Your own cars and records are counted.' : '<b>Without your accounts</b>: how other people use the app.'}</p><div id="cdBody"></div>`;
+    $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
     $('cdMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} loaders.cardata(); };
     $('cdCard').onclick = () => lastCar ? socialCard(lastCar) : toast('Still loading…');
     const body = $('cdBody'); loading(body);
@@ -780,7 +781,9 @@
     }
     lastCar = { s, places: [...nm.all.values()].filter((p) => !p._closed).length };
     const T = s.totals, F = s.fuel, C = s.cars, M = s.money, X = s.features, U = s.funnel;
-    const per = carDays === 365 ? '1 year' : carDays + ' days';
+    const ALL = carDays === 0;
+    const per = ALL ? 'all time' : carDays === 365 ? 'last year' : 'last ' + carDays + ' days';
+    const inPer = ALL ? 'all time' : 'in the ' + per;
 
     // funnel: each step as a share of all accounts, and of the step before
     const steps = [['Accounts', U.accounts], ['Added a car', U.car], ['Logged a fill-up', U.fill_up], ['Set a reminder', U.reminder], ['5+ fill-ups', U.five]];
@@ -816,27 +819,26 @@
     const cats = M.categories.map((c) => ({ name: c.cat, n: c.n, sub: c.avg ? '⌀ €' + nf(c.avg) : '' }));
     const scans = X.scans.map((m) => `<tr><td>${m.month}</td><td class="r">${m.scans}</td><td class="r">${m.people}</td></tr>`).join('');
 
-    body.innerHTML = `<h2 class="sec-h cd-h" style="margin-top:6px">📌 All time <small class="muted cd-sub">since the very first record · the day buttons don't change these</small></h2>
+    body.innerHTML = `<h2 class="sec-h cd-h" style="margin-top:6px">${ALL ? '📌 All time' : '📅 ' + per.charAt(0).toUpperCase() + per.slice(1)}
+        <small class="muted cd-sub">${ALL ? 'since the first record (' + day(s.from) + ')' : 'from ' + day(s.from) + ' to today'}</small></h2>
       <div class="tiles">
-        ${tile(nf(T.cars), 'Cars in garages', T.guest_cars ? T.guest_cars + ' from guests' : '')}
+        ${ALL ? tile(nf(T.cars_now), 'Cars in garages', T.guest_cars ? T.guest_cars + ' from guests' : '') : tile('+' + nf(T.cars), 'New cars', nf(T.cars_now) + ' in garages now')}
         ${tile(nf(T.fill_ups), 'Fill-ups logged', nf(T.litres) + ' l' + (T.kwh ? ' · ' + nf(T.kwh) + ' kWh' : ''))}
-        ${tile(nf(T.km), 'Km tracked', 'from odometer readings')}
+        ${tile(nf(T.km), 'Km driven', T.km_cars + ' cars, from odometer readings')}
         ${tile('€' + nf(T.eur), 'Costs logged', 'fuel, service, builds, tickets')}</div>
       <div class="tiles">
         ${tile(nf(T.services), 'Services logged', nf(T.records) + ' records in all')}
-        ${tile(nf(T.reminders), 'Reminders', nf(X.cars_with_reminders) + ' cars have one')}
+        ${tile(nf(T.reminders), ALL ? 'Reminders' : 'Reminders set', nf(X.cars_with_reminders) + ' cars')}
         ${tile(nf(T.price_reports + T.confirmations), 'Prices shared', nf(T.price_reports) + ' reports · 👍 ' + nf(T.confirmations))}
         ${tile(nf(T.ratings), 'Places rated', nf(lastCar.places) + ' places on the map')}</div>
 
       <h2 class="sec-h cd-h">🚦 Do people get started?</h2>
-      <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">Registered accounts only (guests left out). Each line is a share of all accounts; the steps don't have to happen in this order
+      <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">${ALL ? 'All registered accounts' : 'Accounts made ' + inPer + ' (' + nf(T.accounts_now) + ' in all)'}, and what they have done since. Guests left out. Each line is a share of those accounts; the steps don't have to happen in this order
         (people can set a reminder without logging fuel). A shared car counts for both people.</p></div>
 
-      <div class="cd-period"><h2 class="sec-h">📅 Chosen period</h2><div class="seg" id="cdDays">${[30, 90, 365].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
-        <small class="muted cd-sub">everything below follows these buttons, except “Cars · all time”</small></div>
       <div class="charts" id="cdCharts"></div>
 
-      <h2 class="sec-h cd-h">⛽ Fuel · ${per}</h2>
+      <h2 class="sec-h cd-h">⛽ Fuel</h2>
       <div class="tiles">
         ${tile(nf(F.fill_ups), 'Fill-ups', F.fill_ups_new ? Math.round(F.with_station / F.fill_ups_new * 100) + '% exact station · ' + Math.round(F.with_grade / F.fill_ups_new * 100) + '% grade' : '')}
         ${tile(F.avg_litres != null ? nf(F.avg_litres, 1) + ' l' : '—', 'Average fill-up', F.avg_cost != null ? '⌀ €' + nf(F.avg_cost, 2) : '')}
@@ -848,16 +850,16 @@
         ${card('Chains used', bars(chains, { pct: true }), 'Since ' + new Date(F.fields_from + 'T12:00:00').toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit' }) + ' · from the exact station, or the name in the station field.')}
         ${card('Top stations', bars(topStations), 'Exact stations only (picked by GPS or from the list, with an address under the name). A remembered name alone, like “Viada”, can\'t share a price to the map.')}
         ${card('Consumption', C && F.consumption.length ? `<table class="mini"><thead><tr><th>Fuel</th><th class="r">Cars</th><th class="r">⌀ per 100 km</th></tr></thead><tbody>${F.consumption.map((c) => `<tr><td>${esc(FUEL_T[c.fuel] || c.fuel)}</td><td class="r">${c.cars}</td><td class="r">${nf(c.per100, 1)} ${c.fuel === 'electric' ? 'kWh' : 'l'}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Needs cars with 2+ fill-ups and odometer readings.</div>',
-          'All time, per car, from fill-ups with odometer readings. Rough: most people don\'t fill up to full, so the litres between readings don\'t match the km exactly.')}
+          'Per car, from fill-ups with odometer readings. Rough: most people don\'t fill up to full, so the litres between readings don\'t match the km exactly.')}
       </div>
       <div class="card" style="margin-top:14px"><h3>When people fill up</h3>${heatHtml}
         <p class="muted" style="font-size:13px;margin:10px 0 0">Riga time, ${per}. Hover a square for the count.${noHour ? ' ' + noHour + ' fill-ups have no time and aren\'t shown.' : ''}</p></div>
 
-      <h2 class="sec-h cd-h">🚗 Cars · all time</h2>
+      <h2 class="sec-h cd-h">🚗 Cars ${ALL ? '' : '<small class="muted cd-sub">added ' + inPer + ' (' + nf(T.cars) + ')</small>'}</h2>
       <div class="tiles">
         ${tile(C.avg_year != null ? C.avg_year : '—', 'Average year', C.avg_year ? 'about ' + (new Date().getFullYear() - C.avg_year) + ' years old' : '')}
         ${tile(C.avg_odometer != null ? nf(C.avg_odometer) + ' km' : '—', 'Average odometer')}
-        ${tile(C.km_month != null ? nf(C.km_month) + ' km' : '—', 'Driven a month', 'per car, ⌀')}
+        ${tile(C.km_month != null ? nf(C.km_month) + ' km' : '—', 'Driven a month', 'per car, ⌀, ' + per)}
         ${tile(nf(C.shared), 'Shared cars', nf(C.with_photo) + ' cars have a photo')}</div>
       <div class="site-grid">
         ${card('Makes', bars(makes, { max: 15 }))}
@@ -865,15 +867,15 @@
         ${card('Fuel type', bars(fuelTypes, { pct: true }))}
         ${card('Model year', bars(years))}
         ${card('Biggest km per car', C.top_km && C.top_km.length ? `<table class="mini"><thead><tr><th>Car</th><th class="r">First</th><th class="r">Latest</th><th class="r">Km</th></tr></thead><tbody>${C.top_km.map((c) => `<tr><td>${esc([makeName(c.make || ''), c.model, c.year].filter(Boolean).join(' ') || '?')}</td><td class="r">${nf(c.first)}</td><td class="r">${nf(c.latest)}</td><td class="r"><b>${nf(c.km)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>',
-          'Km tracked = latest odometer reading minus the first, per car. A typo (25 000 typed as 250 000) shows up here as an impossible jump.')}
+          'Km driven ' + inPer + ', per car: latest reading minus the first. When the last reading before the period is old, the km in between are shared out by days. First = the reading at the start. A typo (25 000 typed as 250 000) shows up here as an impossible jump.')}
       </div>
 
-      <h2 class="sec-h cd-h">💶 Money · ${per}</h2>
+      <h2 class="sec-h cd-h">💶 Money</h2>
       <div class="tiles">
         ${tile(M.per_car_month != null ? '€' + nf(M.per_car_month) : '—', 'Per car a month', M.cars + ' cars with costs')}
         ${tile('€' + nf(money.reduce((a, r) => a + r.n, 0)), 'Logged in total', per)}
         ${tile(nf(M.tickets), 'Tickets', M.ticket_avg ? '⌀ €' + nf(M.ticket_avg) : '')}
-        ${tile(nf(X.services_from_reminders), 'Services from reminders', 'all time')}</div>
+        ${tile(nf(X.services_from_reminders), 'Services from reminders', per)}</div>
       <div class="site-grid">
         ${card('Where the money goes', bars(money, { pct: true, fmt: (r) => '€' + nf(r.n) }))}
         ${card('Service types', bars(cats), 'Count, with the average cost.')}
@@ -884,22 +886,23 @@
         ${tile(nf(X.reminders), 'Reminders', nf(X.overdue_by_date) + ' past their date')}
         ${tile(nf(X.mods), 'Builds logged', nf(X.mods_planned) + ' planned')}
         ${tile(nf(X.shared_cars), 'Shared cars')}
-        ${tile(nf(X.scans.reduce((a, m) => a + m.scans, 0)), 'Scans · 6 months', 'limit 30 a person a month')}</div>
+        ${tile(nf(X.scans.reduce((a, m) => a + m.scans, 0)), 'Scans', 'limit 30 a person a month')}</div>
       <div class="site-grid">${card('Scans a month', scans ? `<table class="mini"><thead><tr><th>Month</th><th class="r">Scans</th><th class="r">People</th></tr></thead><tbody>${scans}</tbody></table>` : '<div class="none" style="padding:14px">No scans yet.</div>', 'Each scan costs money (AI). Watch this as people join.')}</div>`;
 
     $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
     const wrap = $('cdCharts');
-    [['Cars (total)', 'cars_total', true], ['New cars', 'new_cars'], ['Fill-ups', 'fill_ups'], ['Litres', 'litres'], ['€ logged', 'eur']]
+    const wk = s.step === 7 ? ' a week' : '';
+    [['Cars (total)', 'cars_total', true], ['New cars' + wk, 'new_cars'], ['Fill-ups' + wk, 'fill_ups'], ['Litres' + wk, 'litres'], ['€ logged' + wk, 'eur']]
       .forEach(([t, k, line]) => wrap.appendChild(chart(t, s.series, k, line)));
   };
 
   // ---- 📸 social card: a PNG with the big numbers, rounded down so they never overstate
   const SC = {
-    km: { v: (s) => s.totals.km, en: 'km tracked', lv: 'km uzskaitē' },
+    km: { v: (s) => s.totals.km, en: 'km driven', lv: 'nobraukti km' },
     eur: { v: (s) => s.totals.eur, en: 'car costs logged', lv: 'auto izdevumi uzskaitē', pre: '€' },
     fill_ups: { v: (s) => s.totals.fill_ups, en: 'fill-ups logged', lv: 'reģistrētas uzpildes' },
     litres: { v: (s) => s.totals.litres, en: 'litres of fuel', lv: 'litri degvielas' },
-    cars: { v: (s) => s.totals.cars, en: 'cars in garages', lv: 'auto garāžās' },
+    cars: { v: (s) => s.all_time ? s.totals.cars_now : s.totals.cars, en: 'cars in garages', lv: 'auto garāžās', en_p: 'new cars in garages', lv_p: 'jauni auto garāžās' },
     services: { v: (s) => s.totals.services, en: 'services logged', lv: 'reģistrētas apkopes' },
     prices: { v: (s) => s.totals.price_reports + s.totals.confirmations, en: 'fuel prices shared', lv: 'kopīgotas degvielas cenas' },
     places: { v: (s, p) => p, en: 'places on the map', lv: 'vietas kartē' },
@@ -915,11 +918,11 @@
   const scText = (key, s, places, lang) => {
     const d = SC[key], { r, plus } = roundDown(d.v(s, places));
     const num = new Intl.NumberFormat(lang === 'lv' ? 'lv-LV' : 'en-GB').format(r);
-    return { num: (d.pre || '') + num + (plus ? '+' : ''), label: d[lang] };
+    return { num: (d.pre || '') + num + (plus ? '+' : ''), label: (!s.all_time && d[lang + '_p']) || d[lang] };
   };
   function socialCard(data) {
     openModal(`<h2 style="margin:0 0 4px">📸 Social card</h2>
-      <p class="muted" style="margin:0 0 10px;font-size:14px">Numbers are all time and rounded down (38 412 → 38 000+). ${incMine ? 'Your own data is included.' : 'Your own data is left out (switch on the page).'}</p>
+      <p class="muted" style="margin:0 0 10px;font-size:14px">Numbers follow the day buttons (now: ${carDays === 0 ? 'all time' : carDays === 365 ? 'last year' : 'last ' + carDays + ' days'}) and are rounded down (38 412 → 38 000+). ${incMine ? 'Your own data is included.' : 'Your own data is left out (switch on the page).'}</p>
       <div class="sc-wrap"><div class="f"><label>Numbers (pick 2–4)</label><div class="chips" id="scNums">${Object.keys(SC).map((k) => { const t = scText(k, data.s, data.places, 'en'); return `<button data-k="${k}" class="${scPick.includes(k) ? 'on' : ''}">${t.num} ${t.label}</button>`; }).join('')}</div>
         <label>Language</label><div class="chips" id="scLang"><button data-l="lv">LV</button><button data-l="en">EN</button></div>
         <label>Size</label><div class="chips" id="scSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
@@ -975,7 +978,9 @@
     g.fillText(scLang === 'lv' ? 'skaitļos' : 'in numbers', pad, scSize === 'story' ? 300 : 260);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 32px ${F}`;
     const month = new Date().toLocaleDateString(scLang === 'lv' ? 'lv-LV' : 'en-GB', { month: 'long', year: 'numeric' });
-    g.fillText((scLang === 'lv' ? 'Latvijas autovadītāji kopā · ' : 'Drivers in Latvia, together · ') + month, pad, scSize === 'story' ? 360 : 312);
+    const span = data.s.all_time ? month
+      : scLang === 'lv' ? (carDays === 365 ? 'pēdējā gadā' : 'pēdējās ' + carDays + ' dienās') : (carDays === 365 ? 'in the last year' : 'in the last ' + carDays + ' days');
+    g.fillText((scLang === 'lv' ? 'Latvijas autovadītāji kopā · ' : 'Drivers in Latvia, together · ') + span, pad, scSize === 'story' ? 360 : 312);
     // the numbers
     const items = scPick.map((k) => scText(k, data.s, data.places, scLang));
     const top = scSize === 'story' ? 470 : 380, bottom = H - 170;
