@@ -161,14 +161,17 @@
     $('stDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; statDays = +b.dataset.d; loaders.stats(); };
     const body = $('stBody'); loading(body);
     let data;
-    try { data = await rpc('admin_stats', { p_days: statDays }); } catch (e) { failed(body, e); return; }
+    let unique = null;
+    try {
+      [data, unique] = await Promise.all([rpc('admin_stats', { p_days: statDays }), rpc('admin_active_people', { p_days: statDays }).catch(() => null)]);
+    } catch (e) { failed(body, e); return; }
     if (!data || !data.length) { body.innerHTML = '<div class="none">No numbers yet.</div>'; return; }
     const sum = (k) => data.reduce((s, d) => s + (d[k] || 0), 0);
     const last = data[data.length - 1];
     const avgActive = (sum('active_users') / data.length).toFixed(1);
     body.innerHTML = `<div class="tiles">
       <div class="tile"><b>${last.total_users}</b><span>Accounts</span><em>+${sum('new_users')} in ${statDays} days</em></div>
-      <div class="tile"><b>${last.active_users}</b><span>Active today</span><em>⌀ ${avgActive} a day</em></div>
+      <div class="tile"><b>${last.active_users}</b><span>Active today</span><em>${unique != null ? unique + ' different people in ' + statDays + ' days' : '⌀ ' + avgActive + ' a day'}</em></div>
       <div class="tile"><b>${sum('reports')}</b><span>Price reports</span><em>👍 ${sum('confirmations')} confirmations</em></div>
       <div class="tile"><b>${sum('scans')}</b><span>Scans</span><em>★ ${sum('ratings')} ratings</em></div></div>
       <div class="charts" id="stCharts"></div>`;
@@ -177,7 +180,12 @@
       ['Price reports', 'reports'], ['Confirmations 👍', 'confirmations'], ['Place ratings', 'ratings'], ['Scans', 'scans'],
     ];
     const wrap = $('stCharts');
-    charts.forEach(([title, key, line]) => wrap.appendChild(chart(title, data, key, line)));
+    charts.forEach(([title, key, line]) => {
+      const c = chart(title, data, key, line);
+      // a person active on 5 days is 1 person, not 5: show the different people instead of the sum
+      if (key === 'active_users') c.querySelector('.sum').textContent = unique != null ? unique + ' different people · ⌀ ' + avgActive + ' a day' : '⌀ ' + avgActive + ' a day';
+      wrap.appendChild(c);
+    });
     siteStats(body);
   };
 
@@ -208,7 +216,7 @@
         <div class="tile"><b>${v.visitors}</b><span>Visitors</span><em>${statDays} days</em></div>
         <div class="tile"><b>${v.views}</b><span>Page views</span><em>⌀ ${v.visitors ? (v.views / v.visitors).toFixed(1) : 0} per visit</em></div>
         <div class="tile"><b>${pct(v.mobile, v.visitors)}%</b><span>On a phone</span><em>${Object.entries(v.langs).sort((a, b) => b[1] - a[1]).map(([l, n]) => l.toUpperCase() + ' ' + n).join(' · ')}</em></div>
-        <div class="tile"><b>${v.signups}</b><span>Tester sign-ups</span><em>${v.join_visitors} opened Join · ${pct(v.signups, v.join_visitors)}% signed up</em></div>
+        <div class="tile"><b>${v.signups}</b><span>Tester sign-ups</span><em>${v.join_visitors} opened Join · ${Math.min(100, pct(v.signups, v.join_visitors))}% signed up${v.counting_since ? ' · since ' + day(v.counting_since) : ''}</em></div>
       </div>
       <div class="charts" id="siteCharts"></div>
       <div class="site-grid">
