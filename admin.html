@@ -134,11 +134,17 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">Language: <select id="addLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
         <button class="btn1" id="addSave">Add</button><button class="btn2" id="addCancel">Cancel</button></div></div>
     <div class="bar">
-      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="wait">To email</button><button data-f="inv">Invited</button><button data-f="remind" title="Invited Android testers with no MYKARR account yet">🔔 Not in app <span id="nRemind"></span></button><button data-f="ios">🍎 iPhone</button><button data-f="all">All</button><button data-f="old" title="MYKARR accounts that haven't used the app for a while">💤 Old users</button></div>
+      <div class="seg" id="filter"><button data-f="new" class="on">New</button><button data-f="wait">To email</button><button data-f="inv">Invited</button><button data-f="remind" title="Invited Android testers who haven't used MYKARR since the invite">🔔 To remind <span id="nRemind"></span></button><button data-f="ios">🍎 iPhone</button><button data-f="all">All</button><button data-f="old" title="MYKARR accounts that haven't used the app for a while">💤 Old users</button></div>
       <button class="btn2" id="addOpen">+ Add emails</button>
       <input type="search" class="search" id="q" placeholder="Search email…">
     </div>
-    <p class="muted" id="remindNote" style="font-size:14px;margin:-4px 0 10px"></p>
+    <div id="remindBar" style="display:none;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 12px">
+      <b>Invited at least</b>
+      <div class="seg" id="remindDays"><button data-d="1">1 day</button><button data-d="2">2 days</button><button data-d="3">3 days</button><button data-d="7">7 days</button></div>
+      <b>ago, and not in the app since.</b>
+      <button class="btn1" id="remindAll">🔔 Remind all of them</button>
+      <span class="muted" id="remindNote" style="font-size:14px"></span>
+    </div>
     <div class="sel" id="selBar"><b id="selN">0 selected</b>
       <button class="btn1" id="selSend">✉ Send invite</button><button class="btn1" id="selRemind">🔔 Send reminder</button>
       <span class="muted" style="margin-left:6px">Move to:</span>
@@ -155,11 +161,13 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
         <select id="oldDays"><option value="7">7+ days</option><option value="14">14+ days</option><option value="30">30+ days</option></select>
         <span class="muted" style="font-size:14px" id="oldInfo"></span>
       </div>
-      <p class="muted" style="font-size:14px;margin:8px 0 10px">Most of them installed the old beta APK before MYKARR was on Google Play. Add them to the tester list → they appear in
-        <b>1 · New</b> → download the CSV into Play Console as usual → then send them the <b>👋 Welcome back</b> email (step 2 · To email).</p>
+      <p class="muted" style="font-size:14px;margin:8px 0 10px">Most of them installed the old beta APK before MYKARR was on Google Play.
+        <b>Already on the tester list</b> (in Play) → tick them and press <b>👋 Send welcome back</b>.
+        <b>Not on the list</b> → <b>＋ Add to the tester list</b>, download the CSV into Play Console (1 · New), then send them the email.</p>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-        <button class="btn1" id="oldAdd" disabled>＋ Add selected to the tester list</button>
-        Language: <select id="oldLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
+        <button class="btn1" id="oldSend" disabled>👋 Send welcome back</button>
+        <button class="btn2" id="oldAdd" disabled>＋ Add to the tester list</button>
+        Language for new ones: <select id="oldLang"><option value="lv">LV</option><option value="en">EN</option><option value="ru">RU</option></select>
       </div>
       <div class="tbl"><table>
         <thead><tr><th><input type="checkbox" id="oldAll" aria-label="Select all"></th><th>Email</th><th>Nickname</th><th>Account made</th><th>Last active</th><th>Tester list</th></tr></thead>
@@ -236,6 +244,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       return;
     }
     rows = data || []; picked.clear(); show('vAdmin');
+    if (filter === 'old') { $('oldBox').style.display = 'block'; $('mainTbl').style.display = 'none'; }
     // who already uses the app (supabase/tester_app_status.sql); without it the column stays empty
     appStatus = new Map(); statusOk = false;
     const st = await sb.rpc('admin_tester_app_status');
@@ -244,11 +253,21 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     ADM.adminOk = true; if (ADM.start && !ADM.started) ADM.start();
   }
   let appStatus = new Map(), statusOk = false;
-  const inApp = (r) => { const x = appStatus.get(r.id); return !!(x && x.has_account); };
+  // "In app" = their account was made or used AFTER we added them (an old beta-APK account alone doesn't count:
+  // they may never have installed the Google Play version)
+  const since = (r) => new Date(r.invited_at || r.exported_at || r.created_at).getTime() - 3600e3;
+  const inApp = (r) => {
+    const x = appStatus.get(r.id); if (!x || !x.has_account) return false;
+    const t = Math.max(x.joined_at ? new Date(x.joined_at).getTime() : 0, x.last_active ? new Date(x.last_active).getTime() : 0);
+    return t >= since(r);
+  };
+  const oldAccount = (r) => { const x = appStatus.get(r.id); return !!(x && x.has_account) && !inApp(r); };
   // a reminder only makes sense a few days after the invite (not the same day: that feels like spam)
-  const REMIND_AFTER_DAYS = 3;
-  const remindable = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && Date.now() - new Date(r.invited_at) > REMIND_AFTER_DAYS * 864e5;
-  const tooNew = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !remindable(r);
+  let REMIND_AFTER_DAYS = 2;
+  try { REMIND_AFTER_DAYS = +localStorage.getItem('mk_remind_days') || 2; } catch (_) {}
+  // old beta-APK users are left out here: they get the 👋 Welcome back email from 💤 Old users instead
+  const remindable = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r) && Date.now() - new Date(r.invited_at) > REMIND_AFTER_DAYS * 864e5;
+  const tooNew = (r) => r.platform !== 'ios' && r.invited_at && statusOk && !inApp(r) && !oldAccount(r) && !remindable(r);
   const ago = (d) => { if (!d) return ''; const days = Math.floor((Date.now() - new Date(d)) / 864e5); return days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'; };
   window.ADM = { sb, toast, esc, reloadTesters: () => load() };
   const visible = () => {
@@ -267,7 +286,13 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     $('nIos').textContent = rows.length - droid.length;
     $('nRemind').textContent = statusOk ? '(' + rows.filter(remindable).length + ')' : '';
     const fresh = rows.filter(tooNew).length;
-    $('remindNote').textContent = filter === 'remind' && fresh ? fresh + ' more invited in the last ' + REMIND_AFTER_DAYS + ' days aren\'t in the app yet: they\'re left out until then.' : '';
+    $('remindBar').style.display = filter === 'remind' ? 'flex' : 'none';
+    document.querySelectorAll('#remindDays button').forEach((x) => x.classList.toggle('on', +x.dataset.d === REMIND_AFTER_DAYS));
+    $('remindAll').textContent = '🔔 Remind all ' + rows.filter(remindable).length;
+    $('remindAll').disabled = !rows.filter(remindable).length;
+    const olds = rows.filter((r) => r.platform !== 'ios' && r.invited_at && statusOk && oldAccount(r)).length;
+    $('remindNote').textContent = [fresh ? fresh + ' invited more recently are left out for now' : '',
+      olds ? olds + ' with an old APK account → 💤 Old users' : ''].filter(Boolean).join(' · ');
     $('dlNew').textContent = '⬇ Download ' + nNew + ' new as CSV'; $('dlNew').disabled = !nNew;
     const v = visible();
     $('rows').innerHTML = v.map((r) => '<tr class="' + (r.exported_at ? '' : 'new') + '">' +
@@ -278,6 +303,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       '<td>' + fmt(r.created_at) + '</td><td class="muted">' + fmt(r.exported_at) + '</td><td class="muted">' + fmt(r.invited_at) + '</td>' +
       '<td>' + (!statusOk ? '<span class="muted">—</span>' : inApp(r)
         ? '<span class="tag inv" title="Account made ' + fmt(appStatus.get(r.id).joined_at) + '">✓ in app</span> <span class="muted" style="font-size:13px">' + (appStatus.get(r.id).last_active ? 'active ' + ago(appStatus.get(r.id).last_active) : '') + '</span>'
+        : oldAccount(r) ? '<span class="muted" title="Has an account from before (old beta APK?), but hasn\'t used MYKARR since being invited">💤 old account · ' + (appStatus.get(r.id).last_active ? ago(appStatus.get(r.id).last_active) : 'never') + '</span>'
         : (r.platform === 'ios' ? '<span class="muted">—</span>' : '<span class="muted">not yet</span>')) + '</td></tr>').join('');
     $('empty').style.display = v.length ? 'none' : 'block';
     $('all').checked = v.length > 0 && v.every((r) => picked.has(r.id));
@@ -312,23 +338,42 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     oldRows = data || [];
     const free = oldRows.filter((r) => !r.on_list).length;
     $('oldInfo').textContent = oldRows.length + ' accounts · ' + free + ' not on the tester list yet';
-    $('oldRows').innerHTML = oldRows.map((r) => '<tr><td>' + (r.on_list ? '' : '<input type="checkbox" data-uid="' + r.user_id + '">') + '</td>' +
+    $('oldRows').innerHTML = oldRows.map((r) => '<tr><td><input type="checkbox" data-uid="' + r.user_id + '"></td>' +
       '<td>' + esc(r.email) + (GOOGLE.test(r.email) ? '' : '<span class="tag warn" title="Not a Gmail address">⚠</span>') + '</td><td>' + esc(r.nickname || '—') + '</td>' +
       '<td class="muted">' + fmt(r.created_at) + '</td><td>' + (r.last_active ? ago(r.last_active) : '<span class="muted">never</span>') + '</td>' +
       '<td>' + (r.on_list ? '<span class="tag inv">' + esc(LIST_STATUS[r.list_status] || 'on list') + '</span>' : '<span class="muted">not on list</span>') + '</td></tr>').join('');
     $('oldEmpty').style.display = oldRows.length ? 'none' : 'block';
     $('oldAll').checked = false;
   }
-  function drawOldSel() { $('oldAdd').disabled = !oldPicked.size; $('oldAdd').textContent = '＋ Add ' + (oldPicked.size || '') + ' to the tester list'; }
+  // ticked old users split: on the list in Play (can be emailed now) / not on the list (add first)
+  const oldSel = () => oldRows.filter((r) => oldPicked.has(r.user_id));
+  const oldMailable = () => oldSel().map((o) => rows.find((t) => t.email.toLowerCase() === o.email.toLowerCase()))
+    .filter((t) => t && t.platform !== 'ios' && t.exported_at);
+  function drawOldSel() {
+    const add = oldSel().filter((r) => !r.on_list).length, mail = oldMailable().length;
+    $('oldAdd').disabled = !add; $('oldAdd').textContent = '＋ Add ' + (add || '') + ' to the tester list';
+    $('oldSend').disabled = !mail; $('oldSend').textContent = '👋 Send welcome back' + (mail ? ' to ' + mail : '');
+  }
+  $('oldSend').addEventListener('click', () => {
+    const list = oldMailable(); if (!list.length) return;
+    const skipped = oldSel().length - list.length;
+    const count = {}; list.forEach((r) => (count[r.lang || 'lv'] = (count[r.lang || 'lv'] || 0) + 1));
+    const l = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    const part = list.filter((r) => (r.lang || 'lv') === l).slice(0, 50);
+    if (skipped || part.length < list.length) toast((skipped ? skipped + ' left out (not in Play yet, or iPhone). ' : '') + (part.length < list.length ? 'The ' + l.toUpperCase() + ' ones first; press again for the rest.' : ''));
+    openSend(COMEBACK[l] ? l : 'lv', part, 'comeback');
+  });
   $('oldDays').addEventListener('change', loadOld);
   $('oldRows').addEventListener('change', (e) => { const u = e.target.dataset.uid; if (!u) return; e.target.checked ? oldPicked.add(u) : oldPicked.delete(u); drawOldSel(); });
   $('oldAll').addEventListener('change', (e) => {
     $('oldRows').querySelectorAll('input[data-uid]').forEach((c) => { c.checked = e.target.checked; e.target.checked ? oldPicked.add(c.dataset.uid) : oldPicked.delete(c.dataset.uid); });
     drawOldSel();
   });
+  // after sending from 💤 Old users, the modal's Close brings you back here
+  $('smClose').addEventListener('click', () => { if (filter === 'old') setTimeout(loadOld, 300); });
   $('oldAdd').addEventListener('click', async () => {
     if (!oldPicked.size) return;
-    const { data, error } = await sb.rpc('admin_add_users_as_testers', { p_user_ids: [...oldPicked], p_lang: $('oldLang').value });
+    const { data, error } = await sb.rpc('admin_add_users_as_testers', { p_user_ids: oldSel().filter((r) => !r.on_list).map((r) => r.user_id), p_lang: $('oldLang').value });
     if (error) { toast('Error: ' + error.message); return; }
     toast(data + ' added to 1 · New. Download the CSV into Play Console, then send them the 👋 Welcome back email.');
     await load(); loadOld();
@@ -597,11 +642,18 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     openSend(MAIL[l] ? l : 'lv', list);
   });
 
+  $('remindDays').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    REMIND_AFTER_DAYS = +b.dataset.d; try { localStorage.setItem('mk_remind_days', REMIND_AFTER_DAYS); } catch (_) {}
+    picked.clear(); draw();
+  });
+  $('remindAll').addEventListener('click', () => { picked.clear(); rows.filter(remindable).forEach((r) => picked.add(r.id)); draw(); $('selRemind').click(); });
+
   // ---- reminder to the selected ones (Android, already invited, no account yet; others are left out)
   $('selRemind').addEventListener('click', () => {
     const sel = selected();
     const list = sel.filter(remindable);
-    if (!list.length) { toast('Nobody to remind: a reminder goes to Android testers invited ' + REMIND_AFTER_DAYS + '+ days ago who aren\'t in the app yet.'); return; }
+    if (!list.length) { toast('Nobody to remind among the selected: a reminder goes to Android testers invited ' + REMIND_AFTER_DAYS + '+ days ago who haven\'t used MYKARR since. Use 🔔 To remind to find them.'); return; }
     if (list.length < sel.length) toast((sel.length - list.length) + ' left out (iPhone, invited less than ' + REMIND_AFTER_DAYS + ' days ago, not invited yet, or already in the app).');
     // one language per send: everyone gets the reminder in the language they signed up in
     const count = {}; list.forEach((r) => (count[r.lang || 'lv'] = (count[r.lang || 'lv'] || 0) + 1));
