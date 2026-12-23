@@ -186,8 +186,64 @@
       if (key === 'active_users') c.querySelector('.sum').textContent = unique != null ? unique + ' different people · ⌀ ' + avgActive + ' a day' : '⌀ ' + avgActive + ' a day';
       wrap.appendChild(c);
     });
+    await growthStats(body);
     siteStats(body);
   };
+
+  // ---- 🚀 Growth (supabase/admin_growth.sql): Play test, active people, do they come back, website → app
+  async function growthStats(body) {
+    const box = document.createElement('div');
+    box.className = 'site-stats';
+    const H = '<h2 class="sec-h">🚀 Growth</h2>';
+    box.innerHTML = H + '<div class="loading">Loading…</div>';
+    body.appendChild(box);
+    let g;
+    try { g = await rpc('admin_growth_stats'); }
+    catch (e) { box.innerHTML = H + '<div class="none">Run <b>supabase/admin_growth.sql</b> in Supabase → SQL Editor first.</div>'; return; }
+    const A = g.active, T = g.test, F = g.funnel;
+    const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+    const dd = (d) => new Date(d + 'T12:00:00').toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit' });
+    const GOAL = 12;
+
+    // Play test: testers who used the app each of the last 14 days
+    const tmax = Math.max(GOAL + 2, ...T.days.map((x) => x.everyone));
+    let streak = 0; for (let i = T.days.length - 1; i >= 0 && T.days[i].testers >= GOAL; i--) streak++;
+    const testBars = `<div class="pt-bars">${T.days.map((x) => `<div class="pt-col" title="${dd(x.day)}: ${x.testers} testers · ${x.everyone} people in all">
+        <div class="pt-stack" style="height:${x.everyone / tmax * 100}%"><i style="height:${x.everyone ? x.testers / x.everyone * 100 : 0}%"></i></div>
+        <b>${x.testers}</b><span>${dd(x.day).slice(0, 2)}</span></div>`).join('')}
+      <div class="pt-goal" style="bottom:calc(${GOAL / tmax * 100}% * 0.78 + 34px)"><span>${GOAL}</span></div></div>`;
+
+    // do they come back
+    const cohortRows = g.cohorts.filter((c) => c.people).reverse().map((c) => `<tr><td>${dd(c.week)}</td><td class="r">${c.people}</td>${c.w.map((n) => n == null
+      ? '<td class="r muted">…</td>'
+      : `<td class="r ch" style="background:color-mix(in srgb,var(--accent) ${Math.round(pct(n, c.people) * 0.7)}%,transparent)">${pct(n, c.people)}% <small>${n}</small></td>`).join('')}</tr>`).join('');
+
+    // website → app
+    const steps = [['Opened the Join page', F.join_visitors, 'visitors'], ['Signed up', F.signed_up, F.iphone ? F.android + ' Android · ' + F.iphone + ' iPhone' : ''],
+      ['Android: added to Play', F.in_play, ''], ['Invited by email', F.invited, ''], ['Made / used an account', F.account, 'after the invite'],
+      ['Still active a week later', F.week_later, '']];
+    const top = Math.max(1, steps[0][1]);
+    const funnel = steps.map(([l, n, sub], i) => `<div class="fn-row wide"><span>${l}</span><div class="fn-bar"><i style="width:${n / top * 100}%"></i></div><b>${n}</b>
+      <small class="muted">${i === steps.length - 1 ? pct(n, F.week_later_due) + '% of ' + F.week_later_due + ' invited 7+ days ago' : (i ? pct(n, steps[i - 1][1]) + '% of step before' : '') + (sub ? (i ? ' · ' : '') + sub : '')}</small></div>`).join('');
+
+    box.innerHTML = H + `<p class="muted" style="margin:-4px 0 12px;font-size:14px">Active = opened the app, added a record, shared or 👍 a price, scanned or rated. Each person counted once. Guests and test@mykarr.com left out.</p>
+      <div class="tiles">
+        <div class="tile"><b>${A.day}</b><span>Active today</span><em>of ${A.accounts} accounts</em></div>
+        <div class="tile"><b>${A.week}</b><span>Active in 7 days</span><em>${pct(A.week, A.accounts)}% of accounts</em></div>
+        <div class="tile"><b>${A.month}</b><span>Active in 30 days</span><em>${pct(A.month, A.accounts)}% of accounts</em></div>
+        <div class="tile"><b>${pct(A.avg_day, A.month)}%</b><span>Stickiness</span><em>a typical person uses it ${A.month ? Math.round(A.avg_day * 30 / A.month) : 0} days a month</em></div></div>
+      <div class="site-grid">
+        <div class="card"><h3>Play test: testers using the app</h3>${testBars}
+          <p class="muted" style="font-size:13px;margin:10px 0 0"><b>${T.testers_14}</b> of the ${T.testers} Android testers with an account used the app in the last 14 days.
+          ${streak ? '<b>' + streak + ' days in a row</b> with ' + GOAL + '+ (up to today).' : GOAL + '+ on ' + T.days.filter((x) => x.testers >= GOAL).length + ' of the 14 days.'} Teal = testers, grey = everyone else.
+          Google counts testers who <b>opted in</b> (Play Console shows how many); this shows who actually uses it.</p></div>
+        <div class="card"><h3>Do people come back?</h3>${cohortRows ? `<table class="mini"><thead><tr><th>Joined (week of)</th><th class="r">New</th><th class="r">Week 1</th><th class="r">Week 2</th><th class="r">Week 3</th><th class="r">Week 4</th></tr></thead><tbody>${cohortRows}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>'}
+          <p class="muted" style="font-size:13px;margin:10px 0 0">Accounts made that week, and how many used the app 1, 2, 3, 4 weeks later. … = that week hasn't ended yet.</p></div>
+      </div>
+      <div class="card fn" style="margin-top:14px"><h3 style="margin:0 0 8px;font-size:15px">From the website to the app</h3>${funnel}
+        ${F.by_source.length ? `<table class="mini" style="margin-top:12px"><thead><tr><th>Sign-up link</th><th class="r">Signed up</th><th class="r">Using the app</th></tr></thead><tbody>${F.by_source.map((x) => `<tr><td>${x.source === 'web' ? 'No ?ref= (plain link)' : '<code>?ref=' + esc(x.source) + '</code>'}</td><td class="r">${x.n}</td><td class="r">${x.account} <small class="muted">${pct(x.account, x.n)}%</small></td></tr>`).join('')}</tbody></table>` : ''}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Since the visitor counter started${F.since ? ' (' + dd(F.since) + ')' : ''}. Emails you added by hand and 💤 old users aren't counted. Accounts are matched by email.</p></div>`;
+  }
 
   // ---- website visitors (supabase/site_visits.sql): who opened which page, and from where
   const HOST_NAMES = { 'facebook.com': 'Facebook', 'instagram.com': 'Instagram', 'google.com': 'Google', 'google.lv': 'Google',
