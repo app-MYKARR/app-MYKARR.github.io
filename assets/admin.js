@@ -786,9 +786,8 @@
     // funnel: each step as a share of all accounts, and of the step before
     const steps = [['Accounts', U.accounts], ['Added a car', U.car], ['Logged a fill-up', U.fill_up], ['Set a reminder', U.reminder], ['5+ fill-ups', U.five]];
     const funnel = steps.map(([l, n], i) => {
-      const prev = i ? steps[i - 1][1] : n;
       return `<div class="fn-row"><span>${l}</span><div class="fn-bar"><i style="width:${U.accounts ? n / U.accounts * 100 : 0}%"></i></div><b>${n}</b>
-        <small class="muted">${i ? (prev ? Math.round(n / prev * 100) : 0) + '% of previous' : ''}</small></div>`;
+        <small class="muted">${i ? (U.accounts ? Math.round(n / U.accounts * 100) : 0) + '% of accounts' : ''}</small></div>`;
     }).join('');
 
     // stations: brand from the station list; typed names guessed by brand words
@@ -830,24 +829,24 @@
         ${tile(nf(T.ratings), 'Places rated', nf(lastCar.places) + ' places on the map')}</div>
 
       <h2 class="sec-h cd-h">🚦 Do people get started?</h2>
-      <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">Registered accounts only (guests left out). A shared car counts for both people.
-        The biggest drop shows where the app loses people.</p></div>
+      <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">Registered accounts only (guests left out). Each line is a share of all accounts; the steps don't have to happen in this order
+        (people can set a reminder without logging fuel). A shared car counts for both people.</p></div>
 
       <div class="charts" id="cdCharts"></div>
 
       <h2 class="sec-h cd-h">⛽ Fuel · ${per}</h2>
       <div class="tiles">
-        ${tile(nf(F.fill_ups), 'Fill-ups', F.fill_ups ? Math.round(F.with_station / F.fill_ups * 100) + '% with a station picked' : '')}
+        ${tile(nf(F.fill_ups), 'Fill-ups', F.fill_ups_new ? Math.round(F.with_station / F.fill_ups_new * 100) + '% exact station · ' + Math.round(F.with_grade / F.fill_ups_new * 100) + '% grade' : '')}
         ${tile(F.avg_litres != null ? nf(F.avg_litres, 1) + ' l' : '—', 'Average fill-up', F.avg_cost != null ? '⌀ €' + nf(F.avg_cost, 2) : '')}
         ${tile(F.avg_price != null ? '€' + nf(F.avg_price, 3) : '—', 'Paid per litre', 'all grades together')}
         ${tile(F.fill_ups ? Math.round(F.full_tank / F.fill_ups * 100) + '%' : '—', 'Full tank', 'the rest are top-ups')}</div>
       <div class="site-grid">
         ${card('By grade: paid vs map', F.grades.length ? `<table class="mini"><thead><tr><th>Grade</th><th class="r">Fill-ups</th><th class="r">Paid ⌀</th><th class="r">Map ⌀</th><th class="r">Diff</th></tr></thead><tbody>${grades}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>',
-          'Paid = what drivers logged (cost ÷ litres). Map = average of all price reports in the period. Green = drivers paid less. Needs many more fill-ups before it\'s worth quoting.')}
-        ${card('Chains used', bars(chains, { pct: true }), 'From the station picked in the fill-up, or the name typed in.')}
-        ${card('Top stations', bars(topStations))}
+          'Only fill-ups since ' + new Date(F.fields_from + 'T12:00:00').toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit' }) + ' (' + F.fill_ups_new + '): the grade buttons came to the app on 6 December. Paid = what drivers logged (cost ÷ litres). Map = average of all price reports in the period. Green = drivers paid less. Needs many more fill-ups before it\'s worth quoting.')}
+        ${card('Chains used', bars(chains, { pct: true }), 'Since ' + new Date(F.fields_from + 'T12:00:00').toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit' }) + ' · from the exact station, or the name in the station field.')}
+        ${card('Top stations', bars(topStations), 'Exact stations only (picked by GPS or from the list, with an address under the name). A remembered name alone, like “Viada”, can\'t share a price to the map.')}
         ${card('Consumption', C && F.consumption.length ? `<table class="mini"><thead><tr><th>Fuel</th><th class="r">Cars</th><th class="r">⌀ per 100 km</th></tr></thead><tbody>${F.consumption.map((c) => `<tr><td>${esc(FUEL_T[c.fuel] || c.fuel)}</td><td class="r">${c.cars}</td><td class="r">${nf(c.per100, 1)} ${c.fuel === 'electric' ? 'kWh' : 'l'}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Needs cars with 2+ fill-ups and odometer readings.</div>',
-          'All time, per car, from fill-ups with odometer readings.')}
+          'All time, per car, from fill-ups with odometer readings. Rough: most people don\'t fill up to full, so the litres between readings don\'t match the km exactly.')}
       </div>
       <div class="card" style="margin-top:14px"><h3>When people fill up</h3>${heatHtml}
         <p class="muted" style="font-size:13px;margin:10px 0 0">Riga time, ${per}. Hover a square for the count.${noHour ? ' ' + noHour + ' fill-ups have no time and aren\'t shown.' : ''}</p></div>
@@ -863,6 +862,8 @@
         ${card('Models', bars(models, { max: 15 }))}
         ${card('Fuel type', bars(fuelTypes, { pct: true }))}
         ${card('Model year', bars(years))}
+        ${card('Biggest km per car', C.top_km && C.top_km.length ? `<table class="mini"><thead><tr><th>Car</th><th class="r">First</th><th class="r">Latest</th><th class="r">Km</th></tr></thead><tbody>${C.top_km.map((c) => `<tr><td>${esc([makeName(c.make || ''), c.model, c.year].filter(Boolean).join(' ') || '?')}</td><td class="r">${nf(c.first)}</td><td class="r">${nf(c.latest)}</td><td class="r"><b>${nf(c.km)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>',
+          'Km tracked = latest odometer reading minus the first, per car. A typo (25 000 typed as 250 000) shows up here as an impossible jump.')}
       </div>
 
       <h2 class="sec-h cd-h">💶 Money · ${per}</h2>
