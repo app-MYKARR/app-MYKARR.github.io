@@ -1,6 +1,6 @@
 // MYKARR web admin: everything the app's admin panel has (lib/screens/admin_*.dart),
 // on the same server functions (supabase/admin.sql), so both always agree.
-// Tabs: Stats, News, People, Prices, Places, Ratings, Chains, Feedback (+ Testers in admin.html).
+// Tabs: Stats, Car data, News, People, Prices, Places, Ratings, Chains, Feedback (+ Testers in admin.html).
 (function () {
   const ADM = (window.ADM = window.ADM || {});
   const $ = (id) => document.getElementById(id);
@@ -732,6 +732,275 @@
       if (await act(() => rpc('admin_set_feedback_status', { p_id: rows[+b.dataset.i].id, p_status: b.dataset.s }))) { loaders.feedback(); overview(); }
     });
   };
+
+  // ================================================================ CAR DATA
+  // supabase/app_stats.sql → admin_app_stats(days, include_mine): everyone's garages added up.
+  let carDays = 90;
+  let incMine = (() => { try { return localStorage.getItem('mk_include_mine') !== '0'; } catch (e) { return true; } })();
+  let lastCar = null;
+  const nf = (v, d) => v == null || isNaN(v) ? '—' : new Intl.NumberFormat('lv-LV', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).format(v);
+  const MAKE_ALIAS = { vw: 'Volkswagen', volkswagen: 'Volkswagen', merc: 'Mercedes-Benz', mercedes: 'Mercedes-Benz', 'mercedes benz': 'Mercedes-Benz',
+    'mercedes-benz': 'Mercedes-Benz', bmw: 'BMW', vaz: 'Lada', 'lada (vaz)': 'Lada', skoda: 'Škoda', 'škoda': 'Škoda', citroen: 'Citroën', 'citroën': 'Citroën' };
+  const makeName = (m) => MAKE_ALIAS[String(m).trim().toLowerCase()] || m;
+  const merge = (rows, keyFn, nameFn) => {
+    const map = new Map();
+    for (const r of rows) { const k = keyFn(r); const x = map.get(k) || { name: nameFn(r), n: 0 }; x.n += r.n; map.set(k, x); }
+    return [...map.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+  };
+  const FUEL_T = { petrol: 'Petrol', diesel: 'Diesel', hybrid: 'Hybrid', electric: 'Electric', lpg: 'LPG', other: 'Not set / other' };
+  const GRADE_T = { 95: '95', 98: '98', 100: '100', diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG', electric: '⚡ charging', none: 'No grade picked' };
+  const BRANDS = ['Circle K', 'Viada', 'Neste', 'Virši', 'KOOL', 'Latvijas Nafta', 'Gotika', 'Astarte'];
+  const brandOf = (text) => { const t = String(text || '').toLowerCase(); return BRANDS.find((b) => t.includes(b.toLowerCase())) || null; };
+  const bars = (rows, opts) => {
+    opts = opts || {};
+    if (!rows.length) return '<div class="none" style="padding:14px">Nothing yet.</div>';
+    const shown = rows.slice(0, opts.max || 12), max = Math.max(1, ...shown.map((r) => r.n)), tot = rows.reduce((s, r) => s + r.n, 0);
+    return shown.map((r) => `<div class="src"><span>${esc(r.name)}${r.sub ? ' <small class="muted">' + esc(r.sub) + '</small>' : ''}</span><b>${opts.fmt ? opts.fmt(r) : r.n}${opts.pct ? ' <small class="muted">' + Math.round(r.n / tot * 100) + '%</small>' : ''}</b><i style="width:${r.n / max * 100}%"></i></div>`).join('')
+      + (rows.length > shown.length ? `<div class="muted" style="font-size:13px">+ ${rows.length - shown.length} more</div>` : '');
+  };
+  const tile = (v, label, sub) => `<div class="tile"><b>${v}</b><span>${esc(label)}</span>${sub ? '<em>' + sub + '</em>' : ''}</div>`;
+  const card = (title, html, note) => `<div class="card"><h3>${title}</h3>${html}${note ? '<p class="muted" style="font-size:13px;margin:10px 0 0">' + note + '</p>' : ''}</div>`;
+
+  loaders.cardata = async function () {
+    const el = $('tab-cardata');
+    el.innerHTML = `<div class="row"><div class="seg" id="cdDays">${[30, 90, 365].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+      <label class="cd-sw"><input type="checkbox" id="cdMine" ${incMine ? 'checked' : ''}> Include my accounts</label>
+      <span class="grow"></span><button class="btn1 btnsm" id="cdCard">📸 Social card</button></div>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up. Big numbers are <b>all time</b>; the rest is the chosen period. test@mykarr.com is always left out.
+      ${incMine ? 'Your own cars and records are counted.' : '<b>Without your accounts</b>: how other people use the app.'}</p><div id="cdBody"></div>`;
+    $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
+    $('cdMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} loaders.cardata(); };
+    $('cdCard').onclick = () => lastCar ? socialCard(lastCar) : toast('Still loading…');
+    const body = $('cdBody'); loading(body);
+    let s, nm;
+    try { [s, nm] = await Promise.all([rpc('admin_app_stats', { p_days: carDays, p_include_mine: incMine }), loadNames()]); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_app_stats')) body.innerHTML = '<div class="none">Run <b>supabase/app_stats.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    lastCar = { s, places: [...nm.all.values()].filter((p) => !p._closed).length };
+    const T = s.totals, F = s.fuel, C = s.cars, M = s.money, X = s.features, U = s.funnel;
+    const per = carDays === 365 ? '1 year' : carDays + ' days';
+
+    // funnel: each step as a share of all accounts, and of the step before
+    const steps = [['Accounts', U.accounts], ['Added a car', U.car], ['Logged a fill-up', U.fill_up], ['Set a reminder', U.reminder], ['5+ fill-ups', U.five]];
+    const funnel = steps.map(([l, n], i) => {
+      const prev = i ? steps[i - 1][1] : n;
+      return `<div class="fn-row"><span>${l}</span><div class="fn-bar"><i style="width:${U.accounts ? n / U.accounts * 100 : 0}%"></i></div><b>${n}</b>
+        <small class="muted">${i ? (prev ? Math.round(n / prev * 100) : 0) + '% of previous' : ''}</small></div>`;
+    }).join('');
+
+    // stations: brand from the station list; typed names guessed by brand words
+    const stRows = F.stations.map((x) => { const p = nm.get('fuel', x.id); return { brand: (p && p.brand) || brandOf(p && p.name) || 'No brand', n: x.n }; })
+      .concat(F.station_names.map((x) => ({ brand: brandOf(x.name) || 'Typed name, no brand', n: x.n })));
+    const chains = merge(stRows, (r) => r.brand, (r) => r.brand);
+    const topStations = F.stations.slice(0, 8).map((x) => ({ name: nm.station(x.id), n: x.n }));
+
+    // weekday × hour
+    const heat = Array.from({ length: 7 }, () => Array(24).fill(0)); let noHour = 0, hmax = 1;
+    for (const [d, h, n] of F.heat) { if (h == null) { noHour += n; continue; } heat[d - 1][h] += n; hmax = Math.max(hmax, heat[d - 1][h]); }
+    const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const heatHtml = `<div class="hm"><span></span>${Array.from({ length: 24 }, (_, h) => `<span class="hh">${h % 3 ? '' : h}</span>`).join('')}
+      ${heat.map((row, d) => `<span class="hd">${DOW[d]}</span>` + row.map((n, h) => `<i title="${DOW[d]} ${h}:00–${h + 1}:00 · ${n} fill-up${n === 1 ? '' : 's'}" style="${n ? 'background:color-mix(in srgb,var(--accent) ' + Math.round(18 + n / hmax * 82) + '%,var(--card2))' : ''}">${n || ''}</i>`).join('')).join('')}</div>`;
+
+    const grades = F.grades.map((g) => {
+      const diff = g.paid != null && g.map != null ? Math.round((g.paid - g.map) * 100) : null;
+      return `<tr><td>${esc(GRADE_T[g.grade] || g.grade)}</td><td class="r">${g.n}</td><td class="r">${g.paid != null ? '€' + nf(g.paid, 3) : '—'}</td><td class="r">${g.map != null ? '€' + nf(g.map, 3) : '—'}</td>
+        <td class="r">${diff == null ? '—' : diff === 0 ? 'same' : (diff < 0 ? '<span style="color:var(--green)">' + diff + ' c</span>' : '<span style="color:var(--red)">+' + diff + ' c</span>')}</td></tr>`;
+    }).join('');
+
+    const makes = merge(C.makes, (r) => makeName(r.make).toLowerCase(), (r) => makeName(r.make));
+    const models = merge(C.models, (r) => (makeName(r.make) + ' ' + r.model).toLowerCase(), (r) => makeName(r.make) + ' ' + r.model);
+    const fuelTypes = Object.entries(C.fuel_types).map(([k, n]) => ({ name: FUEL_T[k] || k, n })).sort((a, b) => b.n - a.n);
+    const years = C.years.map((y) => ({ name: y.from + '–' + (y.from + 4), n: y.n }));
+    const money = ['fuel', 'service', 'mods', 'tickets'].map((k) => ({ name: { fuel: '⛽ Fuel', service: '🔧 Service', mods: '🛠 Builds', tickets: '🚓 Tickets' }[k], n: +(M.by_kind[k] || 0) })).filter((r) => r.n);
+    const cats = M.categories.map((c) => ({ name: c.cat, n: c.n, sub: c.avg ? '⌀ €' + nf(c.avg) : '' }));
+    const scans = X.scans.map((m) => `<tr><td>${m.month}</td><td class="r">${m.scans}</td><td class="r">${m.people}</td></tr>`).join('');
+
+    body.innerHTML = `<div class="tiles">
+        ${tile(nf(T.cars), 'Cars in garages', T.guest_cars ? T.guest_cars + ' from guests' : '')}
+        ${tile(nf(T.fill_ups), 'Fill-ups logged', nf(T.litres) + ' l' + (T.kwh ? ' · ' + nf(T.kwh) + ' kWh' : ''))}
+        ${tile(nf(T.km), 'Km tracked', 'from odometer readings')}
+        ${tile('€' + nf(T.eur), 'Costs logged', 'fuel, service, builds, tickets')}</div>
+      <div class="tiles">
+        ${tile(nf(T.services), 'Services logged', nf(T.records) + ' records in all')}
+        ${tile(nf(T.reminders), 'Reminders', nf(X.cars_with_reminders) + ' cars have one')}
+        ${tile(nf(T.price_reports + T.confirmations), 'Prices shared', nf(T.price_reports) + ' reports · 👍 ' + nf(T.confirmations))}
+        ${tile(nf(T.ratings), 'Places rated', nf(lastCar.places) + ' places on the map')}</div>
+
+      <h2 class="sec-h cd-h">🚦 Do people get started?</h2>
+      <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">Registered accounts only (guests left out). A shared car counts for both people.
+        The biggest drop shows where the app loses people.</p></div>
+
+      <div class="charts" id="cdCharts"></div>
+
+      <h2 class="sec-h cd-h">⛽ Fuel · ${per}</h2>
+      <div class="tiles">
+        ${tile(nf(F.fill_ups), 'Fill-ups', F.fill_ups ? Math.round(F.with_station / F.fill_ups * 100) + '% with a station picked' : '')}
+        ${tile(F.avg_litres != null ? nf(F.avg_litres, 1) + ' l' : '—', 'Average fill-up', F.avg_cost != null ? '⌀ €' + nf(F.avg_cost, 2) : '')}
+        ${tile(F.avg_price != null ? '€' + nf(F.avg_price, 3) : '—', 'Paid per litre', 'all grades together')}
+        ${tile(F.fill_ups ? Math.round(F.full_tank / F.fill_ups * 100) + '%' : '—', 'Full tank', 'the rest are top-ups')}</div>
+      <div class="site-grid">
+        ${card('By grade: paid vs map', F.grades.length ? `<table class="mini"><thead><tr><th>Grade</th><th class="r">Fill-ups</th><th class="r">Paid ⌀</th><th class="r">Map ⌀</th><th class="r">Diff</th></tr></thead><tbody>${grades}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>',
+          'Paid = what drivers logged (cost ÷ litres). Map = average of all price reports in the period. Green = drivers paid less. Needs many more fill-ups before it\'s worth quoting.')}
+        ${card('Chains used', bars(chains, { pct: true }), 'From the station picked in the fill-up, or the name typed in.')}
+        ${card('Top stations', bars(topStations))}
+        ${card('Consumption', C && F.consumption.length ? `<table class="mini"><thead><tr><th>Fuel</th><th class="r">Cars</th><th class="r">⌀ per 100 km</th></tr></thead><tbody>${F.consumption.map((c) => `<tr><td>${esc(FUEL_T[c.fuel] || c.fuel)}</td><td class="r">${c.cars}</td><td class="r">${nf(c.per100, 1)} ${c.fuel === 'electric' ? 'kWh' : 'l'}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">Needs cars with 2+ fill-ups and odometer readings.</div>',
+          'All time, per car, from fill-ups with odometer readings.')}
+      </div>
+      <div class="card" style="margin-top:14px"><h3>When people fill up</h3>${heatHtml}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Riga time, ${per}. Hover a square for the count.${noHour ? ' ' + noHour + ' fill-ups have no time and aren\'t shown.' : ''}</p></div>
+
+      <h2 class="sec-h cd-h">🚗 Cars · all time</h2>
+      <div class="tiles">
+        ${tile(C.avg_year != null ? C.avg_year : '—', 'Average year', C.avg_year ? 'about ' + (new Date().getFullYear() - C.avg_year) + ' years old' : '')}
+        ${tile(C.avg_odometer != null ? nf(C.avg_odometer) + ' km' : '—', 'Average odometer')}
+        ${tile(C.km_month != null ? nf(C.km_month) + ' km' : '—', 'Driven a month', 'per car, ⌀')}
+        ${tile(nf(C.shared), 'Shared cars', nf(C.with_photo) + ' cars have a photo')}</div>
+      <div class="site-grid">
+        ${card('Makes', bars(makes, { max: 15 }))}
+        ${card('Models', bars(models, { max: 15 }))}
+        ${card('Fuel type', bars(fuelTypes, { pct: true }))}
+        ${card('Model year', bars(years))}
+      </div>
+
+      <h2 class="sec-h cd-h">💶 Money · ${per}</h2>
+      <div class="tiles">
+        ${tile(M.per_car_month != null ? '€' + nf(M.per_car_month) : '—', 'Per car a month', M.cars + ' cars with costs')}
+        ${tile('€' + nf(money.reduce((a, r) => a + r.n, 0)), 'Logged in total', per)}
+        ${tile(nf(M.tickets), 'Tickets', M.ticket_avg ? '⌀ €' + nf(M.ticket_avg) : '')}
+        ${tile(nf(X.services_from_reminders), 'Services from reminders', 'all time')}</div>
+      <div class="site-grid">
+        ${card('Where the money goes', bars(money, { pct: true, fmt: (r) => '€' + nf(r.n) }))}
+        ${card('Service types', bars(cats), 'Count, with the average cost.')}
+      </div>
+
+      <h2 class="sec-h cd-h">🧰 Features</h2>
+      <div class="tiles">
+        ${tile(nf(X.reminders), 'Reminders', nf(X.overdue_by_date) + ' past their date')}
+        ${tile(nf(X.mods), 'Builds logged', nf(X.mods_planned) + ' planned')}
+        ${tile(nf(X.shared_cars), 'Shared cars')}
+        ${tile(nf(X.scans.reduce((a, m) => a + m.scans, 0)), 'Scans · 6 months', 'limit 30 a person a month')}</div>
+      <div class="site-grid">${card('Scans a month', scans ? `<table class="mini"><thead><tr><th>Month</th><th class="r">Scans</th><th class="r">People</th></tr></thead><tbody>${scans}</tbody></table>` : '<div class="none" style="padding:14px">No scans yet.</div>', 'Each scan costs money (AI). Watch this as people join.')}</div>`;
+
+    const wrap = $('cdCharts');
+    [['Cars (total)', 'cars_total', true], ['New cars', 'new_cars'], ['Fill-ups', 'fill_ups'], ['Litres', 'litres'], ['€ logged', 'eur']]
+      .forEach(([t, k, line]) => wrap.appendChild(chart(t, s.series, k, line)));
+  };
+
+  // ---- 📸 social card: a PNG with the big numbers, rounded down so they never overstate
+  const SC = {
+    km: { v: (s) => s.totals.km, en: 'km tracked', lv: 'km uzskaitē' },
+    eur: { v: (s) => s.totals.eur, en: 'car costs logged', lv: 'auto izdevumi uzskaitē', pre: '€' },
+    fill_ups: { v: (s) => s.totals.fill_ups, en: 'fill-ups logged', lv: 'reģistrētas uzpildes' },
+    litres: { v: (s) => s.totals.litres, en: 'litres of fuel', lv: 'litri degvielas' },
+    cars: { v: (s) => s.totals.cars, en: 'cars in garages', lv: 'auto garāžās' },
+    services: { v: (s) => s.totals.services, en: 'services logged', lv: 'reģistrētas apkopes' },
+    prices: { v: (s) => s.totals.price_reports + s.totals.confirmations, en: 'fuel prices shared', lv: 'kopīgotas degvielas cenas' },
+    places: { v: (s, p) => p, en: 'places on the map', lv: 'vietas kartē' },
+    ratings: { v: (s) => s.totals.ratings, en: 'places rated', lv: 'novērtētas vietas' },
+  };
+  let scPick = ['km', 'eur', 'fill_ups', 'cars'], scLang = 'lv', scSize = 'square';
+  const roundDown = (n) => {
+    n = Math.floor(n || 0);
+    const step = n < 100 ? 1 : n < 1000 ? 10 : n < 10000 ? 100 : 1000;
+    const r = Math.floor(n / step) * step;
+    return { r, plus: r < n };
+  };
+  const scText = (key, s, places, lang) => {
+    const d = SC[key], { r, plus } = roundDown(d.v(s, places));
+    const num = new Intl.NumberFormat(lang === 'lv' ? 'lv-LV' : 'en-GB').format(r);
+    return { num: (d.pre || '') + num + (plus ? '+' : ''), label: d[lang] };
+  };
+  function socialCard(data) {
+    openModal(`<h2 style="margin:0 0 4px">📸 Social card</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:14px">Numbers are all time and rounded down (38 412 → 38 000+). ${incMine ? 'Your own data is included.' : 'Your own data is left out (switch on the page).'}</p>
+      <div class="sc-wrap"><div class="f"><label>Numbers (pick 2–4)</label><div class="chips" id="scNums">${Object.keys(SC).map((k) => { const t = scText(k, data.s, data.places, 'en'); return `<button data-k="${k}" class="${scPick.includes(k) ? 'on' : ''}">${t.num} ${t.label}</button>`; }).join('')}</div>
+        <label>Language</label><div class="chips" id="scLang"><button data-l="lv">LV</button><button data-l="en">EN</button></div>
+        <label>Size</label><div class="chips" id="scSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
+        <div class="row" style="margin-top:16px"><button class="btn1" id="scDl">⬇ Download PNG</button><button class="btn2" id="scClose">Close</button></div></div>
+        <canvas id="scCanvas" class="sc-canvas"></canvas></div>`);
+    const draw = () => {
+      document.querySelectorAll('#scNums button').forEach((b) => b.classList.toggle('on', scPick.includes(b.dataset.k)));
+      document.querySelectorAll('#scLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === scLang));
+      document.querySelectorAll('#scSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === scSize));
+      drawCard($('scCanvas'), data);
+    };
+    $('scNums').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+      if (scPick.includes(k)) { if (scPick.length > 2) scPick = scPick.filter((x) => x !== k); else toast('Keep at least 2'); }
+      else if (scPick.length < 4) scPick.push(k); else toast('4 at most: untick one first');
+      draw();
+    };
+    $('scLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { scLang = b.dataset.l; draw(); } };
+    $('scSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { scSize = b.dataset.z; draw(); } };
+    $('scClose').onclick = closeModal;
+    $('scDl').onclick = () => {
+      const a = document.createElement('a');
+      a.download = 'mykarr-' + scLang + '-' + scSize + '-' + new Date().toISOString().slice(0, 10) + '.png';
+      a.href = $('scCanvas').toDataURL('image/png'); a.click();
+    };
+    draw();
+  }
+  function drawCard(cv, data) {
+    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[scSize];
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', NEEDLE = '#ff5722';
+    // background: dark with a soft teal glow
+    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
+    let rg = g.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9);
+    rg.addColorStop(0, 'rgba(13,216,191,.28)'); rg.addColorStop(1, 'rgba(13,216,191,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    rg = g.createRadialGradient(W * 0.05, H, 0, W * 0.05, H, W * 0.8);
+    rg.addColorStop(0, 'rgba(255,87,34,.14)'); rg.addColorStop(1, 'rgba(255,87,34,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    // gauge arc in the corner
+    const cx = W - 150, cy = 170, R = 100;
+    g.lineCap = 'round'; g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.12)';
+    g.beginPath(); g.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
+    g.strokeStyle = ACC; g.beginPath(); g.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 1.95); g.stroke();
+    const na = Math.PI * 1.95; g.strokeStyle = NEEDLE; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(na) * (R - 26), cy + Math.sin(na) * (R - 26)); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 12, 0, Math.PI * 2); g.fill();
+    // wordmark + title
+    const pad = 90;
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    g.font = `800 50px ${F}`; g.letterSpacing = '7px';
+    g.fillStyle = '#fff'; g.fillText('MY', pad, 150); const myW = g.measureText('MY').width;
+    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 150); g.letterSpacing = '0px';
+    g.fillStyle = '#fff'; g.font = `800 ${scSize === 'story' ? 88 : 76}px ${F}`;
+    g.fillText(scLang === 'lv' ? 'skaitļos' : 'in numbers', pad, scSize === 'story' ? 300 : 260);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 32px ${F}`;
+    const month = new Date().toLocaleDateString(scLang === 'lv' ? 'lv-LV' : 'en-GB', { month: 'long', year: 'numeric' });
+    g.fillText((scLang === 'lv' ? 'Latvijas autovadītāji kopā · ' : 'Drivers in Latvia, together · ') + month, pad, scSize === 'story' ? 360 : 312);
+    // the numbers
+    const items = scPick.map((k) => scText(k, data.s, data.places, scLang));
+    const top = scSize === 'story' ? 470 : 380, bottom = H - 170;
+    const grid = scSize === 'square' && items.length === 4;
+    const cols = grid ? 2 : 1, rows = Math.ceil(items.length / cols);
+    const cw = (W - pad * 2 - (cols - 1) * 30) / cols;
+    const ch = Math.min((bottom - top - (rows - 1) * 26) / rows, grid ? 999 : 300);
+    const y0 = top + (bottom - top - (rows * ch + (rows - 1) * 26)) / 2;   // the group sits in the middle
+    items.forEach((it, i) => {
+      const x = pad + (i % cols) * (cw + 30), y = y0 + Math.floor(i / cols) * (ch + 26);
+      g.fillStyle = 'rgba(255,255,255,.05)'; g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(x, y, cw, ch, 28); g.fill(); g.stroke();
+      g.fillStyle = ACC; g.beginPath(); g.roundRect(x, y + 26, 8, ch - 52, 4); g.fill();
+      let size = Math.min(grid ? 92 : 120, ch * 0.5);
+      g.font = `800 ${size}px ${F}`;
+      while (g.measureText(it.num).width > cw - 80 && size > 40) { size -= 4; g.font = `800 ${size}px ${F}`; }
+      const lsize = Math.min(36, Math.max(26, ch * 0.16));
+      const gap = size * 0.22 + 10;   // room for the comma's tail in 9,300
+      const blockH = size * 0.74 + gap + lsize;
+      const by = y + (ch - blockH) / 2 + size * 0.74;
+      g.fillStyle = '#fff'; g.fillText(it.num, x + 44, by);
+      g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 ${lsize}px ${F}`; g.fillText(it.label, x + 44, by + gap + lsize);
+    });
+    // footer
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 34px ${F}`;
+    g.fillText('app-mykarr.github.io', pad, H - 80);
+    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 34px ${F}`;
+    g.fillText(scLang === 'lv' ? 'Pievienojies →' : 'Join us →', W - pad, H - 80);
+  }
 
   // ------------------------------------------------------------------ start
   ADM.start = function () {

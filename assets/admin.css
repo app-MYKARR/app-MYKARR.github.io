@@ -98,3 +98,20 @@
 .src{position:relative;display:flex;justify-content:space-between;padding:7px 10px;margin-bottom:6px;border-radius:9px;overflow:hidden;font-size:14px}
 .src span,.src b{position:relative;z-index:1}
 .src i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 20%,transparent);border-radius:9px}
+
+/* car data (🚗 tab) */
+.cd-h{margin:30px 0 10px}
+.cd-sw{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer;border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;background:var(--card)}
+.cd-sw input{accent-color:var(--accent);width:16px;height:16px}
+.card.fn{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.fn-row{display:grid;grid-template-columns:150px 1fr 50px 120px;gap:12px;align-items:center;padding:6px 0}
+.fn-row span{font-weight:600;font-size:14px}.fn-row b{text-align:right;font-variant-numeric:tabular-nums}
+.fn-bar{height:22px;background:var(--card2);border-radius:6px;overflow:hidden}
+.fn-bar i{display:block;height:100%;background:var(--accent);border-radius:6px 4px 4px 6px;min-width:2px}
+.hm{display:grid;grid-template-columns:40px repeat(24,1fr);gap:3px;font-size:11px;margin-top:6px}
+.hm .hh{color:var(--muted);text-align:center}.hm .hd{color:var(--muted);align-self:center}
+.hm i{aspect-ratio:1;border-radius:4px;background:var(--card2);font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--fg);cursor:default}
+.sc-wrap{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+.sc-canvas{width:300px;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.site-grid .card .src small{font-weight:500}
+@media (max-width:760px){.fn-row{grid-template-columns:100px 1fr 40px;}.fn-row small{display:none}.sc-wrap{grid-template-columns:1fr}.sc-canvas{width:100%}.hm{font-size:9px;gap:2px}}
