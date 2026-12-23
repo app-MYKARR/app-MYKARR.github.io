@@ -763,12 +763,11 @@
 
   loaders.cardata = async function () {
     const el = $('tab-cardata');
-    el.innerHTML = `<div class="row"><div class="seg" id="cdDays">${[30, 90, 365].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+    el.innerHTML = `<div class="row">
       <label class="cd-sw"><input type="checkbox" id="cdMine" ${incMine ? 'checked' : ''}> Include my accounts</label>
       <span class="grow"></span><button class="btn1 btnsm" id="cdCard">📸 Social card</button></div>
-      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up. Big numbers are <b>all time</b>; the rest is the chosen period. test@mykarr.com is always left out.
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up. test@mykarr.com is always left out.
       ${incMine ? 'Your own cars and records are counted.' : '<b>Without your accounts</b>: how other people use the app.'}</p><div id="cdBody"></div>`;
-    $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
     $('cdMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} loaders.cardata(); };
     $('cdCard').onclick = () => lastCar ? socialCard(lastCar) : toast('Still loading…');
     const body = $('cdBody'); loading(body);
@@ -817,7 +816,8 @@
     const cats = M.categories.map((c) => ({ name: c.cat, n: c.n, sub: c.avg ? '⌀ €' + nf(c.avg) : '' }));
     const scans = X.scans.map((m) => `<tr><td>${m.month}</td><td class="r">${m.scans}</td><td class="r">${m.people}</td></tr>`).join('');
 
-    body.innerHTML = `<div class="tiles">
+    body.innerHTML = `<h2 class="sec-h cd-h" style="margin-top:6px">📌 All time <small class="muted cd-sub">since the very first record · the day buttons don't change these</small></h2>
+      <div class="tiles">
         ${tile(nf(T.cars), 'Cars in garages', T.guest_cars ? T.guest_cars + ' from guests' : '')}
         ${tile(nf(T.fill_ups), 'Fill-ups logged', nf(T.litres) + ' l' + (T.kwh ? ' · ' + nf(T.kwh) + ' kWh' : ''))}
         ${tile(nf(T.km), 'Km tracked', 'from odometer readings')}
@@ -832,6 +832,8 @@
       <div class="card fn">${funnel}<p class="muted" style="font-size:13px;margin:10px 0 0">Registered accounts only (guests left out). Each line is a share of all accounts; the steps don't have to happen in this order
         (people can set a reminder without logging fuel). A shared car counts for both people.</p></div>
 
+      <div class="cd-period"><h2 class="sec-h">📅 Chosen period</h2><div class="seg" id="cdDays">${[30, 90, 365].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d + ' days'}</button>`).join('')}</div>
+        <small class="muted cd-sub">everything below follows these buttons, except “Cars · all time”</small></div>
       <div class="charts" id="cdCharts"></div>
 
       <h2 class="sec-h cd-h">⛽ Fuel · ${per}</h2>
@@ -885,6 +887,7 @@
         ${tile(nf(X.scans.reduce((a, m) => a + m.scans, 0)), 'Scans · 6 months', 'limit 30 a person a month')}</div>
       <div class="site-grid">${card('Scans a month', scans ? `<table class="mini"><thead><tr><th>Month</th><th class="r">Scans</th><th class="r">People</th></tr></thead><tbody>${scans}</tbody></table>` : '<div class="none" style="padding:14px">No scans yet.</div>', 'Each scan costs money (AI). Watch this as people join.')}</div>`;
 
+    $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
     const wrap = $('cdCharts');
     [['Cars (total)', 'cars_total', true], ['New cars', 'new_cars'], ['Fill-ups', 'fill_ups'], ['Litres', 'litres'], ['€ logged', 'eur']]
       .forEach(([t, k, line]) => wrap.appendChild(chart(t, s.series, k, line)));
