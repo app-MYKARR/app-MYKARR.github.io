@@ -695,7 +695,7 @@
   drawAreas();
 
   // ------------------------------------------------------------ 🚧 roads (supabase/road_data.sql, filled by tool/road_data.py)
-  // LVC open data: closed sections, roadworks, detours, incidents and road weather stations.
+  // Road data from the National Access Point transportdata.gov.lv (LVC) + LVC's incidents feed.
   let roadsOn = store.get('mapRoads') === '1';
   let roadData = null, roadAt = 0;
   map.createPane('roads'); map.getPane('roads').style.zIndex = 390;      // above the map, under the pins
@@ -754,6 +754,19 @@
     roadLayer.addTo(map);
   }
   const PROP_HIDE = /^(id|fid|objectid|globalid|shape)/i;
+  // DATEX II words → plain text (unknown ones are shown split into words)
+  const ENUM = {
+    lv: { ice: 'ledus', blackIce: 'melnais ledus', snowOnRoad: 'sniegs uz ceļa', freezingRain: 'lietus ar sasalšanu', snow: 'sniegs', slush: 'šķidrs sniegs', snowDrifts: 'sniega sanesumi', wetIcyRoad: 'slapjš, apledojis ceļš', icyPatches: 'apledojuši posmi', freezingOfWetRoads: 'slapja ceļa sasalšana', looseSnow: 'irdens sniegs', packedSnow: 'piebraukts sniegs', fog: 'migla', flooding: 'applūdis', roadClosed: 'ceļš slēgts', laneClosures: 'slēgta josla', narrowLanes: 'sašaurinātas joslas', singleAlternateLineTraffic: 'satiksme pa vienu joslu pārmaiņus', roadworks: 'ceļa darbi', resurfacingWork: 'seguma atjaunošana', roadMaintenance: 'ceļa uzturēšana', accident: 'negadījums', low: 'zema', medium: 'vidēja', high: 'augsta', highest: 'ļoti augsta', lowest: 'ļoti zema', unknown: 'nav zināma' },
+    ru: { ice: 'лёд', blackIce: 'чёрный лёд', snowOnRoad: 'снег на дороге', freezingRain: 'ледяной дождь', snow: 'снег', slush: 'слякоть', snowDrifts: 'снежные заносы', wetIcyRoad: 'мокрая обледенелая дорога', icyPatches: 'обледенелые участки', looseSnow: 'рыхлый снег', packedSnow: 'укатанный снег', fog: 'туман', flooding: 'подтопление', roadClosed: 'дорога закрыта', laneClosures: 'закрыта полоса', narrowLanes: 'сужение полос', singleAlternateLineTraffic: 'реверсивное движение по одной полосе', roadworks: 'дорожные работы', resurfacingWork: 'ремонт покрытия', roadMaintenance: 'содержание дороги', accident: 'ДТП', low: 'низкая', medium: 'средняя', high: 'высокая', highest: 'очень высокая', lowest: 'очень низкая', unknown: 'неизвестна' },
+  };
+  function enumText(v) {
+    const t = (ENUM[MK.lang()] || {})[v];
+    return t || String(v).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  }
+  function propLabel(key) {
+    const t = MK.t('rk_' + key);
+    return t && t !== 'rk_' + key ? t : key.replace(/_/g, ' ').toLowerCase();
+  }
   function openRoad(r) {
     state.prev = state.view === 'roads' ? 'roads' : null;
     state.view = 'road'; state.sel = null;
@@ -766,12 +779,19 @@
         ${icy(p) ? `<div class="rwarn">❄ ${MK.t('rIcy')}</div>` : ''}
         ${p.time ? `<div class="muted" style="font-size:13px">${MK.t('rMeasured')} ${whenText(p.time)}</div>` : ''}`;
     } else {
-      const rows = Object.entries(p).filter(([key]) => !PROP_HIDE.test(key) && String(p[key]) !== r.title);
-      body = rows.length ? `<table class="rprops">${rows.map(([key, v]) => `<tr><td>${esc(key.replace(/_/g, ' ').toLowerCase())}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : '';
+      const lang = MK.lang();
+      const comment = lang !== 'lv' && p.comment_en ? p.comment_en : p.comment;
+      const shown = { ...p };
+      ['type', 'comment', 'comment_en', 'subtype'].forEach((key) => delete shown[key]);
+      if (shown.details) shown.details = String(shown.details).split(', ').map(enumText).join(', ');
+      if (shown.severity) shown.severity = enumText(shown.severity);
+      const rows = Object.entries(shown).filter(([key, v]) => !PROP_HIDE.test(key) && v !== '' && String(v) !== r.title);
+      body = (comment && comment !== r.title ? `<p style="margin:8px 0">${esc(comment)}</p>` : '')
+        + (rows.length ? `<table class="rprops">${rows.map(([key, v]) => `<tr><td>${esc(propLabel(key))}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : '');
     }
     pbody.innerHTML = `${state.prev ? backBtn() : ''}<div class="card2">
       <div class="kicker" style="margin-top:8px;color:${k.c}">${k.e} ${MK.t(k.t)}</div>
-      <h3>${esc(r.title || MK.t(k.t))}</h3>${r.layer && r.kind !== 'weather' ? `<div class="addr">${esc(r.layer)}</div>` : ''}
+      <h3>${esc(r.title && !/^[A-Z][A-Za-z]+$/.test(r.title) ? r.title : MK.t(k.t))}</h3>
       ${body}
       <div class="acts"><a class="btn small" href="${navUrl(...centerOf(r.geom))}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
       <div class="rsrc">${MK.t('rSource')} · ${whenText(r.fetched_at)}</div></div>`;
