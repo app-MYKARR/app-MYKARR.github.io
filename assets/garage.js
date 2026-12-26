@@ -23,7 +23,7 @@
       noCarsSync: 'Ja auto lietotnē jau ir, pārbaudi, vai lietotnē esi pieslēdzies ar šo pašu kontu.',
       viewOnly: 'Šeit vari skatīties un lejupielādēt. Pievienot un labot var MYKARR lietotnē.',
       shared: 'Kopīgs', sharedNote: 'Šo auto ar tevi kopīgoja cits lietotājs.',
-      kmNow: 'Nobraukums', thisMonth: 'Šis mēnesis', thisYear: 'Šis gads', allTime: 'Kopā', perKm: 'Uz 100 km', fillsYear: 'Uzpildes šogad', cheapest: 'Lētākā stacija', ticketLeft: 'atlikušas {n} d.', ticketLate: 'nokavēts {n} d.', ticketFrom: 'sods no {d}', consumption: 'Vid. patēriņš',
+      kmNow: 'Nobraukums', thisMonth: 'Šis mēnesis', thisYear: 'Šis gads', allTime: 'Kopā', perKm: 'Uz 100 km', fillsYear: 'Uzpildes šogad', cheapest: 'Lētākā stacija', ticketLeft: 'atlikušas {n} d.', ticketLate: 'nokavēts {n} d.', ticketFrom: 'sods no {d}', ticketThen: 'pēc tam {a}', consumption: 'Vid. patēriņš',
       avgPrice: 'Vid. degvielas cena', kmYear: 'Šogad nobraukts', invested: 'Ieguldīts būvē', ownedSince: 'Pieder kopš {d}', allTimeSub: 'serviss, degviela, sodi',
       chartH: 'Izmaksas pa mēnešiem', chartSub: 'Pēdējie 12 mēneši', fuel: 'Degviela', service: 'Serviss', tickets: 'Sodi', total: 'Kopā',
       showTable: 'Tabula', showChart: 'Grafiks', month: 'Mēnesis', noSpend: 'Pēdējos 12 mēnešos izmaksu nav.',
@@ -50,7 +50,7 @@
       noCarsSync: 'If the app already has cars, check that the app is signed in with this same account.',
       viewOnly: 'Here you can look and download. Adding and editing happens in the MYKARR app.',
       shared: 'Shared', sharedNote: 'Another user shared this car with you.',
-      kmNow: 'Mileage', thisMonth: 'This month', thisYear: 'This year', allTime: 'All time', perKm: 'Per 100 km', fillsYear: 'Fill-ups this year', cheapest: 'Cheapest station', ticketLeft: '{n} days left', ticketLate: '{n} days late', ticketFrom: 'ticket from {d}', consumption: 'Avg. consumption',
+      kmNow: 'Mileage', thisMonth: 'This month', thisYear: 'This year', allTime: 'All time', perKm: 'Per 100 km', fillsYear: 'Fill-ups this year', cheapest: 'Cheapest station', ticketLeft: '{n} days left', ticketLate: '{n} days late', ticketFrom: 'ticket from {d}', ticketThen: 'then {a}', consumption: 'Avg. consumption',
       avgPrice: 'Avg. fuel price', kmYear: 'Driven this year', invested: 'Invested in the build', ownedSince: 'Owned since {d}', allTimeSub: 'service, fuel, tickets',
       chartH: 'Costs by month', chartSub: 'Last 12 months', fuel: 'Fuel', service: 'Service', tickets: 'Tickets', total: 'Total',
       showTable: 'Table', showChart: 'Chart', month: 'Month', noSpend: 'No costs in the last 12 months.',
@@ -77,7 +77,7 @@
       noCarsSync: 'Если в приложении авто уже есть, проверь, что там выполнен вход с этим же аккаунтом.',
       viewOnly: 'Здесь можно смотреть и скачивать. Добавлять и изменять — в приложении MYKARR.',
       shared: 'Общий', sharedNote: 'Этим авто с тобой поделился другой пользователь.',
-      kmNow: 'Пробег', thisMonth: 'Этот месяц', thisYear: 'Этот год', allTime: 'Всего', perKm: 'На 100 км', fillsYear: 'Заправок в этом году', cheapest: 'Самая дешёвая АЗС', ticketLeft: 'осталось {n} дн.', ticketLate: 'просрочено на {n} дн.', ticketFrom: 'штраф от {d}', consumption: 'Ср. расход',
+      kmNow: 'Пробег', thisMonth: 'Этот месяц', thisYear: 'Этот год', allTime: 'Всего', perKm: 'На 100 км', fillsYear: 'Заправок в этом году', cheapest: 'Самая дешёвая АЗС', ticketLeft: 'осталось {n} дн.', ticketLate: 'просрочено на {n} дн.', ticketFrom: 'штраф от {d}', ticketThen: 'потом {a}', consumption: 'Ср. расход',
       avgPrice: 'Ср. цена топлива', kmYear: 'Пройдено в этом году', invested: 'Вложено в тюнинг', ownedSince: 'Владею с {d}', allTimeSub: 'сервис, топливо, штрафы',
       chartH: 'Расходы по месяцам', chartSub: 'Последние 12 месяцев', fuel: 'Топливо', service: 'Сервис', tickets: 'Штрафы', total: 'Всего',
       showTable: 'Таблица', showChart: 'График', month: 'Месяц', noSpend: 'За последние 12 месяцев расходов нет.',
@@ -236,7 +236,18 @@
     const services = by('service').map((r) => ({ ...r, date: date(r.date), mileage: n0(r.mileage), cost: n0(r.cost) })).filter((r) => r.date);
     const mileage = by('mileage').map((m) => ({ ...m, date: date(m.date), km: n0(m.km) })).filter((m) => m.date);
     const mods = by('modification').map((m) => ({ ...m, date: date(m.date), mileage: m.mileage == null ? null : n0(m.mileage), partsCost: n0(m.partsCost), labourCost: n0(m.labourCost) }));
-    const tickets = by('ticket').map((t) => ({ ...t, date: date(t.date), dueDate: date(t.dueDate), amount: n0(t.amount), status: t.status || 'unpaid' })).filter((t) => t.date);
+    // App 1.1.2+: an early-payment discount keeps the full fine in fullAmount (+ fullDueDate); once the
+    // early day has passed and it's still unpaid, the full fine and its deadline apply (Ticket.amountNow).
+    const today0 = new Date(); today0.setHours(0, 0, 0, 0);
+    const tickets = by('ticket').map((t) => {
+      const x = { ...t, date: date(t.date), dueDate: date(t.dueDate), amount: n0(t.amount), status: t.status || 'unpaid' };
+      const full = t.fullAmount != null ? n0(t.fullAmount) : null;
+      if (full != null && x.dueDate && full > x.amount && x.status === 'unpaid') {
+        const d0 = new Date(x.dueDate); d0.setHours(0, 0, 0, 0);
+        if (d0 < today0) { x.amount = full; x.dueDate = date(t.fullDueDate); x.fullAmount = null; } else x.fullAmount = full;
+      } else x.fullAmount = null;
+      return x;
+    }).filter((t) => t.date);
     const reminders = by('reminder').map((r) => ({ ...r, baselineDate: date(r.baselineDate), baselineKm: n0(r.baselineKm), firstDueDate: date(r.firstDueDate),
       intervalKm: r.intervalKm == null ? null : n0(r.intervalKm), intervalMonths: r.intervalMonths == null ? null : n0(r.intervalMonths) })).filter((r) => r.baselineDate);
     const now = new Date();
@@ -384,7 +395,8 @@
       const i = D.records.findIndex((r) => r.src === t);
       const left = t.dueDate ? Math.ceil((t.dueDate - Date.now()) / 864e5) : null;
       const when = t.dueDate ? w('payBy', { d: dstr(t.dueDate) }) + ' · ' + (left < 0 ? w('ticketLate', { n: -left }) : w('ticketLeft', { n: left })) : w('ticketFrom', { d: dstr(t.date) });
-      items.push(`<div class="gr-attn-i ticket${left != null && left < 0 ? ' late' : ''}" data-rec="${i}" tabindex="0"><span class="ic">🎫</span><b>${esc(w('unpaid', { a: eur(t.amount) }))}</b><span>${esc([ticketType(t.type), when].filter(Boolean).join(' · '))}</span></div>`);
+      const then = t.fullAmount != null ? w('ticketThen', { a: eur(t.fullAmount) }) : '';
+      items.push(`<div class="gr-attn-i ticket${left != null && left < 0 ? ' late' : ''}" data-rec="${i}" tabindex="0"><span class="ic">🎫</span><b>${esc(w('unpaid', { a: eur(t.amount) }))}</b><span>${esc([ticketType(t.type), when, then].filter(Boolean).join(' · '))}</span></div>`);
     });
     if (!items.length) return D.reminders.length || D.tickets.length ? `<div class="gr-attn ok"><span class="ic">✓</span>${esc(w('attnOk'))}</div>` : '';
     return `<div class="gr-attn">${items.join('')}</div>`;
