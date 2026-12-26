@@ -22,8 +22,6 @@ h1 em{font-style:normal;color:var(--accent)}
 .stat span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
 .gaugebox{position:relative;text-align:center}
-.gauge{width:min(100%,380px);height:auto;overflow:visible}
-.gauge .needle{transform-origin:200px 200px;transition:transform .25s ease-out}
 .gaugebox .read{position:absolute;left:0;right:0;top:69%;font-weight:800}
 .gaugebox .read b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
 .gaugebox .read span{color:var(--muted);font-size:14px}
@@ -102,6 +100,47 @@ h1 em{font-style:normal;color:var(--accent)}
 .cta a{display:inline-block;background:var(--accent);color:#06312b;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:12px;margin:4px}
 .cta a.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .note{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+
+/* hero animation: an idea turns into the app (7 s loop) */
+.anim{position:relative;width:280px;height:440px;margin:0 auto}
+.anim .bubble{position:absolute;left:50%;top:70px;width:200px;height:150px;margin-left:-100px;animation:bub 7s ease-in-out infinite}
+.anim .cloud{position:absolute;inset:0;border-radius:50%;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:72px;box-shadow:0 0 60px color-mix(in srgb,#ffd54f 25%,transparent)}
+.anim .cloud span{animation:glow 1.4s ease-in-out infinite alternate}
+.anim .dot{position:absolute;border-radius:50%;background:var(--card);border:2px solid var(--line)}
+.anim .d1{width:30px;height:30px;left:40px;top:160px}.anim .d2{width:16px;height:16px;left:20px;top:200px}
+@keyframes glow{from{filter:drop-shadow(0 0 4px #ffd54f)}to{filter:drop-shadow(0 0 22px #ffd54f)}}
+@keyframes bub{0%{opacity:0;transform:scale(.5)}8%,34%{opacity:1;transform:scale(1)}44%{opacity:0;transform:translateY(90px) scale(.25)}100%{opacity:0;transform:scale(.25)}}
+.anim .phone{position:absolute;left:50%;top:20px;width:210px;height:410px;margin-left:-105px;border-radius:34px;background:#0b0d12;border:8px solid #2a303b;box-shadow:0 20px 50px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.06);animation:ph 7s ease-in-out infinite;overflow:hidden}
+.anim .notch{position:absolute;top:8px;left:50%;width:60px;height:14px;margin-left:-30px;border-radius:10px;background:#2a303b}
+.anim .scr{position:absolute;inset:32px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.anim .scr>*{opacity:0}
+.anim .logo{align-self:center;font-weight:800;letter-spacing:.12em;color:#fff;font-size:15px;animation:a1 7s infinite}
+.anim .logo b{color:var(--accent)}
+.anim .carcard{display:flex;gap:10px;align-items:center;background:#161a22;border-radius:14px;padding:10px;animation:a2 7s infinite}
+.anim .pic{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#0DD8BF,#0b7f72);display:flex;align-items:center;justify-content:center;font-size:24px}
+.anim .lines{flex:1;display:grid;gap:6px}.anim .lines i{height:8px;border-radius:4px;background:#2b313d}.anim .lines i.s{width:60%}
+.anim .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:a3 7s infinite}
+.anim .tiles span{background:#161a22;border-radius:12px;padding:10px 0;text-align:center;font-size:20px}
+.anim .mapbox{position:relative;flex:1;border-radius:14px;background:linear-gradient(160deg,#16322c,#101820);overflow:hidden;animation:a4 7s infinite}
+.anim .mapbox::before{content:"";position:absolute;left:-10%;right:-10%;top:55%;height:10px;background:#2b313d;transform:rotate(-14deg)}
+.anim .pin{position:absolute;width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#22c55e;animation:drop 7s infinite}
+.anim .p1{left:22%;top:30%}.anim .p2{left:58%;top:22%;background:#f59e0b;animation-name:drop2}.anim .p3{left:70%;top:62%;animation-name:drop3}
+@keyframes ph{0%,36%{opacity:0;transform:scale(.4) translateY(60px)}46%,92%{opacity:1;transform:none}100%{opacity:0;transform:scale(.96)}}
+@keyframes a1{0%,48%{opacity:0;transform:translateY(-8px)}53%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes a2{0%,54%{opacity:0;transform:translateX(-20px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes a3{0%,60%{opacity:0;transform:scale(.8)}66%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes a4{0%,66%{opacity:0;transform:translateY(16px)}72%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes drop{0%,72%{opacity:0;margin-top:-30px}76%,92%{opacity:1;margin-top:0}100%{opacity:0}}
+@keyframes drop2{0%,75%{opacity:0;margin-top:-30px}79%,92%{opacity:1;margin-top:0}100%{opacity:0}}
+@keyframes drop3{0%,78%{opacity:0;margin-top:-30px}82%,92%{opacity:1;margin-top:0}100%{opacity:0}}
+.anim .spark{position:absolute;color:var(--accent);font-size:22px;opacity:0;animation:sp 7s infinite}
+.anim .sp1{left:10px;top:150px}.anim .sp2{right:6px;top:110px;animation-delay:.15s}.anim .sp3{right:30px;top:300px;animation-delay:.3s}
+@keyframes sp{0%,38%{opacity:0;transform:scale(.3)}44%{opacity:1;transform:scale(1.2) rotate(40deg)}52%,100%{opacity:0;transform:scale(.3)}}
+.anim .cap{position:absolute;left:0;right:0;bottom:-14px;text-align:center;font-weight:800;font-size:15px}
+.anim .cap span{position:absolute;left:0;right:0;animation:c1 7s infinite}.anim .cap span+span{animation-name:c2}
+@keyframes c1{0%,36%{opacity:1}44%,100%{opacity:0}}
+@keyframes c2{0%,44%{opacity:0}52%,96%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important}.anim .bubble,.anim .spark,.anim .cap span:first-child{display:none}.anim .phone,.anim .scr>*,.anim .pin,.anim .cap span{opacity:1}}
 @media (prefers-reduced-motion:reduce){.card,.sign div,.fut .card{transition:none;opacity:1;transform:none}.hint,.pin.reached div,.stop.in .card.big .em{animation:none}.car{transition:none}}
 </style>
 </head>
@@ -130,43 +169,43 @@ h1 em{font-style:normal;color:var(--accent)}
   const T = {
     lv: {
       fAll: 'Viss', fApp: '🔧 Lietotne', fMap: '🗺 Karte', fPeople: '👥 Kopiena', fLaunch: '🚀 Starti',
-      here: 'Tu esi šeit', early: 'šajā mēnesī', start: 'Starts', km: 'diena', scroll: 'Ritini uz leju un brauc līdzi', future: 'Ceļš turpinās', pick: 'Rādīt:',
+      here: 'Tu esi šeit', capIdea: 'Ideja', capApp: 'Lietotne', early: 'šajā mēnesī', start: 'Starts', km: 'diena', scroll: 'Ritini uz leju un brauc līdzi', future: 'Ceļš turpinās', pick: 'Rādīt:',
       title: 'MYKARR ceļš – no idejas līdz lietotnei', kick: 'Kā top MYKARR',
       h1: 'No idejas līdz lietotnei', lead: 'Viens cilvēks no Mārupes. Viss, kas paveikts kopš pirmās dienas.',
       days: 'dienas kopš sākuma', saves: 'saglabātas izmaiņas kodā', lines: 'koda rindas', texts: 'teksti 3 valodās', places: 'vietas kartē', features: 'kartes slāņi', langs: 'valodas', tests: 'Google Play tests',
       next: 'Kas būs tālāk', now: 'Tagad', soon: 'Drīz', later: 'Vēlāk',
       ctaH: 'Gribi būt daļa no tā?', ctaP: 'MYKARR aug kopā ar pirmajiem lietotājiem. Katra atsauksme ietekmē, kas tiek uztaisīts nākamais.', ctaJoin: 'Pievienoties testam', ctaFb: 'Uzrakstīt atsauksmi',
-      note: 'Datumi ir īsti. Koda vēsture glabājas kopš 19. novembra.', tap: 'Pieskaries, lai lasītu',
+      note: 'Datumi ar ~ ir aptuveni. Pārējie ir no piezīmēm un koda vēstures (kopš 19. novembra).', tap: 'Pieskaries, lai lasītu',
       foot: ['Pievienoties testam', 'Karte', 'MYKARR ceļš', 'Atsauksmes', 'Privātuma politika', 'Lietošanas noteikumi'],
       months: ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'],
     },
     en: {
       fAll: 'Everything', fApp: '🔧 App', fMap: '🗺 Map', fPeople: '👥 Community', fLaunch: '🚀 Launches',
-      here: 'You are here', early: 'this month', start: 'Start', km: 'day', scroll: 'Scroll down and ride along', future: 'The road goes on', pick: 'Show:',
+      here: 'You are here', capIdea: 'An idea', capApp: 'An app', early: 'this month', start: 'Start', km: 'day', scroll: 'Scroll down and ride along', future: 'The road goes on', pick: 'Show:',
       title: 'The MYKARR journey – from an idea to an app', kick: 'How MYKARR is made',
       h1: 'From an idea to an app', lead: 'One person from Mārupe, Latvia. Everything done since day one.',
       days: 'days since the start', saves: 'saved code changes', lines: 'lines of code', texts: 'texts in 3 languages', places: 'places on the map', features: 'map layers', langs: 'languages', tests: 'Google Play test',
       next: 'What\u2019s next', now: 'Now', soon: 'Soon', later: 'Later',
       ctaH: 'Want to be part of it?', ctaP: 'MYKARR grows together with its first users. Every piece of feedback shapes what gets built next.', ctaJoin: 'Join the test', ctaFb: 'Leave feedback',
-      note: 'The dates are real. Code history is kept since 19 November.', tap: 'Tap to read',
+      note: 'Dates with ~ are estimates. The rest come from notes and the code history (since 19 November).', tap: 'Tap to read',
       foot: ['Join the test', 'Map', 'The MYKARR journey', 'Feedback', 'Privacy Policy', 'Terms of Service'],
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     },
     ru: {
       fAll: 'Всё', fApp: '🔧 Приложение', fMap: '🗺 Карта', fPeople: '👥 Сообщество', fLaunch: '🚀 Запуски',
-      here: 'Ты здесь', early: 'в этом месяце', start: 'Старт', km: 'день', scroll: 'Листай вниз и едь с нами', future: 'Дорога продолжается', pick: 'Показать:',
+      here: 'Ты здесь', capIdea: 'Идея', capApp: 'Приложение', early: 'в этом месяце', start: 'Старт', km: 'день', scroll: 'Листай вниз и едь с нами', future: 'Дорога продолжается', pick: 'Показать:',
       title: 'Путь MYKARR – от идеи до приложения', kick: 'Как создаётся MYKARR',
       h1: 'От идеи до приложения', lead: 'Один человек из Марупе. Всё, что сделано с первого дня.',
       days: 'дней с начала', saves: 'сохранённых изменений кода', lines: 'строк кода', texts: 'текстов на 3 языках', places: 'мест на карте', features: 'слоёв карты', langs: 'языка', tests: 'тест в Google Play',
       next: 'Что дальше', now: 'Сейчас', soon: 'Скоро', later: 'Позже',
       ctaH: 'Хочешь быть частью этого?', ctaP: 'MYKARR растёт вместе с первыми пользователями. Каждый отзыв влияет на то, что будет сделано дальше.', ctaJoin: 'Присоединиться к тесту', ctaFb: 'Оставить отзыв',
-      note: 'Даты настоящие. История кода ведётся с 19 ноября.', tap: 'Нажми, чтобы прочитать',
+      note: 'Даты с ~ примерные. Остальные из заметок и истории кода (с 19 ноября).', tap: 'Нажми, чтобы прочитать',
       foot: ['Присоединиться к тесту', 'Карта', 'Путь MYKARR', 'Отзывы', 'Политика конфиденциальности', 'Условия использования'],
       months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
     },
   };
   const E = [
-    ['2026-10', '💡', true,
+    ['~2026-10-27', '💡', true,
       ['Ideja', 'Lietotne auto entuziastiem: apkopes, izdevumi, atgādinājumi. Vēlāk kopiena, sludinājumi un jautājumi. Pirmais Flutter projekts "MyKarr" Android Studio.'],
       ['The idea', 'An app for car people: services, costs, reminders. Later a community, listings and questions. The first Flutter project "MyKarr" in Android Studio.'],
       ['Идея', 'Приложение для автолюбителей: обслуживание, расходы, напоминания. Позже сообщество, объявления и вопросы. Первый проект Flutter "MyKarr" в Android Studio.']],
@@ -174,23 +213,23 @@ h1 em{font-style:normal;color:var(--accent)}
       ['Garāža un apkopes', 'Auto saraksts, auto lapa, apkopju un remontu ieraksti ar datumu, km un cenu. Izlabota pirmā "sarkanā ekrāna" kļūda.'],
       ['Garage and services', 'A car list, a car page, service and repair records with date, km and cost. The first "red screen" bug fixed.'],
       ['Гараж и обслуживание', 'Список авто, страница авто, записи об обслуживании и ремонте с датой, км и ценой. Исправлена первая ошибка с "красным экраном".']],
-    ['2026-10', '🔔', false,
+    ['~2026-10-28', '🔔', false,
       ['Atgādinājumi un nobraukums', 'Apkopju atgādinājumi pēc datuma un km. Nobraukuma vēsture, kuru nevar klusi pārrakstīt: labojums redzams ar iemeslu.'],
       ['Reminders and mileage', 'Service reminders by date and km. A mileage history that can\u2019t be quietly rewritten: a fix shows, with its reason.'],
       ['Напоминания и пробег', 'Напоминания об обслуживании по дате и км. История пробега, которую нельзя тихо переписать: исправление видно вместе с причиной.']],
-    ['2026-10', '🏁', false,
+    ['~2026-10-29', '🏁', false,
       ['Projekti un tūnings', 'Detaļas ar statusu (plānots, pasūtīts, uzlikts), izmaksām un "ieguldīts" kopsummu. Marku un modeļu saraksti, lai nav drukas kļūdu.'],
       ['Builds and mods', 'Parts with a status (planned, ordered, fitted), costs and an "invested" total. Make and model lists, so there are no typos.'],
       ['Проекты и тюнинг', 'Детали со статусом (план, заказ, установлено), затратами и суммой "вложено". Списки марок и моделей, чтобы не было опечаток.']],
-    ['2026-11', '🌍', true,
+    ['~2026-11-02', '🌍', true,
       ['3 valodas, tumšais režīms, paziņojumi', 'Visa lietotne latviski, angliski un krieviski. Ikona, logo, tumšais režīms un paziņojumi telefonā.'],
       ['3 languages, dark mode, notifications', 'The whole app in Latvian, English and Russian. An icon, a logo, dark mode and phone notifications.'],
       ['3 языка, тёмная тема, уведомления', 'Всё приложение на латышском, английском и русском. Иконка, логотип, тёмная тема и уведомления на телефоне.']],
-    ['2026-11', '⛽', false,
+    ['~2026-11-07', '⛽', false,
       ['Degviela un sodi', 'Uzpildes, patēriņš un izmaksas. Sodi ar apmaksas termiņiem. Rezerves kopija un atjaunošana, lai dati nepazūd.'],
       ['Fuel and tickets', 'Fill-ups, consumption and costs. Tickets with pay-by dates. Backup and restore, so data never gets lost.'],
       ['Топливо и штрафы', 'Заправки, расход и затраты. Штрафы со сроками оплаты. Резервная копия и восстановление, чтобы данные не пропадали.']],
-    ['2026-11', '🏠', false,
+    ['~2026-11-13', '🏠', false,
       ['Sākuma ekrāns un vārds MYKARR', 'Viss svarīgākais vienā skatā: auto, ātrās darbības, kas jāizdara, izdevumi. Lietotne kļūst par MYKARR. Foto un PDF pie ierakstiem.'],
       ['A home screen and the name MYKARR', 'Everything important at a glance: the car, quick actions, what needs attention, costs. The app becomes MYKARR. Photos and PDFs on records.'],
       ['Главный экран и имя MYKARR', 'Всё важное на одном экране: авто, быстрые действия, что требует внимания, расходы. Приложение становится MYKARR. Фото и PDF к записям.']],
@@ -257,8 +296,9 @@ h1 em{font-style:normal;color:var(--accent)}
   const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = (n) => new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[L()] || 'en-GB').format(n);
-  const dayNo = (d) => Math.max(1, Math.round((new Date((d.length > 7 ? d : d + '-01') + 'T12:00:00') - new Date(START + 'T12:00:00')) / 864e5) + 1);
+  const dayNo = (d) => { d = d.replace('~', ''); return Math.max(1, Math.round((new Date((d.length > 7 ? d : d + '-01') + 'T12:00:00') - new Date(START + 'T12:00:00')) / 864e5) + 1); };
   function when(d, l) {
+    d = d.replace('~', '');
     const [y, m, day] = d.split('-').map(Number), mn = T[l].months[m - 1];
     if (!day) return mn.charAt(0).toUpperCase() + mn.slice(1) + ' ' + y;
     return l === 'en' ? `${day} ${mn}` : l === 'ru' ? `${day} ${({ 10: 'октября', 11: 'ноября', 12: 'декабря' })[m] || mn}` : `${day}. ${({ 10: 'oktobris', 11: 'novembris', 12: 'decembris' })[m] || mn}`;
@@ -266,16 +306,6 @@ h1 em{font-style:normal;color:var(--accent)}
   const CAR = `<svg viewBox="0 0 34 56"><rect x="3" y="2" width="28" height="52" rx="10" fill="#0DD8BF"/><rect x="7" y="12" width="20" height="11" rx="4" fill="#0b2b27" opacity=".85"/><rect x="8" y="36" width="18" height="9" rx="3" fill="#0b2b27" opacity=".7"/>
     <rect x="0" y="9" width="4" height="10" rx="2" fill="#111"/><rect x="30" y="9" width="4" height="10" rx="2" fill="#111"/><rect x="0" y="38" width="4" height="10" rx="2" fill="#111"/><rect x="30" y="38" width="4" height="10" rx="2" fill="#111"/>
     <circle cx="9" cy="53" r="2.2" fill="#fff6b0"/><circle cx="25" cy="53" r="2.2" fill="#fff6b0"/><circle cx="9" cy="3.5" r="1.8" fill="#ff5a4e"/><circle cx="25" cy="3.5" r="1.8" fill="#ff5a4e"/></svg>`;
-  function gauge() {
-    // a speedometer: the needle follows how far down the road you are
-    const arc = (a0, a1, r) => { const p = (a) => [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`; };
-    const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
-    let ticks = '';
-    for (let i = 0; i <= 10; i++) { const a = A0 + (A1 - A0) * i / 10, r1 = 150, r2 = i % 5 ? 138 : 128; ticks += `<line x1="${200 + r1 * Math.cos(a)}" y1="${200 + r1 * Math.sin(a)}" x2="${200 + r2 * Math.cos(a)}" y2="${200 + r2 * Math.sin(a)}" stroke="currentColor" stroke-opacity=".5" stroke-width="${i % 5 ? 2 : 4}" stroke-linecap="round"/>`; }
-    return `<svg class="gauge" viewBox="20 20 360 300"><path d="${arc(A0, A1, 165)}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="16" stroke-linecap="round"/>
-      <path id="gArc" d="${arc(A0, A1, 165)}" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>${ticks}
-      <g class="needle" id="gNeedle" style="transform:rotate(-135deg)"><line x1="200" y1="200" x2="200" y2="62" stroke="#ff5722" stroke-width="7" stroke-linecap="round"/></g><circle cx="200" cy="200" r="14" fill="var(--fg)"/></svg>`;
-  }
   function render() {
     const l = L(), t = T[l], idx = { lv: 3, en: 4, ru: 5 }[l], nidx = { lv: 2, en: 3, ru: 4 }[l];
     document.title = t.title;
@@ -284,20 +314,28 @@ h1 em{font-style:normal;color:var(--accent)}
     let html = `<section class="hero"><div><div class="kick">${t.kick}</div><h1>${t.h1.replace(/(\S+)$/, '<em>$1</em>')}</h1><p class="lead">${t.lead}</p>
       <div class="stats">${stat(days, t.days, true)}${stat(S.saves, t.saves)}${stat(S.lines, t.lines, true)}
       ${places == null ? `<div class="stat"><b>…</b><span>${t.places}</span></div>` : stat(places, t.places)}</div></div>
-      <div class="gaugebox">${gauge()}<div class="read"><b id="gDay">1</b><span>${t.km}</span></div><div class="hint">↓ ${t.scroll}</div></div></section>`;
+      <div class="gaugebox"><div class="anim" aria-hidden="true">
+        <div class="bubble"><span class="dot d1"></span><span class="dot d2"></span><div class="cloud"><span>💡</span></div></div>
+        <div class="phone"><div class="notch"></div><div class="scr"><div class="logo">MY<b>KARR</b></div>
+          <div class="carcard"><div class="pic">🚗</div><div class="lines"><i></i><i class="s"></i></div></div>
+          <div class="tiles"><span>⛽</span><span>🔧</span><span>🔔</span></div>
+          <div class="mapbox"><span class="pin p1"></span><span class="pin p2"></span><span class="pin p3"></span></div></div></div>
+        <span class="spark sp1">✦</span><span class="spark sp2">✦</span><span class="spark sp3">✦</span>
+        <div class="cap"><span>💡 ${t.capIdea}</span><span>📱 ${t.capApp}</span></div></div>
+        <div class="hint" style="margin-top:34px">↓ ${t.scroll}</div></div></section>`;
     const cats = [['all', t.fAll], ['app', t.fApp], ['map', t.fMap], ['people', t.fPeople], ['launch', t.fLaunch]];
     html += `<div class="bar"><span class="pick">${t.pick}</span><div class="chips" id="flt">${cats.map(([k, v]) => `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${v}</button>`).join('')}</div><span class="now" id="now"></span></div>`;
     html += `<div class="trip" id="trip"><div class="road"><div class="done" id="done"></div><div class="lane"></div><div class="car" id="car">${CAR}</div></div>`;
     let month = '', side = 0;
     E.forEach((e, i) => {
-      const ym = e[0].slice(0, 7);
+      const ap = e[0].startsWith('~'), d0 = e[0].replace('~', ''), ym = d0.slice(0, 7);
       if (ym !== month) {
         month = ym; const [y, m] = ym.split('-').map(Number), mn = t.months[m - 1];
         html += `<div class="sign" data-month="${ym}"><div>${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y}<small>${i === 0 ? t.start : t.km + ' ' + dayNo(ym)}</small></div></div>`;
       }
       const [title, text] = e[idx], cat = CAT[i], cl = cats.find((c) => c[0] === cat)[1];
-      html += `<div class="stop${side++ % 2 ? ' r' : ''}" data-cat="${cat}" data-month="${ym}" data-day="${dayNo(e[0])}"${e[0].length > 7 ? ' data-dated="1"' : ''}><div class="card${e[2] ? ' big' : ''}">
-        <div class="em">${e[1]}</div><div class="when">${e[0].length > 7 ? when(e[0], l) + ' · ' + t.km + ' ' + dayNo(e[0]) : when(e[0], l)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${e[2] ? '' : `<span class="more">${t.tap} ＋</span>`}</div></div>`;
+      html += `<div class="stop${side++ % 2 ? ' r' : ''}" data-cat="${cat}" data-month="${ym}" data-day="${dayNo(d0)}" data-dated="1"><div class="card${e[2] ? ' big' : ''}">
+        <div class="em">${e[1]}</div><div class="when">${ap ? '~' : ''}${when(d0, l)} · ${ap ? '~' : ''}${t.km} ${dayNo(d0)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${e[2] ? '' : `<span class="more">${t.tap} ＋</span>`}</div></div>`;
     });
     html += `<div class="pin" id="pin"><div>📍 ${t.here} · ${t.km} ${days}</div></div></div>`;
     html += `<div class="trip end"><div class="road future"></div><div class="sign in"><div>${t.next}<small>${t.future}</small></div></div>
@@ -355,10 +393,6 @@ h1 em{font-style:normal;color:var(--accent)}
     document.querySelectorAll('.stop:not(.hidden)').forEach((s) => { if (s.getBoundingClientRect().top < mid) cur = s; });
     const t = T[L()], total = dayNo(new Date().toISOString().slice(0, 10));
     const day = p >= 0.995 ? total : cur ? +cur.dataset.day : 1;
-    const frac = Math.min(1, day / total);
-    document.getElementById('gDay').textContent = day;
-    document.getElementById('gNeedle').style.transform = `rotate(${-135 + 270 * frac}deg)`;
-    document.getElementById('gArc').setAttribute('stroke-dasharray', `${frac * 100} 100`);
     const now = document.getElementById('now');
     if (cur) { const [y2, m] = cur.dataset.month.split('-').map(Number), mn = t.months[m - 1]; now.textContent = `🚗 ${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y2}` + (cur.dataset.dated ? ` · ${t.km} ${day}` : ''); }
     else now.textContent = '';
