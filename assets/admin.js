@@ -984,6 +984,195 @@
     const num = new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[lang] || 'en-GB').format(r);
     return { num: (d.pre || '') + num + (plus ? '+' : ''), label: (!s.all_time && d[lang + '_p']) || d[lang] };
   };
+  // ---- 🎨 picture templates: month looks + holidays. paintBg() at the start of every post picture, paintGreet() at the end.
+  // Each look: bg colour, two glows (r,g,b), accent (MYKARR's "KARR", bars, call to action), deco (drawn faintly behind the
+  // content, mostly near the edges) and an optional greeting pill for holidays.
+  const easterSunday = (y) => {   // Gregorian computus (western Easter)
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), gg = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - gg + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mo - 1, da);
+  };
+  const md = (d) => (d.getMonth() + 1) * 100 + d.getDate();   // 1224 = 24 Dec
+  const THEMES = {
+    classic: { name: 'Classic', bg: '#0b0d12', g1: [13, 216, 191], g2: [255, 87, 34], acc: '#0DD8BF' },
+    // months
+    m1: { name: 'January', bg: '#0a1020', g1: [120, 180, 255], g2: [180, 220, 255], acc: '#8fd3ff', deco: 'snow' },
+    m2: { name: 'February', bg: '#100c1c', g1: [170, 140, 255], g2: [120, 180, 255], acc: '#b9a6ff', deco: 'snow' },
+    m3: { name: 'March', bg: '#0a1410', g1: [110, 220, 150], g2: [120, 180, 255], acc: '#7ee2a8', deco: 'rain' },
+    m4: { name: 'April', bg: '#0b140e', g1: [140, 230, 110], g2: [255, 220, 120], acc: '#a3e878', deco: 'rain' },
+    m5: { name: 'May', bg: '#140c14', g1: [255, 140, 200], g2: [140, 230, 110], acc: '#ff9fd2', deco: 'petals' },
+    m6: { name: 'June', bg: '#12110a', g1: [255, 210, 80], g2: [120, 220, 140], acc: '#ffd45c', deco: 'sun' },
+    m7: { name: 'July', bg: '#140e08', g1: [255, 160, 60], g2: [255, 220, 120], acc: '#ffb347', deco: 'sun' },
+    m8: { name: 'August', bg: '#13100a', g1: [255, 200, 90], g2: [255, 120, 60], acc: '#ffcf6b', deco: 'sun' },
+    m9: { name: 'September', bg: '#130f0a', g1: [240, 170, 70], g2: [180, 90, 40], acc: '#f2b45a', deco: 'leaves' },
+    m10: { name: 'October', bg: '#140c08', g1: [255, 120, 40], g2: [200, 60, 40], acc: '#ff8c42', deco: 'leaves' },
+    m11: { name: 'November', bg: '#0c0f14', g1: [130, 150, 180], g2: [90, 110, 150], acc: '#a9bdd6', deco: 'rain' },
+    m12: { name: 'December', bg: '#08101c', g1: [90, 160, 255], g2: [200, 230, 255], acc: '#7cc4ff', deco: 'snow' },
+    // holidays (auto window in when(date))
+    christmas: { name: '🎄 Christmas', bg: '#0a1410', g1: [220, 40, 50], g2: [40, 170, 90], acc: '#f4c542', deco: 'christmas',
+      when: (d) => md(d) >= 1220 && md(d) <= 1227, greet: { lv: '🎄 Priecīgus Ziemassvētkus!', ru: '🎄 Счастливого Рождества!', en: '🎄 Merry Christmas!' } },
+    newyear: { name: '🎆 New Year', bg: '#0b0a18', g1: [244, 197, 66], g2: [180, 80, 255], acc: '#f4c542', deco: 'fireworks',
+      when: (d) => md(d) >= 1228 || md(d) <= 103, greet: { lv: '🎆 Laimīgu Jauno gadu!', ru: '🎆 С Новым годом!', en: '🎆 Happy New Year!' } },
+    valentine: { name: '💗 Valentine’s Day', bg: '#160a10', g1: [255, 80, 130], g2: [255, 160, 190], acc: '#ff7aa8', deco: 'hearts',
+      when: (d) => md(d) >= 210 && md(d) <= 214, greet: { lv: '💗 Sveiciens Valentīndienā!', ru: '💗 С Днём святого Валентина!', en: '💗 Happy Valentine’s Day!' } },
+    easter: { name: '🥚 Easter', bg: '#0e120c', g1: [255, 220, 120], g2: [160, 220, 255], acc: '#ffd86b', deco: 'eggs',
+      when: (d) => { const e = easterSunday(d.getFullYear()), diff = Math.round((d - e) / 864e5); return diff >= -6 && diff <= 1; },
+      greet: { lv: '🥚 Priecīgas Lieldienas!', ru: '🥚 Светлой Пасхи!', en: '🥚 Happy Easter!' } },
+    may4: { name: '4 May (Latvia)', bg: '#110a0c', g1: [158, 48, 57], g2: [255, 255, 255], acc: '#e0566a', deco: 'flag',
+      when: (d) => md(d) >= 501 && md(d) <= 504, greet: { lv: 'Sveicam 4. maijā!', ru: 'С Днём восстановления независимости!', en: 'Happy Restoration Day, Latvia!' } },
+    jani: { name: '🌿 Jāņi', bg: '#0a120a', g1: [120, 200, 80], g2: [255, 200, 60], acc: '#a6e36b', deco: 'oak',
+      when: (d) => md(d) >= 619 && md(d) <= 624, greet: { lv: '🌿 Līgo! Priecīgus Jāņus!', ru: '🌿 Лиго! С праздником Янов!', en: '🌿 Līgo! Happy Midsummer!' } },
+    halloween: { name: '🎃 Halloween', bg: '#120a06', g1: [255, 120, 20], g2: [130, 60, 200], acc: '#ff8a1f', deco: 'pumpkins',
+      when: (d) => md(d) >= 1025 && md(d) <= 1031, greet: { lv: '🎃 Jautru Helovīnu!', ru: '🎃 Весёлого Хэллоуина!', en: '🎃 Happy Halloween!' } },
+    nov18: { name: '18 November (Latvia)', bg: '#110a0c', g1: [158, 48, 57], g2: [255, 255, 255], acc: '#e0566a', deco: 'flag',
+      when: (d) => md(d) >= 1114 && md(d) <= 1118, greet: { lv: 'Daudz laimes, Latvija!', ru: 'С днём рождения, Латвия!', en: 'Happy birthday, Latvia!' } },
+  };
+  const HOLIDAYS = ['christmas', 'newyear', 'valentine', 'easter', 'may4', 'jani', 'halloween', 'nov18'];
+  const autoTheme = (d = new Date(new Date().toLocaleString('en-US', { timeZone: TZ }))) => HOLIDAYS.find((k) => THEMES[k].when(d)) || 'm' + (d.getMonth() + 1);
+  let postTheme = (() => { try { return localStorage.getItem('mk_post_theme') || 'auto'; } catch (e) { return 'auto'; } })();
+  let postGreet = true;   // greeting pill on holiday looks
+  const TH = () => THEMES[postTheme === 'auto' ? autoTheme() : postTheme] || THEMES.classic;
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function seeded(n) { let s = n; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  // spots for decorations: along the edges and corners, never in the middle where the numbers are
+  function edgeSpots(W, H, n, rnd) {
+    const out = [];
+    for (let i = 0; i < n * 4 && out.length < n; i++) {
+      const x = rnd() * W, y = rnd() * H;
+      const fx = Math.min(x, W - x) / W, fy = Math.min(y, H - y) / H;
+      if (fx < 0.12 || fy < 0.1) out.push([x, y, 0.5 + rnd()]);
+    }
+    return out;
+  }
+  function paintBg(g, W, H) {
+    const t = TH();
+    g.fillStyle = t.bg; g.fillRect(0, 0, W, H);
+    let rg = g.createRadialGradient(W * 0.88, H * 0.06, 0, W * 0.88, H * 0.06, W * 0.9);
+    rg.addColorStop(0, rgba(t.g1, 0.28)); rg.addColorStop(1, rgba(t.g1, 0)); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    rg = g.createRadialGradient(W * 0.05, H, 0, W * 0.05, H, W * 0.8);
+    rg.addColorStop(0, rgba(t.g2, 0.15)); rg.addColorStop(1, rgba(t.g2, 0)); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    if (t.deco) { g.save(); DECO[t.deco](g, W, H, t, seeded(W + H + t.deco.length * 97)); g.restore(); }
+  }
+  function paintGreet(g) {
+    const t = TH(); if (!t.greet || !postGreet) return;
+    const F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', txt = t.greet[postLang];
+    g.save(); g.font = `700 30px ${F}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.letterSpacing = '0px';
+    const w = g.measureText(txt).width + 48, x = 80, y = 26;
+    g.fillStyle = rgba(t.g1, 0.85); g.beginPath(); g.roundRect(x, y, w, 52, 26); g.fill();
+    g.fillStyle = '#fff'; g.fillText(txt, x + 24, y + 27); g.restore();
+  }
+  const DECO = {
+    snow(g, W, H, t, rnd) {
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineCap = 'round';
+      for (const [x, y, s] of edgeSpots(W, H, 26, rnd)) {
+        const r = 10 + s * 16; g.lineWidth = 2 + s;
+        for (let k = 0; k < 6; k++) {
+          const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.stroke();
+          const bx = x + Math.cos(a) * r * 0.6, by = y + Math.sin(a) * r * 0.6;
+          g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a + 0.7) * r * 0.3, by + Math.sin(a + 0.7) * r * 0.3); g.stroke();
+          g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.cos(a - 0.7) * r * 0.3, by + Math.sin(a - 0.7) * r * 0.3); g.stroke();
+        }
+      }
+    },
+    rain(g, W, H, t, rnd) {
+      g.strokeStyle = rgba(t.g1, 0.22); g.lineCap = 'round';
+      for (const [x, y, s] of edgeSpots(W, H, 40, rnd)) { g.lineWidth = 2 + s; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 8 * s, y + 34 * s); g.stroke(); }
+    },
+    petals(g, W, H, t, rnd) {
+      for (const [x, y, s] of edgeSpots(W, H, 26, rnd)) {
+        g.fillStyle = rgba(rnd() > 0.5 ? t.g1 : [255, 255, 255], 0.22);
+        g.beginPath(); g.ellipse(x, y, 16 * s, 8 * s, rnd() * Math.PI, 0, Math.PI * 2); g.fill();
+      }
+    },
+    sun(g, W, H, t) {
+      const cx = W * 0.9, cy = H * 0.05;
+      g.strokeStyle = rgba(t.g1, 0.18); g.lineWidth = 6; g.lineCap = 'round';
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; g.beginPath(); g.moveTo(cx + Math.cos(a) * 150, cy + Math.sin(a) * 150); g.lineTo(cx + Math.cos(a) * 240, cy + Math.sin(a) * 240); g.stroke(); }
+      g.fillStyle = rgba(t.g1, 0.16); g.beginPath(); g.arc(cx, cy, 120, 0, Math.PI * 2); g.fill();
+    },
+    leaves(g, W, H, t, rnd) {
+      for (const [x, y, s] of edgeSpots(W, H, 22, rnd)) {
+        const c = [t.g1, t.g2, [230, 190, 80]][Math.floor(rnd() * 3)];
+        g.save(); g.translate(x, y); g.rotate(rnd() * Math.PI * 2); g.fillStyle = rgba(c, 0.3);
+        g.beginPath(); g.moveTo(0, -26 * s); g.quadraticCurveTo(20 * s, 0, 0, 26 * s); g.quadraticCurveTo(-20 * s, 0, 0, -26 * s); g.fill();
+        g.strokeStyle = rgba([0, 0, 0], 0.25); g.lineWidth = 2; g.beginPath(); g.moveTo(0, -24 * s); g.lineTo(0, 24 * s); g.stroke(); g.restore();
+      }
+    },
+    christmas(g, W, H, t, rnd) {
+      DECO.snow(g, W, H, t, rnd);
+      // a garland of baubles along the bottom edge
+      const cols = ['#e63946', '#f4c542', '#2a9d8f', '#ffffff'];
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3;
+      g.beginPath(); for (let x = 0; x <= W; x += 20) { const y = H - 26 - Math.sin(x / W * Math.PI * 4) * 14; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+      for (let i = 0; i < 9; i++) {
+        const x = (i + 0.5) * W / 9, y = H - 26 - Math.sin(x / W * Math.PI * 4) * 14 + 18;
+        g.fillStyle = cols[i % cols.length]; g.globalAlpha = 0.55; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      }
+    },
+    fireworks(g, W, H, t, rnd) {
+      const cols = [[244, 197, 66], [255, 100, 160], [13, 216, 191], [180, 120, 255]];
+      [[0.86, 0.1, 150], [0.12, 0.92, 120], [0.93, 0.85, 90], [0.08, 0.2, 80]].forEach(([fx, fy, r], i) => {
+        const cx = W * fx, cy = H * fy, c = cols[i % cols.length];
+        g.strokeStyle = rgba(c, 0.35); g.lineWidth = 4; g.lineCap = 'round';
+        for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9 + rnd() * 0.1; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 0.25, cy + Math.sin(a) * r * 0.25); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); }
+        g.fillStyle = rgba(c, 0.5); for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9 + 0.17; g.beginPath(); g.arc(cx + Math.cos(a) * r * 1.12, cy + Math.sin(a) * r * 1.12, 4, 0, Math.PI * 2); g.fill(); }
+      });
+    },
+    hearts(g, W, H, t, rnd) {
+      for (const [x, y, s] of edgeSpots(W, H, 20, rnd)) {
+        const r = 12 * s + 8; g.fillStyle = rgba(rnd() > 0.4 ? t.g1 : t.g2, 0.28);
+        g.beginPath(); g.moveTo(x, y + r * 0.9);
+        g.bezierCurveTo(x - r * 1.6, y - r * 0.2, x - r * 0.6, y - r * 1.3, x, y - r * 0.4);
+        g.bezierCurveTo(x + r * 0.6, y - r * 1.3, x + r * 1.6, y - r * 0.2, x, y + r * 0.9); g.fill();
+      }
+    },
+    eggs(g, W, H, t, rnd) {
+      const cols = [[255, 216, 107], [160, 220, 255], [255, 160, 200], [160, 230, 140]];
+      for (const [x, y, s] of edgeSpots(W, H, 16, rnd)) {
+        const c = cols[Math.floor(rnd() * 4)], rx = 16 * s + 6, ry = rx * 1.3;
+        g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 0.8);
+        g.fillStyle = rgba(c, 0.35); g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-rx * 0.9, -ry * 0.1); g.lineTo(rx * 0.9, -ry * 0.1); g.stroke();
+        g.restore();
+      }
+    },
+    flag(g, W, H) {
+      // Latvian flag colours (carmine–white–carmine, 2:1:2) as a band along the bottom edge
+      const h = 36, y = H - h;
+      g.globalAlpha = 0.85;
+      g.fillStyle = '#9E3039'; g.fillRect(0, y, W, h * 0.4); g.fillStyle = '#ffffff'; g.fillRect(0, y + h * 0.4, W, h * 0.2);
+      g.fillStyle = '#9E3039'; g.fillRect(0, y + h * 0.6, W, h * 0.4); g.globalAlpha = 1;
+    },
+    oak(g, W, H, t, rnd) {
+      // an oak-leaf wreath edge: leaves along the top and bottom with a few yellow flowers
+      for (let i = 0; i < 26; i++) {
+        const top = i < 13, x = ((i % 13) + 0.5) * W / 13 + (rnd() - 0.5) * 20, y = top ? 18 + rnd() * 20 : H - 18 - rnd() * 20;
+        g.save(); g.translate(x, y); g.rotate((top ? 0.3 : -0.3) + (rnd() - 0.5) * 0.8); g.fillStyle = rgba([110, 180, 70], 0.4);
+        g.beginPath();
+        for (let k = 0; k <= 10; k++) { const yy = -30 + k * 6, w = 8 + Math.sin(k * 1.6) * 5 * (k % 2 ? 1 : 0.4); g.lineTo(w, yy); }
+        for (let k = 10; k >= 0; k--) { const yy = -30 + k * 6, w = 8 + Math.sin(k * 1.6) * 5 * (k % 2 ? 1 : 0.4); g.lineTo(-w, yy); }
+        g.fill(); g.restore();
+        if (i % 4 === 1) { g.fillStyle = 'rgba(255,210,60,.55)'; g.beginPath(); g.arc(x + 14, y, 7, 0, Math.PI * 2); g.fill(); }
+      }
+    },
+    pumpkins(g, W, H, t, rnd) {
+      for (const [x, y, s] of edgeSpots(W, H, 10, rnd)) {
+        const r = 16 * s + 10; g.fillStyle = rgba(t.g1, 0.35);
+        for (const dx of [-0.45, 0, 0.45]) { g.beginPath(); g.ellipse(x + dx * r, y, r * 0.55, r * 0.8, 0, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = 'rgba(90,140,60,.5)'; g.fillRect(x - 3, y - r * 1.05, 6, r * 0.35);
+      }
+    },
+  };
+  const themeOptions = () => {
+    const auto = autoTheme();
+    const btn = (k, label) => `<button data-th="${k}" class="${postTheme === k ? 'on' : ''}">${label}</button>`;
+    return `<label>Look</label><div class="chips" id="ptTheme">${btn('auto', '✨ Auto: ' + THEMES[auto].name)}${btn('classic', 'Classic')}</div>
+      <details class="pt-looks"><summary class="muted">More looks: months and holidays</summary>
+      <div class="chips" style="margin-top:8px">${HOLIDAYS.map((k) => btn(k, THEMES[k].name)).join('')}</div>
+      <div class="chips" style="margin-top:6px">${Array.from({ length: 12 }, (_, i) => btn('m' + (i + 1), THEMES['m' + (i + 1)].name)).join('')}</div></details>
+      ${TH().greet ? `<label class="cd-sw" style="margin-top:6px"><input type="checkbox" id="ptGreet" ${postGreet ? 'checked' : ''}> Greeting on the picture</label>` : ''}`;
+  };
   // the period in words, for the numbers picture and its caption
   const numSpan = (data, l) => {
     if (data.s.all_time) return new Date().toLocaleDateString({ lv: 'lv-LV', ru: 'ru-RU' }[l] || 'en-GB', { month: 'long', year: 'numeric' });
@@ -993,13 +1182,8 @@
   function drawCard(cv, data) {
     const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
     cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', NEEDLE = '#ff5722';
-    // background: dark with a soft teal glow
-    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
-    let rg = g.createRadialGradient(W * 0.85, H * 0.08, 0, W * 0.85, H * 0.08, W * 0.9);
-    rg.addColorStop(0, 'rgba(13,216,191,.28)'); rg.addColorStop(1, 'rgba(13,216,191,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-    rg = g.createRadialGradient(W * 0.05, H, 0, W * 0.05, H, W * 0.8);
-    rg.addColorStop(0, 'rgba(255,87,34,.14)'); rg.addColorStop(1, 'rgba(255,87,34,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, NEEDLE = '#ff5722';
+    paintBg(g, W, H);
     // gauge arc in the corner
     const cx = W - 150, cy = 170, R = 100;
     g.lineCap = 'round'; g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.12)';
@@ -1091,6 +1275,7 @@
       <div id="ptData"></div>
       <div class="card" id="ptPic" style="margin-top:14px;display:none"><h3>Picture and caption</h3><div class="sc-wrap"><div class="f">
         <div id="ptExtra"></div>
+        <div id="ptLook"></div>
         <label>Language</label><div class="chips" id="ptLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
         <label>Size</label><div class="chips" id="ptSize">${SIZES}</div>
         <div class="row" style="margin-top:16px"><button class="btn1" id="ptDl">⬇ Download PNG</button></div>
@@ -1105,10 +1290,21 @@
       if (!pic) return;
       document.querySelectorAll('#ptLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
       document.querySelectorAll('#ptSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
+      const det = $('ptLook').querySelector('details'), open = det ? det.open : !['auto', 'classic'].includes(postTheme);
+      $('ptLook').innerHTML = themeOptions();
+      if (open) $('ptLook').querySelector('details').open = true;
       pic.draw($('ptCanvas'));
-      $('ptCap').value = pic.caption();
+      paintGreet($('ptCanvas').getContext('2d'));
+      const greet = TH().greet && postGreet ? TH().greet[postLang] + '\n\n' : '';
+      $('ptCap').value = greet + pic.caption();
     };
     const setPic = (p) => { pic = p; $('ptExtra').innerHTML = (p && p.extra) || ''; if (p && p.bind) p.bind(redraw); redraw(); };
+    $('ptLook').onclick = (e) => {
+      const b = e.target.closest('button[data-th]'); if (!b) return;
+      postTheme = b.dataset.th; try { localStorage.setItem('mk_post_theme', postTheme); } catch (x) {}
+      redraw();
+    };
+    $('ptLook').onchange = (e) => { if (e.target.id === 'ptGreet') { postGreet = e.target.checked; redraw(); } };
     $('ptLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; redraw(); } };
     $('ptSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; redraw(); } };
     $('ptDl').onclick = () => { if (!pic) return; const a = document.createElement('a'); a.download = pic.file() + '-' + postLang + '-' + postSize + '.png'; a.href = $('ptCanvas').toDataURL('image/png'); a.click(); };
@@ -1288,8 +1484,8 @@
   function drawDropCard(cv, r, brand, place, when, dc) {
     const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
     cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', GREEN = '#4ade80', t = DT[postLang];
-    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, GREEN = '#4ade80', t = DT[postLang];
+    paintBg(g, W, H);
     let rg = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.75);
     rg.addColorStop(0, 'rgba(74,222,128,.18)'); rg.addColorStop(1, 'rgba(74,222,128,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
     const pad = 80, story = postSize === 'story', cx = W / 2;
@@ -1460,10 +1656,8 @@
   function drawWeekCard(cv, w, items, nm) {
     const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
     cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', t = PT[postLang];
-    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
-    let rg = g.createRadialGradient(W * 0.9, H * 0.05, 0, W * 0.9, H * 0.05, W * 0.85);
-    rg.addColorStop(0, 'rgba(13,216,191,.26)'); rg.addColorStop(1, 'rgba(13,216,191,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, t = PT[postLang];
+    paintBg(g, W, H);
     const pad = 80, story = postSize === 'story';
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.font = `800 46px ${F}`; g.letterSpacing = '7px';
