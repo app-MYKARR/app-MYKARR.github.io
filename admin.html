@@ -9,7 +9,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=20261222d">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<link rel="stylesheet" href="assets/admin.css?v=20261223j">
+<link rel="stylesheet" href="assets/admin.css?v=20261226a">
 <style>
 main{max-width:1200px;margin:0 auto;padding:28px 20px 70px}
 h1{font-size:30px;margin:0 0 4px}
@@ -103,12 +103,13 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div style="display:flex;gap:8px"><button class="btn2" id="reloadAll">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button><button data-tab="news">📣 News</button><button data-tab="people">👥 People</button>
+      <button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button><button data-tab="posts">📣 Posts</button><button data-tab="news">📣 News</button><button data-tab="people">👥 People</button>
       <button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button>
       <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button>
     </nav>
     <section class="tab" id="tab-stats"></section>
     <section class="tab" id="tab-cardata"></section>
+    <section class="tab" id="tab-posts"></section>
     <section class="tab" id="tab-news"></section>
     <section class="tab" id="tab-people"></section>
     <section class="tab" id="tab-prices"></section>
@@ -715,6 +716,6 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
-<script src="assets/admin.js?v=20261223j"></script>
+<script src="assets/admin.js?v=20261226a"></script>
 </body>
 </html>

@@ -1075,6 +1075,185 @@
     g.fillText(scLang === 'lv' ? 'Pievienojies →' : 'Join us →', W - pad, H - 80);
   }
 
+  // ================================================================ 📣 POSTS
+  // Ready-to-post pictures and captions. Weekly prices: supabase/price_history.sql → admin_fuel_week(week).
+  let postWeek = 'last', postLang = 'lv', postSize = 'square', postGrades = ['95', 'diesel', 'lpg'];
+  const PT = {
+    lv: { title: 'Degvielas cenas', week: 'nedēļa', avg: 'vidēji', low: 'zemākā', vs: 'pret iepriekšējo nedēļu', same: 'tikpat',
+      foot: 'Autovadītāju apstiprinātas cenas MYKARR kartē', cta: 'Skaties karti →', none: 'nav datu',
+      g: { 95: '95', 98: '98', 100: '100', diesel: 'DD', diesel_plus: 'DD+', lpg: 'Gāze' },
+      months: ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'] },
+    en: { title: 'Fuel prices', week: 'week', avg: 'average', low: 'lowest', vs: 'vs last week', same: 'no change',
+      foot: 'Prices confirmed by drivers on the MYKARR map', cta: 'See the map →', none: 'no data',
+      g: { 95: '95', 98: '98', 100: '100', diesel: 'Diesel', diesel_plus: 'Diesel+', lpg: 'LPG' },
+      months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] },
+    ru: { title: 'Цены на топливо', week: 'неделя', avg: 'в среднем', low: 'ниже всего', vs: 'к прошлой неделе', same: 'без изменений',
+      foot: 'Цены, подтверждённые водителями на карте MYKARR', cta: 'Смотри карту →', none: 'нет данных',
+      g: { 95: '95', 98: '98', 100: '100', diesel: 'ДТ', diesel_plus: 'ДТ+', lpg: 'Газ' },
+      months: ['янв.', 'февр.', 'марта', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'] },
+  };
+  const ptRange = (a, b, l) => {
+    const A = new Date(a + 'T12:00:00'), B = new Date(b + 'T12:00:00'), m = PT[l].months;
+    if (l === 'en') return A.getMonth() === B.getMonth() ? `${A.getDate()}–${B.getDate()} ${m[B.getMonth()]}` : `${A.getDate()} ${m[A.getMonth()]} – ${B.getDate()} ${m[B.getMonth()]}`;
+    return A.getMonth() === B.getMonth() ? `${A.getDate()}.–${B.getDate()}. ${m[B.getMonth()]}` : `${A.getDate()}. ${m[A.getMonth()]} – ${B.getDate()}. ${m[B.getMonth()]}`;
+  };
+  const shortStation = (nm, id) => {
+    const s = nm.get('fuel', id); if (!s) return null;
+    const street = (s.address || '').split(',')[0].trim();
+    return [s.brand || s.name, street && street !== (s.brand || s.name) ? street : ''].filter(Boolean).join(' · ');
+  };
+  const cents = (a, b) => (a != null && b != null ? Math.round((a - b) * 1000) / 10 : null);
+  const eur = (v, l) => (v == null ? '—' : Number(v).toFixed(3).replace('.', l === 'en' ? '.' : ','));
+
+  loaders.posts = async function () {
+    const el = $('tab-posts');
+    el.innerHTML = `<h2 class="sec-h" style="margin-top:0">⛽ Weekly fuel prices</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">A picture and a caption to post every Monday. Only confirmed prices count (drivers who agree, a 👍, trusted scouts, the chains' own prices), never guesses.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pwWeek"><button data-w="last">Last week</button><button data-w="this">This week so far</button></div></div>
+      <div id="pwBody"></div>`;
+    $('pwWeek').onclick = (e) => { const b = e.target.closest('button'); if (b) { postWeek = b.dataset.w; loaders.posts(); } };
+    document.querySelectorAll('#pwWeek button').forEach((b) => b.classList.toggle('on', b.dataset.w === postWeek));
+    const body = $('pwBody'); loading(body);
+    const today = new Date(); const d = new Date(today); if (postWeek === 'last') d.setDate(d.getDate() - 7);
+    const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    let w, nm;
+    try { [w, nm] = await Promise.all([rpc('admin_fuel_week', { p_week: iso }), loadNames()]); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_fuel_week')) body.innerHTML = '<div class="none">Run <b>supabase/price_history.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    const have = new Set(w.grades.map((g) => g.grade));
+    const rows = w.grades.map((g) => {
+      const c = cents(g.avg, g.prev_avg);
+      return `<tr><td>${gradeChip(g.grade)}</td><td class="r"><b>${eur(g.avg, 'en')}</b></td><td class="r">${g.prev_avg != null ? eur(g.prev_avg, 'en') : '—'}</td>
+        <td class="r">${c == null ? '—' : c === 0 ? '0' : (c < 0 ? '<span style="color:var(--green)">' + c + ' c</span>' : '<span style="color:var(--red)">+' + c + ' c</span>')}</td>
+        <td class="r">${eur(g.min, 'en')}</td><td>${g.cheapest ? esc(nm.station(g.cheapest.station)) + ' <small class="muted">' + day(g.cheapest.day) + '</small>' : ''}</td>
+        <td class="r">${g.stations}</td><td class="r">${g.prices}</td></tr>`;
+    }).join('');
+    body.innerHTML = `<div class="card"><h3>${day(w.week)} – ${day(w.week_end)}</h3>${w.grades.length ? `<table class="mini"><thead><tr><th>Grade</th><th class="r">Week ⌀</th><th class="r">Week before ⌀</th><th class="r">Change</th><th class="r">Lowest</th><th>Lowest at</th><th class="r">Stations</th><th class="r">Prices</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="none" style="padding:14px">No confirmed prices that week.</div>'}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Week ⌀ = the average of each day's average across stations. A few stations or prices = treat it as a rough number.</p></div>
+      ${w.grades.length ? `<div class="card" style="margin-top:14px"><h3>Picture</h3><div class="sc-wrap"><div class="f">
+        <label>Grades (1–4)</label><div class="chips" id="pwGr">${['95', '98', 'diesel', 'diesel_plus', 'lpg'].map((g) => `<button data-g="${g}" ${have.has(g) ? '' : 'disabled title="No prices that week"'}>${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)}</button>`).join('')}</div>
+        <label>Language</label><div class="chips" id="pwLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+        <label>Size</label><div class="chips" id="pwSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
+        <div class="row" style="margin-top:16px"><button class="btn1" id="pwDl">⬇ Download PNG</button></div>
+        <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="pwCap" rows="8" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pwCopy">Copy caption</button></div></div>
+        <canvas id="pwCanvas" class="sc-canvas"></canvas></div></div>` : ''}`;
+    if (!w.grades.length) return;
+    postGrades = postGrades.filter((g) => have.has(g)); if (!postGrades.length) postGrades = [...have].slice(0, 3);
+    const items = () => postGrades.map((g) => w.grades.find((x) => x.grade === g)).filter(Boolean)
+      .sort((a, b) => ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'].indexOf(a.grade) - ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'].indexOf(b.grade));
+    const caption = () => {
+      const t = PT[postLang], link = 'app-mykarr.github.io/map?ref=week' + w.week.slice(5).replace('-', '');
+      const lines = items().map((g) => {
+        const c = cents(g.avg, g.prev_avg);
+        const cc = String(Math.abs(c)).replace('.', postLang === 'en' ? '.' : ',');
+        const ch = c == null ? '' : c === 0 ? ` (${t.same})` : ` (${c < 0 ? '↓ ' : '↑ '}${cc} c)`;
+        const low = g.cheapest ? ` · ${t.low} ${eur(g.min, postLang)} €${shortStation(nm, g.cheapest.station) ? ' — ' + shortStation(nm, g.cheapest.station) : ''}` : '';
+        return `⛽ ${t.g[g.grade]}: ${t.avg} ${eur(g.avg, postLang)} €${ch}${low}`;
+      });
+      const head = { lv: `Degvielas cenas Latvijā, ${ptRange(w.week, w.week_end, 'lv')}:`, ru: `Цены на топливо в Латвии, ${ptRange(w.week, w.week_end, 'ru')}:`, en: `Fuel prices in Latvia, ${ptRange(w.week, w.week_end, 'en')}:` }[postLang];
+      const tail = { lv: `Cenas ziņo un apstiprina autovadītāji MYKARR lietotnē. Skaties, kur šodien lētāk:\n${link}`,
+        ru: `Цены сообщают и подтверждают водители в приложении MYKARR. Где дешевле сегодня:\n${link}`,
+        en: `Prices are reported and confirmed by drivers in the MYKARR app. See where it's cheapest today:\n${link}` }[postLang];
+      return head + '\n\n' + lines.join('\n') + '\n\n' + tail;
+    };
+    const draw = () => {
+      document.querySelectorAll('#pwGr button').forEach((b) => b.classList.toggle('on', postGrades.includes(b.dataset.g)));
+      document.querySelectorAll('#pwLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
+      document.querySelectorAll('#pwSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
+      drawWeekCard($('pwCanvas'), w, items(), nm);
+      $('pwCap').value = caption();
+    };
+    $('pwGr').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b || b.disabled) return; const g = b.dataset.g;
+      if (postGrades.includes(g)) { if (postGrades.length > 1) postGrades = postGrades.filter((x) => x !== g); }
+      else if (postGrades.length < 4) postGrades.push(g); else toast('4 at most');
+      draw();
+    };
+    $('pwLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; draw(); } };
+    $('pwSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; draw(); } };
+    $('pwDl').onclick = () => {
+      const a = document.createElement('a');
+      a.download = 'mykarr-prices-' + w.week + '-' + postLang + '-' + postSize + '.png';
+      a.href = $('pwCanvas').toDataURL('image/png'); a.click();
+    };
+    $('pwCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pwCap').value); toast('Caption copied'); } catch (e) { $('pwCap').select(); toast('Press Ctrl + C'); } };
+    draw();
+  };
+
+  function drawWeekCard(cv, w, items, nm) {
+    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', t = PT[postLang];
+    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
+    let rg = g.createRadialGradient(W * 0.9, H * 0.05, 0, W * 0.9, H * 0.05, W * 0.85);
+    rg.addColorStop(0, 'rgba(13,216,191,.26)'); rg.addColorStop(1, 'rgba(13,216,191,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    const pad = 80, story = postSize === 'story';
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.font = `800 46px ${F}`; g.letterSpacing = '7px';
+    g.fillStyle = '#fff'; g.fillText('MY', pad, 130); const myW = g.measureText('MY').width;
+    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 130); g.letterSpacing = '0px';
+    g.fillStyle = '#fff'; g.font = `800 ${story ? 86 : 72}px ${F}`;
+    g.fillText(t.title, pad, story ? 290 : 240);
+    g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `600 36px ${F}`;
+    g.fillText(ptRange(w.week, w.week_end, postLang) + (postWeek === 'this' ? ' · ' + ({ lv: 'līdz šim', ru: 'пока', en: 'so far' }[postLang]) : ''), pad, story ? 350 : 298);
+    // rows
+    const top = story ? 440 : 350, bottom = H - (story ? 250 : 170), gap = 22, n = items.length;
+    const rh = Math.min((bottom - top - (n - 1) * gap) / n, story ? 300 : 250);
+    const y0 = top + (bottom - top - (n * rh + (n - 1) * gap)) / 2;
+    items.forEach((it, i) => {
+      const y = y0 + i * (rh + gap), x = pad, cw = W - pad * 2;
+      g.fillStyle = 'rgba(255,255,255,.05)'; g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2;
+      g.beginPath(); g.roundRect(x, y, cw, rh, 26); g.fill(); g.stroke();
+      // grade badge
+      const bs = Math.min(rh - 60, 120), by = y + (rh - bs) / 2;
+      g.fillStyle = MK.gradeColor(it.grade); g.beginPath(); g.roundRect(x + 30, by, bs, bs, 22); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'center';
+      const lab = t.g[it.grade]; let fs = bs * 0.42; g.font = `800 ${fs}px ${F}`;
+      while (g.measureText(lab).width > bs - 16 && fs > 20) { fs -= 2; g.font = `800 ${fs}px ${F}`; }
+      g.fillText(lab, x + 30 + bs / 2, by + bs / 2 + fs * 0.36);
+      g.textAlign = 'left';
+      const tx = x + 30 + bs + 34;
+      // price
+      const ps = Math.min(rh * 0.36, 92);
+      g.fillStyle = '#fff'; g.font = `800 ${ps}px ${F}`;
+      const ptxt = eur(it.avg, postLang) + ' €';
+      const py = y + rh / 2 + ps * 0.12;
+      g.fillText(ptxt, tx, py);
+      const pw = g.measureText(ptxt).width;
+      g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `600 ${Math.round(ps * 0.34)}px ${F}`;
+      g.fillText(t.avg, tx + pw + 16, py);
+      // change pill
+      const c = cents(it.avg, it.prev_avg);
+      if (c != null) {
+        const txt = c === 0 ? t.same : (c < 0 ? '↓ ' : '↑ ') + String(Math.abs(c)).replace('.', postLang === 'en' ? '.' : ',') + ' c';
+        g.font = `800 34px ${F}`; const tw = g.measureText(txt).width + 36;
+        const cx = x + cw - 30 - tw, cy = y + 28;
+        g.fillStyle = c < 0 ? 'rgba(43,182,115,.2)' : c > 0 ? 'rgba(255,87,34,.2)' : 'rgba(255,255,255,.1)';
+        g.beginPath(); g.roundRect(cx, cy, tw, 52, 26); g.fill();
+        g.fillStyle = c < 0 ? '#4ade80' : c > 0 ? '#ff7a50' : '#ccc'; g.fillText(txt, cx + 18, cy + 38);
+      }
+      // lowest
+      if (it.cheapest) {
+        const st = shortStation(nm, it.cheapest.station);
+        let line = `${t.low} ${eur(it.min, postLang)} €` + (st ? ' · ' + st : '');
+        let ls = Math.max(28, Math.min(34, rh * 0.15)); g.font = `600 ${ls}px ${F}`;
+        while (g.measureText(line).width > cw - (tx - x) - 30 && line.length > 10) line = line.slice(0, -2);
+        if (line !== `${t.low} ${eur(it.min, postLang)} €` + (st ? ' · ' + st : '')) line = line.trimEnd() + '…';
+        g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(line, tx, py + ls + 22);
+      }
+    });
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`;
+    g.fillText(t.foot, pad, H - (story ? 150 : 110));
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
+    g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
+    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 32px ${F}`;
+    g.fillText(t.cta, W - pad, H - (story ? 96 : 62));
+  }
+
   // ------------------------------------------------------------------ start
   ADM.start = function () {
     ADM.started = true;
