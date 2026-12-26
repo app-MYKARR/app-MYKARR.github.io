@@ -163,3 +163,6 @@ body.mapbody{display:flex;flex-direction:column}
 .rprops{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.rprops td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}.rprops td:first-child{color:var(--muted);padding-right:12px;white-space:nowrap}
 .rsrc{font-size:11px;color:var(--muted);margin-top:10px}
 .rchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}.rchip{font-size:12px;font-weight:700;border-radius:99px;padding:3px 9px;border:1.5px solid var(--c);color:var(--fg)}
+.zoomhint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:500;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .2s}
+.zoomhint.show{opacity:.95}
+@media (min-width:900px){.zoomhint{left:calc(50% + 200px)}}

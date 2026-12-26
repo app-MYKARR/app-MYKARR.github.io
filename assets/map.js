@@ -194,6 +194,8 @@
 
   // ------------------------------------------------------------ markers
   const markers = new Map(); // id -> marker
+  // Below zoom 11 (AREA_ZOOM) the map shows only the price areas and roads; pins of every layer appear when zoomed in.
+  function zoomedOut() { return !acc.onlyMine && map.getZoom() < 11; }
   function draw() {
     computeBands();
     cluster.clearLayers();
@@ -223,8 +225,10 @@
         markers.set(s.id, m); list.push(m);
       }
     }
+    const out = zoomedOut();
     for (const p of places) {
       if (!state.layers.has(p.kind)) continue;
+      if (out) continue;   // zoomed out: only price areas + roads, places come back when zoomed in
       const k = kindOf(p.kind);
       const mine = acc.mine.get(rk(p.kind, p.id));
       if (acc.onlyMine) {
@@ -660,7 +664,7 @@
     for (const c of areaStats().cells) {
       const priced = c.prices.length > 0, med = priced ? median(c.prices) : null;
       const col = priced ? priceColor(med) : '#8a96a6';
-      L.polygon(hexCorners(c.q, c.r), { color: col, weight: 1, opacity: priced ? 0.6 : 0.35, fillColor: col, fillOpacity: priced ? 0.28 : 0.08, interactive: true })
+      L.polygon(hexCorners(c.q, c.r), { color: col, weight: priced ? 1.5 : 1, opacity: priced ? 0.9 : 0.4, fillColor: col, fillOpacity: priced ? 0.42 : 0.12, interactive: true })
         .bindTooltip(priced
           ? `<b>${fmt(med)} €</b> · ${fill('areaN', { n: c.prices.length })}<br><small>${MK.t('areaLow')} ${fmt(Math.min(...c.prices))} · ${fill('areaAll', { n: c.all.length })}</small>`
           : `${fill('areaAll', { n: c.all.length })}<br><small>${MK.t('areaNoPrice')}</small>`, { sticky: true })
@@ -701,14 +705,22 @@
     expand(true);
   }
   // redraw when crossing the zoom where areas and pins swap
-  let lastAreaMode = null;
-  map.on('zoomend', () => { const m = areaMode(); if (m !== lastAreaMode) { lastAreaMode = m; draw(); } });
-  lastAreaMode = areaMode();
+  let lastOut = null, lastRoadLabels = null;
+  const ROAD_LABEL_ZOOM = 9;   // below this, weather stations are small dots (icy ones keep their label)
+  const zoomHint = document.createElement('div');
+  zoomHint.className = 'zoomhint'; document.getElementById('map').appendChild(zoomHint);
+  const syncHint = () => { zoomHint.textContent = '🔍 ' + MK.t('zoomHint'); zoomHint.classList.toggle('show', zoomedOut() && state.view !== 'station' && state.view !== 'place'); };
+  map.on('zoomend', () => {
+    const o = zoomedOut(); if (o !== lastOut) { lastOut = o; draw(); }
+    const l = map.getZoom() >= ROAD_LABEL_ZOOM; if (l !== lastRoadLabels) { lastRoadLabels = l; if (typeof drawRoads === 'function' && roadsOn) drawRoads(); }
+    syncHint();
+  });
+  lastOut = zoomedOut(); lastRoadLabels = map.getZoom() >= ROAD_LABEL_ZOOM; syncHint();
   drawAreas();
 
   // ------------------------------------------------------------ 🚧 roads (supabase/road_data.sql, filled by tool/road_data.py)
   // Road data from the National Access Point transportdata.gov.lv (LVC) + LVC's incidents feed.
-  let roadsOn = store.get('mapRoads') === '1';
+  let roadsOn = store.get('mapRoads') !== '0';   // on by default
   let roadData = null, roadAt = 0;
   map.createPane('roads'); map.getPane('roads').style.zIndex = 390;      // above the map, under the pins
   const roadLayer = L.layerGroup();
@@ -750,6 +762,13 @@
       const k = rk2(r.kind);
       if (r.kind === 'weather') {
         const p = r.props || {}, v = p.road_c != null ? p.road_c : p.air_c;
+        if (map.getZoom() < ROAD_LABEL_ZOOM && !icy(p)) {
+          // far out: a small dot, colder = bluer; the number shows on hover and when zoomed in
+          const col = v == null ? '#94a3b8' : v <= 2 ? '#38bdf8' : v <= 5 ? '#7dd3fc' : '#cbd5e1';
+          L.circleMarker(centerOf(r.geom), { pane: 'roads', radius: 4, color: '#0b0d12', weight: 1, fillColor: col, fillOpacity: 0.95 })
+            .bindTooltip(`${esc(r.title || '')} · ${v != null ? temp(v) : '—'}`).on('click', () => openRoad(r)).addTo(roadLayer);
+          return;
+        }
         const html = `<div class="rws${icy(p) ? ' icy' : ''}">${icy(p) ? '❄ ' : ''}${v != null ? temp(v) : '🌡'}</div>`;
         L.marker(centerOf(r.geom), { icon: L.divIcon({ className: '', iconSize: [58, 22], html }), pane: 'roads', keyboard: false })
           .on('click', () => openRoad(r)).addTo(roadLayer);
