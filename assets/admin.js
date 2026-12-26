@@ -1063,6 +1063,7 @@
   }
   let postTitle = '';   // the big title on the picture ('' = the default for the type and language)
   const defaultTitle = (type) => type === 'roads' ? RT[postLang].title : type === 'map' ? MT[postLang].title
+    : XT[type] ? XT[type][postLang].title
     : type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
     : type === 'drop' ? DT[postLang].title : PT[postLang].title;
   function paintGreet(g) {
@@ -1195,7 +1196,8 @@
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, NEEDLE = '#ff5722';
     paintBg(g, W, H);
-    // gauge arc in the corner
+    // gauge arc in the corner (app numbers only: the other pictures have long titles there)
+    if (!opt) {
     const cx = W - 150, cy = 170, R = 100;
     g.lineCap = 'round'; g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.12)';
     g.beginPath(); g.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
@@ -1203,6 +1205,7 @@
     const na = Math.PI * 1.95; g.strokeStyle = NEEDLE; g.lineWidth = 8;
     g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(na) * (R - 26), cy + Math.sin(na) * (R - 26)); g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 12, 0, Math.PI * 2); g.fill();
+    }
     // wordmark + title
     const pad = 90;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
@@ -1274,13 +1277,14 @@
 
   // One picture maker for every kind of post: pick the kind, pick the data, then download + copy.
   let postType = 'week';
-  const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['roads', '🚧 Roads & weather'], ['map', '🗺 Map facts'], ['numbers', '🚗 App numbers']];
+  const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['towns', '🏙 Cheapest towns'], ['gap', '💸 Price gap'], ['roads', '🚧 Roads & weather'],
+    ['map', '🗺 Map facts'], ['rated', '⭐ Best rated'], ['news', '🆕 New on the map'], ['numbers', '🚗 App numbers']];
   const SIZES = '<button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button>';
   loaders.posts = async function () {
     const el = $('tab-posts');
     el.innerHTML = `<h2 class="sec-h" style="margin-top:0">📸 Make a post</h2>
       <p class="muted" style="margin:-4px 0 12px;font-size:14px">Pick what the post is about and the data, then download the picture and copy the caption. Every caption has its own <code>?ref=</code> link, so Stats shows what each post brought.</p>
-      <div class="row" style="margin-bottom:14px"><div class="seg" id="ptType">${PTYPES.map(([k, t]) => `<button data-k="${k}" class="${k === postType ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      <div class="row" style="margin-bottom:14px"><div class="seg" id="ptType" style="flex-wrap:wrap">${PTYPES.map(([k, t]) => `<button data-k="${k}" class="${k === postType ? 'on' : ''}">${t}</button>`).join('')}</div></div>
       <div id="ptData"></div>
       <div class="card" id="ptPic" style="margin-top:14px;display:none"><h3>Picture and caption</h3><div class="sc-wrap"><div class="f">
         <div id="ptExtra"></div>
@@ -1339,6 +1343,10 @@
     if (postType === 'week') weekData(box, nm, setPic);
     else if (postType === 'drop') dropData(box, nm, setPic);
     else if (postType === 'roads') roadsData(box, nm, setPic);
+    else if (postType === 'towns') townsData(box, nm, setPic);
+    else if (postType === 'gap') gapData(box, nm, setPic);
+    else if (postType === 'rated') ratedData(box, nm, setPic);
+    else if (postType === 'news') newsData(box, nm, setPic);
     else if (postType === 'map') mapData(box, nm, setPic);
     else numbersData(box, nm, setPic);
   };
@@ -1508,7 +1516,7 @@
         sync();
         $('ptLang').addEventListener('click', () => setTimeout(sync, 0));
       },
-      draw: (cv) => { const f = avail(); drawCard(cv, null, { url: 'app-mykarr.github.io/map', title: opts.title(), sub: opts.sub(), items: pick.map((k) => f.find((x) => x.k === k)).filter(Boolean) }); },
+      draw: (cv) => { drawCard(cv, null, { url: 'app-mykarr.github.io/map', title: opts.title(), sub: opts.sub(), items: avail().filter((f) => pick.includes(f.k)) }); },
       file: opts.file,
       caption: () => opts.caption(avail().filter((f) => pick.includes(f.k))),
     };
@@ -1591,6 +1599,169 @@
         const head = { lv: 'Kas ir MYKARR kartē:', ru: 'Что есть на карте MYKARR:', en: 'What\u2019s on the MYKARR map:' }[postLang];
         const tail = { lv: 'Degvielas cenas, mazgātavas, uzlāde, servisi un ceļu situācija vienuviet. Bez maksas:', ru: 'Цены на топливо, мойки, зарядки, сервисы и ситуация на дорогах в одном месте. Бесплатно:', en: 'Fuel prices, car washes, charging, services and road conditions in one place. Free:' }[postLang];
         return `${head}\n\n${fs.map((f) => f.line).join('\n')}\n\n${tail}\n${link}`;
+      },
+    }));
+  }
+
+  // ---- 🏙 cheapest towns · 💸 price gap · ⭐ best rated · 🆕 new on the map
+  const XT = {
+    towns: { lv: { title: 'Lētākās pilsētas', sub: 'Vidējā apstiprinātā cena šodien', st: 'stacijas', head: 'Kur šodien lētākā degviela', tail: 'Visas cenas kartē:' },
+      ru: { title: 'Самые дешёвые города', sub: 'Средняя подтверждённая цена сегодня', st: 'заправок', head: 'Где сегодня дешевле топливо', tail: 'Все цены на карте:' },
+      en: { title: 'Cheapest towns', sub: 'Typical confirmed price today', st: 'stations', head: 'Where fuel is cheapest today', tail: 'Every price on the map:' } },
+    gap: { lv: { title: 'Cenu starpība', low: 'lētākā', high: 'dārgākā', gap: 'starpība litrā', tank: 'ietaupījums 50 l tvertnei', st: 'stacijas ar cenu', head: 'Tā pati degviela, tajā pašā pilsētā', tail: 'Pirms tankošanas paskaties kartē:' },
+      ru: { title: 'Разница в цене', low: 'дешевле всего', high: 'дороже всего', gap: 'разница за литр', tank: 'экономия на 50 л', st: 'заправок с ценой', head: 'То же топливо, в том же городе', tail: 'Перед заправкой загляни на карту:' },
+      en: { title: 'Price gap', low: 'cheapest', high: 'dearest', gap: 'difference per litre', tank: 'saved on a 50 l tank', st: 'stations with a price', head: 'Same fuel, same town', tail: 'Check the map before you fill up:' } },
+    rated: { lv: { title: 'Labāk novērtētās', sub: 'Autovadītāju vērtējumi MYKARR kartē', n: 'vērtējumi', head: 'Autovadītāju labāk novērtētās vietas', tail: 'Novērtē arī tu:' },
+      ru: { title: 'Лучшие по оценкам', sub: 'Оценки водителей на карте MYKARR', n: 'оценок', head: 'Места с лучшими оценками водителей', tail: 'Оцени и ты:' },
+      en: { title: 'Best rated', sub: 'Drivers\u2019 ratings on the MYKARR map', n: 'ratings', head: 'Places drivers rate best', tail: 'Rate yours too:' } },
+    news: { lv: { title: 'Jaunumi kartē', added: 'jaunas vietas pievienotas', closed: 'slēgtas vietas izņemtas', fixed: 'vietas izlabotas', ratings: 'jauni vērtējumi', raters: 'cilvēki vērtēja vietas', head: 'Ko autovadītāji uzlaboja MYKARR kartē', newp: 'Jaunas vietas', tail: 'Zini vietu, kuras nav? Pievieno to kartē:', days: (d) => `pēdējās ${d} dienās` },
+      ru: { title: 'Новое на карте', added: 'новых мест добавлено', closed: 'закрытых мест убрано', fixed: 'мест исправлено', ratings: 'новых оценок', raters: 'человек оценили места', head: 'Что водители улучшили на карте MYKARR', newp: 'Новые места', tail: 'Знаешь место, которого нет? Добавь его на карту:', days: (d) => `за последние ${d} дней` },
+      en: { title: 'New on the map', added: 'new places added', closed: 'closed places removed', fixed: 'places fixed', ratings: 'new ratings', raters: 'people rated places', head: 'What drivers improved on the MYKARR map', newp: 'New places', tail: 'Know a place that\u2019s missing? Add it on the map:', days: (d) => `in the last ${d} days` } },
+  };
+  const KINDS_L = {
+    lv: { fuel: 'degvielas stacija', car_wash: 'mazgātava', ev_charger: 'uzlāde', car_repair: 'autoserviss', car_parts: 'rezerves daļas', tyres: 'riepu serviss' },
+    ru: { fuel: 'заправка', car_wash: 'автомойка', ev_charger: 'зарядка', car_repair: 'автосервис', car_parts: 'запчасти', tyres: 'шиномонтаж' },
+    en: { fuel: 'fuel station', car_wash: 'car wash', ev_charger: 'charger', car_repair: 'repair shop', car_parts: 'parts shop', tyres: 'tyre shop' },
+  };
+  const townOfPlace = (p) => { const parts = String((p && p.address) || '').split(',').map((x) => x.trim()).filter(Boolean); return parts.length > 1 ? parts[parts.length - 1] : null; };
+  const placeName = (p, kind) => (p && (p.name || p.brand)) || KINDS_L[postLang][kind];
+  const medianOf = (a) => { const v = [...a].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const GR_ORDER = ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'];
+  const grLabel = (g) => ({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g);
+  const refLink = (page, code) => `app-mykarr.github.io/${page}?ref=${code}${todayIso().slice(5).replace('-', '')}`;
+  async function goodPrices() {
+    let p = []; try { p = await MK.rpc('latest_fuel_prices'); } catch (e) { p = []; }
+    return p.filter((x) => !MK.isGuess(x) && x.source !== 'unconfirmed');
+  }
+  const gradeRow = (id, have, cur) => `<div class="chips" id="${id}" style="margin-bottom:10px">${GR_ORDER.filter((g) => have.includes(g)).map((g) => `<button data-g="${g}" class="${g === cur ? 'on' : ''}">${grLabel(g)}</button>`).join('')}</div>`;
+
+  let townGrade = '95', townPick = null;
+  async function townsData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Towns ranked by the typical (median) confirmed price of the fuel you pick. Towns with 2+ priced stations come first: one station is a shaky number. Town = last part of the station's address.</p><div id="ctBody"></div>`;
+    const body = $('ctBody'); loading(body);
+    const good = await goodPrices();
+    const have = GR_ORDER.filter((g) => good.some((p) => p.grade === g));
+    if (!have.length) { body.innerHTML = '<div class="none">No confirmed prices right now.</div>'; setPic(null); return; }
+    if (!have.includes(townGrade)) townGrade = have[0];
+    const towns = new Map();
+    for (const p of good.filter((x) => x.grade === townGrade)) {
+      const t = townOfPlace(nm.get('fuel', p.station_id)); if (!t) continue;
+      if (!towns.has(t)) towns.set(t, []); towns.get(t).push(Number(p.price));
+    }
+    const list = [...towns.entries()].map(([name, v]) => ({ name, n: v.length, med: medianOf(v), min: Math.min(...v) }))
+      .sort((a, b) => ((b.n >= 2) - (a.n >= 2)) || a.med - b.med || b.n - a.n);
+    body.innerHTML = gradeRow('ctGrade', have, townGrade) + `<div class="card"><table class="mini"><thead><tr><th>#</th><th>Town</th><th class="r">Typical</th><th class="r">Lowest</th><th class="r">Stations</th></tr></thead><tbody>
+      ${list.slice(0, 15).map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td class="r"><b>${eur(t.med, 'en')}</b></td><td class="r">${eur(t.min, 'en')}</td><td class="r">${t.n}${t.n < 2 ? ' <small class="muted">(1 only)</small>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+    $('ctGrade').onclick = (e) => { const b = e.target.closest('button'); if (b) { townGrade = b.dataset.g; setPic(null); townsData(box, nm, setPic); } };
+    const top = list.slice(0, 6);
+    townPick = top.slice(0, 4).map((t, i) => 't' + i);
+    const facts = () => top.map((t, i) => ({ k: 't' + i, num: eur(t.med, postLang) + ' €', label: `${i + 1}. ${t.name} · ${t.n} ${XT.towns[postLang].st}`,
+      line: `${i + 1}. ${t.name}: ${eur(t.med, postLang)} € (${t.n} ${XT.towns[postLang].st})` }));
+    setPic(factPicture(facts, townPick, {
+      title: () => XT.towns[postLang].title + ': ' + PT[postLang].g[townGrade],
+      sub: () => XT.towns[postLang].sub + ' · ' + todayText(),
+      file: () => 'mykarr-towns-' + townGrade + '-' + todayIso(),
+      caption: (fs) => `⛽ ${XT.towns[postLang].head} (${PT[postLang].g[townGrade]}, ${todayText()}):\n\n${fs.map((f) => f.line).join('\n')}\n\n${XT.towns[postLang].tail}\n${refLink('map', 'towns')}`,
+    }));
+  }
+
+  let gapGrade = '95', gapTown = 'Rīga', gapPick = ['low', 'high', 'gap', 'tank'];
+  async function gapData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">The cheapest and dearest confirmed price of one fuel in one town today, and what picking the right station saves. Towns need 3+ priced stations.</p><div id="gpBody"></div>`;
+    const body = $('gpBody'); loading(body);
+    const good = await goodPrices();
+    const have = GR_ORDER.filter((g) => good.some((p) => p.grade === g));
+    if (!have.length) { body.innerHTML = '<div class="none">No confirmed prices right now.</div>'; setPic(null); return; }
+    if (!have.includes(gapGrade)) gapGrade = have[0];
+    const byTown = new Map();
+    for (const p of good.filter((x) => x.grade === gapGrade)) {
+      const st = nm.get('fuel', p.station_id), t = townOfPlace(st); if (!t) continue;
+      if (!byTown.has(t)) byTown.set(t, []); byTown.get(t).push({ price: Number(p.price), st, id: p.station_id });
+    }
+    const towns = [...byTown.entries()].filter(([, v]) => v.length >= 3).sort((a, b) => b[1].length - a[1].length);
+    if (!towns.length) { body.innerHTML = gradeRow('gpGrade', have, gapGrade) + '<div class="none">No town has 3+ confirmed prices for this fuel yet.</div>'; setPic(null);
+      $('gpGrade').onclick = (e) => { const b = e.target.closest('button'); if (b) { gapGrade = b.dataset.g; gapData(box, nm, setPic); } }; return; }
+    if (!byTown.has(gapTown) || byTown.get(gapTown).length < 3) gapTown = towns[0][0];
+    const rows = byTown.get(gapTown).sort((a, b) => a.price - b.price), lo = rows[0], hi = rows[rows.length - 1];
+    const cents = Math.round((hi.price - lo.price) * 1000) / 10;
+    body.innerHTML = gradeRow('gpGrade', have, gapGrade) + `<div class="row" style="margin-bottom:10px"><label>Town</label><select id="gpTown">${towns.map(([t, v]) => `<option ${t === gapTown ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      <div class="card"><div class="tiles">${tile(eur(lo.price, 'en'), 'Cheapest', esc(nm.station(lo.id)))}${tile(eur(hi.price, 'en'), 'Dearest', esc(nm.station(hi.id)))}${tile(cents + ' c', 'Gap per litre')}${tile(rows.length, 'Stations with a price')}</div></div>`;
+    $('gpGrade').onclick = (e) => { const b = e.target.closest('button'); if (b) { gapGrade = b.dataset.g; setPic(null); gapData(box, nm, setPic); } };
+    $('gpTown').onchange = (e) => { gapTown = e.target.value; setPic(null); gapData(box, nm, setPic); };
+    const nameOf = (r) => [r.st && (r.st.brand || r.st.name), r.st && (r.st.address || '').split(',')[0].trim()].filter(Boolean).join(', ');
+    const facts = () => { const t = XT.gap[postLang], cc = String(cents).replace('.', postLang === 'en' ? '.' : ',');
+      return [
+        { k: 'low', num: eur(lo.price, postLang) + ' €', label: `${t.low} · ${nameOf(lo)}`, line: `🟢 ${cap1(t.low)}: ${eur(lo.price, postLang)} € (${nameOf(lo)})` },
+        { k: 'high', num: eur(hi.price, postLang) + ' €', label: `${t.high} · ${nameOf(hi)}`, line: `🔴 ${cap1(t.high)}: ${eur(hi.price, postLang)} € (${nameOf(hi)})` },
+        { k: 'gap', num: cc + ' c', label: t.gap, line: `💸 ${cap1(t.gap)}: ${cc} c` },
+        { k: 'tank', num: ((hi.price - lo.price) * 50).toFixed(2).replace('.', postLang === 'en' ? '.' : ',') + ' €', label: t.tank, line: `⛽ ${cap1(t.tank)}: ${((hi.price - lo.price) * 50).toFixed(2).replace('.', postLang === 'en' ? '.' : ',')} €` },
+        { k: 'st', num: String(rows.length), label: t.st, line: `📍 ${cap1(t.st)}: ${rows.length}` },
+      ]; };
+    setPic(factPicture(facts, gapPick, {
+      title: () => XT.gap[postLang].title + ': ' + gapTown,
+      sub: () => PT[postLang].g[gapGrade] + ' · ' + todayText(),
+      file: () => 'mykarr-gap-' + gapGrade + '-' + todayIso(),
+      caption: (fs) => `${XT.gap[postLang].head}: ${gapTown}, ${PT[postLang].g[gapGrade]} (${todayText()})\n\n${fs.map((f) => f.line).join('\n')}\n\n${XT.gap[postLang].tail}\n${refLink('map', 'gap')}`,
+    }));
+  }
+
+  let ratedKind = 'all', ratedPick = null;
+  async function ratedData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Places with an average from 3+ ratings (fewer ratings show no average anywhere). Best first; ties go to the place with more ratings.</p><div id="rtBody"></div>`;
+    const body = $('rtBody'); loading(body);
+    let rows = []; try { rows = await MK.rpc('place_ratings_summary'); } catch (e) { failed(body, e); return; }
+    const scored = rows.filter((r) => r.average != null && !(nm.get(r.place_kind, r.place_id) || {})._closed);
+    const kinds = KINDS.filter((k) => scored.some((r) => r.place_kind === k));
+    if (!scored.length) { body.innerHTML = '<div class="none">No place has 3+ ratings yet. Come back when more people rate.</div>'; setPic(null); return; }
+    if (ratedKind !== 'all' && !kinds.includes(ratedKind)) ratedKind = 'all';
+    const list = scored.filter((r) => ratedKind === 'all' || r.place_kind === ratedKind).sort((a, b) => b.average - a.average || b.ratings - a.ratings);
+    body.innerHTML = `<div class="chips" id="rtKind" style="margin-bottom:10px"><button data-k="all" class="${ratedKind === 'all' ? 'on' : ''}">All · ${scored.length}</button>${kinds.map((k) => `<button data-k="${k}" class="${ratedKind === k ? 'on' : ''}">${KIND[k]} · ${scored.filter((r) => r.place_kind === k).length}</button>`).join('')}</div>
+      <div class="card"><table class="mini"><thead><tr><th>Place</th><th>Kind</th><th class="r">★</th><th class="r">Ratings</th></tr></thead><tbody>${list.slice(0, 15).map((r) => `<tr><td>${esc(nm.place(r.place_kind, r.place_id))}</td><td>${KIND[r.place_kind]}</td><td class="r"><b>${r.average}</b></td><td class="r">${r.ratings}</td></tr>`).join('')}</tbody></table></div>`;
+    $('rtKind').onclick = (e) => { const b = e.target.closest('button'); if (b) { ratedKind = b.dataset.k; setPic(null); ratedData(box, nm, setPic); } };
+    const top = list.slice(0, 6);
+    ratedPick = top.slice(0, 4).map((r, i) => 'r' + i);
+    const facts = () => top.map((r, i) => { const p = nm.get(r.place_kind, r.place_id), town = townOfPlace(p), nmx = placeName(p, r.place_kind);
+      const avg = String(r.average).replace('.', postLang === 'en' ? '.' : ',');
+      return { k: 'r' + i, num: '★ ' + avg, label: `${nmx}${town ? ' · ' + town : ''} (${r.ratings})`, line: `${i + 1}. ${nmx}${town ? ', ' + town : ''}: ★ ${avg} (${r.ratings} ${XT.rated[postLang].n})` }; });
+    setPic(factPicture(facts, ratedPick, {
+      title: () => XT.rated[postLang].title,
+      sub: () => (ratedKind === 'all' ? XT.rated[postLang].sub : cap1(KINDS_L[postLang][ratedKind])) + ' · ' + todayText(),
+      file: () => 'mykarr-rated-' + ratedKind + '-' + todayIso(),
+      caption: (fs) => `⭐ ${XT.rated[postLang].head}${ratedKind === 'all' ? '' : ' (' + KINDS_L[postLang][ratedKind] + ')'}:\n\n${fs.map((f) => f.line).join('\n')}\n\n${XT.rated[postLang].tail}\n${refLink('map', 'rated')}`,
+    }));
+  }
+
+  let newsDays = 30, newsPick = ['added', 'fixed', 'ratings', 'raters'];
+  async function newsData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">What people changed on the map: places added from suggestions you approved, closed ones removed, fixes, new ratings.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="nwDays">${[7, 30, 90].map((d) => `<button data-d="${d}" class="${d === newsDays ? 'on' : ''}">${d} days</button>`).join('')}</div></div><div id="nwBody"></div>`;
+    $('nwDays').onclick = (e) => { const b = e.target.closest('button'); if (b) { newsDays = +b.dataset.d; setPic(null); newsData(box, nm, setPic); } };
+    const body = $('nwBody'); loading(body);
+    let n;
+    try { n = await rpc('admin_map_news', { p_days: newsDays }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_map_news')) body.innerHTML = '<div class="none">Run <b>supabase/map_news.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    body.innerHTML = `<div class="card"><div class="tiles">${tile(n.added.length, 'Places added')}${tile(n.closed.length, 'Closed removed')}${tile(n.fixed, 'Places fixed')}${tile(n.ratings, 'New ratings', n.raters + ' people')}</div>
+      ${n.added.length ? `<table class="mini" style="margin-top:12px"><tbody>${n.added.slice(0, 12).map((a) => `<tr><td>${KIND[a.kind]}</td><td>${esc(a.name || a.brand || '')}</td><td class="muted">${esc(a.address || '')}</td><td class="muted">${day(a.at)}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+    const facts = () => { const t = XT.news[postLang];
+      return [
+        { k: 'added', num: String(n.added.length), label: t.added, line: `🆕 ${cap1(t.added)}: ${n.added.length}` },
+        { k: 'closed', num: String(n.closed.length), label: t.closed, line: `🚫 ${cap1(t.closed)}: ${n.closed.length}`, ok: n.closed.length > 0 },
+        { k: 'fixed', num: String(n.fixed), label: t.fixed, line: `🛠 ${cap1(t.fixed)}: ${n.fixed}`, ok: n.fixed > 0 },
+        { k: 'ratings', num: String(n.ratings), label: t.ratings, line: `⭐ ${cap1(t.ratings)}: ${n.ratings}` },
+        { k: 'raters', num: String(n.raters), label: t.raters, line: `👥 ${cap1(t.raters)}: ${n.raters}` },
+      ]; };
+    setPic(factPicture(facts, newsPick, {
+      title: () => XT.news[postLang].title,
+      sub: () => cap1(XT.news[postLang].days(newsDays)),
+      file: () => 'mykarr-news-' + newsDays + 'd-' + todayIso(),
+      caption: (fs) => {
+        const t = XT.news[postLang];
+        const names = n.added.slice(0, 5).map((a) => `• ${a.name || a.brand || KINDS_L[postLang][a.kind]} (${KINDS_L[postLang][a.kind]}${a.address ? ', ' + a.address : ''})`);
+        return `${t.head} ${t.days(newsDays)}:\n\n${fs.map((f) => f.line).join('\n')}${names.length ? `\n\n${t.newp}:\n${names.join('\n')}` : ''}\n\n${t.tail}\n${refLink('map', 'news')}`;
       },
     }));
   }
