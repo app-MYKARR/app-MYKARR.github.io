@@ -9,36 +9,95 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=20261222d">
 <style>
-main{max-width:860px;margin:0 auto;padding:30px 20px 70px}
+main{max-width:1000px;margin:0 auto;padding:26px 20px 80px;overflow-x:clip}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center;min-height:calc(100vh - 140px);padding-bottom:20px}
+@media (max-width:820px){.hero{grid-template-columns:1fr;min-height:0}}
 .kick{color:var(--accent);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
-.lead{color:var(--muted);font-size:18px;margin:0 0 26px;max-width:640px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 40px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
-.stat b{display:block;font-size:30px;line-height:1.1;font-weight:800}
-.stat span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
-@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
-.month{display:flex;align-items:center;gap:12px;margin:34px 0 14px;font-weight:800;font-size:20px}
-.month::after{content:"";flex:1;height:1px;background:var(--line)}
-.tl{position:relative;padding-left:30px}
-.tl::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--line))}
-.ev{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
-.ev::before{content:"";position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
-.ev.big{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
-.ev.big::before{width:16px;height:16px;left:-28px;top:18px}
-.ev .when{font-size:13px;color:var(--muted);font-weight:700}
-.ev h3{margin:3px 0 4px;font-size:17px;display:flex;gap:8px;align-items:baseline}
-.ev p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
-.next{display:grid;gap:10px;margin-top:10px}
-.next div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px 16px}
-.next b{display:block}
-.next span{color:var(--muted);font-size:15px}
-.cta{margin-top:40px;text-align:center;background:var(--hero, var(--card));border:1px solid var(--line);border-radius:22px;padding:28px 20px}
-.cta h2{margin:0 0 8px;font-size:24px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 14px}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{color:var(--muted);font-size:18px;margin:0 0 22px;max-width:560px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}}
+.gaugebox{position:relative;text-align:center}
+.gauge{width:min(100%,380px);height:auto;overflow:visible}
+.gauge .needle{transform-origin:200px 200px;transition:transform .25s ease-out}
+.gaugebox .read{position:absolute;left:0;right:0;top:69%;font-weight:800}
+.gaugebox .read b{display:block;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.gaugebox .read span{color:var(--muted);font-size:14px}
+.hint{margin-top:10px;color:var(--muted);font-size:14px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.bar{position:sticky;top:64px;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;margin:10px 0 26px;border-radius:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line)}
+.bar .chips{display:flex;gap:6px;flex-wrap:wrap}
+.bar button{border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;transition:all .15s}
+.bar button.on{background:var(--accent);border-color:var(--accent);color:#06312b;font-weight:700}
+.bar .now{margin-left:auto;font-weight:800;font-size:14px;color:var(--accent);white-space:nowrap}
+.bar .pick{color:var(--muted);font-size:14px}
+/* the road */
+.trip{position:relative;padding:10px 0 40px}
+.road{position:absolute;top:0;bottom:0;left:50%;width:46px;margin-left:-23px;background:linear-gradient(90deg,#1b1f27,#252a34 50%,#1b1f27);border-radius:23px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.06)}
+[data-theme=light] .road{background:linear-gradient(90deg,#3a3f48,#4a505b 50%,#3a3f48)}
+.road .lane{position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;background:repeating-linear-gradient(#f5f5f5 0 18px,transparent 18px 36px);opacity:.55}
+.road .done{position:absolute;left:3px;right:3px;top:0;height:0;border-radius:20px;background:linear-gradient(color-mix(in srgb,var(--accent) 25%,transparent),color-mix(in srgb,var(--accent) 45%,transparent))}
+.car{position:absolute;left:50%;top:0;width:34px;height:56px;margin-left:-17px;z-index:5;transition:top .12s linear;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.car svg{width:100%;height:100%}
+.stop,.sign,.pin,.fut{position:relative;display:grid;grid-template-columns:1fr 70px 1fr;align-items:center}
+.stop{margin:0 0 18px}
+.stop .card{grid-column:1;justify-self:end;max-width:400px}
+.stop.r .card{grid-column:3;justify-self:start}
+.stop::after{content:"";grid-column:2;grid-row:1;justify-self:center;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--bg),0 0 0 7px color-mix(in srgb,var(--accent) 40%,transparent);z-index:3}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;opacity:0;transform:translateX(-40px) scale(.97);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.9,.3,1.2),box-shadow .2s,border-color .2s;cursor:pointer}
+.stop.r .card{transform:translateX(40px) scale(.97)}
+.stop.in .card{opacity:1;transform:none}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 12px 30px rgba(0,0,0,.28);transform:translateY(-3px)!important}
+.card.big{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 12%,var(--card)),var(--card))}
+.card .em{position:absolute;top:-16px;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--card);border:1px solid var(--line);right:16px}
+.stop.in .card.big .em{animation:pop .7s .2s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg)}to{transform:none}}
+.card .when{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.card h3{margin:4px 0 6px;font-size:18px;padding-right:44px}
+.card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.card .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.sign{margin:30px 0 26px}
+.sign div{grid-column:1/4;justify-self:center;z-index:4;background:#0f7a5a;color:#fff;border:3px solid #fff;border-radius:10px;padding:8px 18px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.35);text-align:center;transform:scale(.8);opacity:0;transition:all .5s cubic-bezier(.2,1.6,.4,1)}
+.sign div small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.sign.in div{transform:none;opacity:1}
+.pin{margin:34px 0 10px}
+.pin div{grid-column:1/4;justify-self:center;z-index:4;background:var(--accent);color:#06312b;font-weight:800;border-radius:99px;padding:10px 18px;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}
+.pin.reached div{animation:ping 1.6s ease-out infinite}
+@keyframes ping{to{box-shadow:0 0 0 22px transparent}}
+.fut{margin:0 0 16px}
+.fut .card{grid-column:3;justify-self:start;max-width:400px;border-style:dashed;background:transparent;transform:translateX(40px)}
+.fut:nth-of-type(even) .card{grid-column:1;justify-self:end;transform:translateX(-40px)}
+.fut.in .card{opacity:1;transform:none}
+.fut .card b{display:block;font-size:16px;margin-bottom:3px}
+.fut .card .soon{font-size:12px;font-weight:800;color:var(--accent);text-transform:uppercase}
+.road.future{background:repeating-linear-gradient(#252a34 0 22px,transparent 22px 34px);opacity:.6;box-shadow:none}
+.trip.end{padding-top:0}
+.hidden{display:none!important}
+@media (max-width:760px){
+  .road{left:22px;margin-left:-23px}
+  .car{left:22px}
+  .stop,.sign,.pin,.fut{grid-template-columns:44px 1fr}
+  .stop .card,.stop.r .card,.fut .card,.fut:nth-of-type(even) .card{grid-column:2;justify-self:stretch;max-width:none;transform:translateX(30px)}
+  .stop::after{grid-column:1}
+  .sign div,.pin div{grid-column:2;justify-self:start}
+  .bar{top:58px;flex-wrap:nowrap;padding:8px;gap:8px}
+  .bar .pick{display:none}
+  .bar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .bar .chips::-webkit-scrollbar{display:none}
+  .bar button{white-space:nowrap;padding:6px 10px;font-size:13px}
+  .bar .now{display:none}
+}
+.cta{margin-top:30px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 20px;position:relative;overflow:hidden}
+.cta h2{margin:0 0 8px;font-size:26px}
 .cta p{color:var(--muted);margin:0 0 16px}
 .cta a{display:inline-block;background:var(--accent);color:#06312b;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:12px;margin:4px}
 .cta a.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .note{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+@media (prefers-reduced-motion:reduce){.card,.sign div,.fut .card{transition:none;opacity:1;transform:none}.hint,.pin.reached div,.stop.in .card.big .em{animation:none}.car{transition:none}}
 </style>
 </head>
 <body>
@@ -65,6 +124,8 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
   const START = '2026-10-27';   // first written-down day of the project
   const T = {
     lv: {
+      fAll: 'Viss', fApp: '🔧 Lietotne', fMap: '🗺 Karte', fPeople: '👥 Kopiena', fLaunch: '🚀 Starti',
+      here: 'Tu esi šeit', early: 'šajā mēnesī', start: 'Starts', km: 'diena', scroll: 'Ritini uz leju un brauc līdzi', future: 'Ceļš turpinās', pick: 'Rādīt:',
       title: 'MYKARR ceļš – no idejas līdz lietotnei', kick: 'Kā top MYKARR',
       h1: 'No idejas līdz lietotnei', lead: 'MYKARR taisa viens cilvēks no Mārupes. Te ir viss, kas paveikts kopš pirmās dienas: katrs solis, katra funkcija, katra kļūda, kas izlabota.',
       days: 'dienas kopš sākuma', saves: 'saglabātas izmaiņas kodā', lines: 'koda rindas', texts: 'teksti 3 valodās', places: 'vietas kartē', features: 'kartes slāņi', langs: 'valodas', tests: 'Google Play tests',
@@ -75,6 +136,8 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
       months: ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'],
     },
     en: {
+      fAll: 'Everything', fApp: '🔧 App', fMap: '🗺 Map', fPeople: '👥 Community', fLaunch: '🚀 Launches',
+      here: 'You are here', early: 'this month', start: 'Start', km: 'day', scroll: 'Scroll down and ride along', future: 'The road goes on', pick: 'Show:',
       title: 'The MYKARR journey – from an idea to an app', kick: 'How MYKARR is made',
       h1: 'From an idea to an app', lead: 'MYKARR is made by one person from Mārupe, Latvia. Here is everything done since day one: every step, every feature, every bug fixed.',
       days: 'days since the start', saves: 'saved code changes', lines: 'lines of code', texts: 'texts in 3 languages', places: 'places on the map', features: 'map layers', langs: 'languages', tests: 'Google Play test',
@@ -85,6 +148,8 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     },
     ru: {
+      fAll: 'Всё', fApp: '🔧 Приложение', fMap: '🗺 Карта', fPeople: '👥 Сообщество', fLaunch: '🚀 Запуски',
+      here: 'Ты здесь', early: 'в этом месяце', start: 'Старт', km: 'день', scroll: 'Листай вниз и едь с нами', future: 'Дорога продолжается', pick: 'Показать:',
       title: 'Путь MYKARR – от идеи до приложения', kick: 'Как создаётся MYKARR',
       h1: 'От идеи до приложения', lead: 'MYKARR делает один человек из Марупе. Здесь всё, что сделано с первого дня: каждый шаг, каждая функция, каждая исправленная ошибка.',
       days: 'дней с начала', saves: 'сохранённых изменений кода', lines: 'строк кода', texts: 'текстов на 3 языках', places: 'мест на карте', features: 'слоёв карты', langs: 'языка', tests: 'тест в Google Play',
@@ -95,7 +160,6 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
       months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
     },
   };
-  // [date, emoji, big?, lv, en, ru]  each language: [title, text]
   const E = [
     ['2026-10', '💡', true,
       ['Ideja', 'Lietotne auto entuziastiem: apkopes, izdevumi, atgādinājumi. Vēlāk kopiena, sludinājumi un jautājumi. Pirmais Flutter projekts "MyKarr" Android Studio.'],
@@ -181,52 +245,126 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
     ['later', '🍎', ['iPhone (App Store)', 'Viss, kas ir Android, arī iPhone.'], ['iPhone (App Store)', 'Everything Android has, on iPhone too.'], ['iPhone (App Store)', 'Всё, что есть на Android, и на iPhone.']],
     ['later', '🤝', ['Kopiena un tirgus', 'Jautājumi un atbildes, sludinājumi, auto saieti kartē.'], ['Community and marketplace', 'Questions and answers, listings, car meets on the map.'], ['Сообщество и рынок', 'Вопросы и ответы, объявления, встречи автолюбителей на карте.']],
   ];
+  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map'];
   const S = { saves: 213, lines: 58700, texts: 1331, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 26 Dec 2026 (app + website code, saved changes since 19 Nov)
-  let places = null;
+  let places = null, filter = 'all', counted = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nf = (n) => new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[L()] || 'en-GB').format(n);
+  const dayNo = (d) => Math.max(1, Math.round((new Date((d.length > 7 ? d : d + '-01') + 'T12:00:00') - new Date(START + 'T12:00:00')) / 864e5) + 1);
   function when(d, l) {
     const [y, m, day] = d.split('-').map(Number), mn = T[l].months[m - 1];
     if (!day) return mn.charAt(0).toUpperCase() + mn.slice(1) + ' ' + y;
-    return l === 'en' ? `${day} ${mn} ${y}` : l === 'ru' ? `${day} ${({ 10: 'октября', 11: 'ноября', 12: 'декабря' })[m] || mn} ${y}` : `${y}. gada ${day}. ${({ 10: 'oktobris', 11: 'novembris', 12: 'decembris' })[m] || mn}`;
+    return l === 'en' ? `${day} ${mn}` : l === 'ru' ? `${day} ${({ 10: 'октября', 11: 'ноября', 12: 'декабря' })[m] || mn}` : `${day}. ${({ 10: 'oktobris', 11: 'novembris', 12: 'decembris' })[m] || mn}`;
+  }
+  const CAR = `<svg viewBox="0 0 34 56"><rect x="3" y="2" width="28" height="52" rx="10" fill="#0DD8BF"/><rect x="7" y="12" width="20" height="11" rx="4" fill="#0b2b27" opacity=".85"/><rect x="8" y="36" width="18" height="9" rx="3" fill="#0b2b27" opacity=".7"/>
+    <rect x="0" y="9" width="4" height="10" rx="2" fill="#111"/><rect x="30" y="9" width="4" height="10" rx="2" fill="#111"/><rect x="0" y="38" width="4" height="10" rx="2" fill="#111"/><rect x="30" y="38" width="4" height="10" rx="2" fill="#111"/>
+    <circle cx="9" cy="53" r="2.2" fill="#fff6b0"/><circle cx="25" cy="53" r="2.2" fill="#fff6b0"/><circle cx="9" cy="3.5" r="1.8" fill="#ff5a4e"/><circle cx="25" cy="3.5" r="1.8" fill="#ff5a4e"/></svg>`;
+  function gauge() {
+    // a speedometer: the needle follows how far down the road you are
+    const arc = (a0, a1, r) => { const p = (a) => [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0} ${y0} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1} ${y1}`; };
+    const A0 = Math.PI * 0.75, A1 = Math.PI * 2.25;
+    let ticks = '';
+    for (let i = 0; i <= 10; i++) { const a = A0 + (A1 - A0) * i / 10, r1 = 150, r2 = i % 5 ? 138 : 128; ticks += `<line x1="${200 + r1 * Math.cos(a)}" y1="${200 + r1 * Math.sin(a)}" x2="${200 + r2 * Math.cos(a)}" y2="${200 + r2 * Math.sin(a)}" stroke="currentColor" stroke-opacity=".5" stroke-width="${i % 5 ? 2 : 4}" stroke-linecap="round"/>`; }
+    return `<svg class="gauge" viewBox="20 20 360 300"><path d="${arc(A0, A1, 165)}" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="16" stroke-linecap="round"/>
+      <path id="gArc" d="${arc(A0, A1, 165)}" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>${ticks}
+      <g class="needle" id="gNeedle" style="transform:rotate(-135deg)"><line x1="200" y1="200" x2="200" y2="62" stroke="#ff5722" stroke-width="7" stroke-linecap="round"/></g><circle cx="200" cy="200" r="14" fill="var(--fg)"/></svg>`;
   }
   function render() {
     const l = L(), t = T[l], idx = { lv: 3, en: 4, ru: 5 }[l], nidx = { lv: 2, en: 3, ru: 4 }[l];
     document.title = t.title;
-    const days = Math.floor((Date.now() - new Date(START + 'T00:00:00')) / 864e5);
-    let html = `<div class="kick">${t.kick}</div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
-      <div class="stats">
-        <div class="stat"><b>${nf(days)}+</b><span>${t.days}</span></div>
-        <div class="stat"><b>${nf(S.saves)}</b><span>${t.saves}</span></div>
-        <div class="stat"><b>${nf(S.lines)}+</b><span>${t.lines}</span></div>
-        <div class="stat"><b>${nf(S.texts)}</b><span>${t.texts}</span></div>
-        <div class="stat"><b>${places == null ? '…' : nf(places)}</b><span>${t.places}</span></div>
-        <div class="stat"><b>${S.features}</b><span>${t.features}</span></div>
-        <div class="stat"><b>3</b><span>${t.langs}</span></div>
-        <div class="stat"><b>1.1.1</b><span>${t.tests}</span></div>
-      </div>`;
-    let month = '';
-    for (const e of E) {
+    const days = dayNo(new Date().toISOString().slice(0, 10));
+    const stat = (n, label, plus) => `<div class="stat"><b data-count="${n}" data-plus="${plus ? '+' : ''}">${counted || reduce ? nf(n) + (plus ? '+' : '') : '0'}</b><span>${label}</span></div>`;
+    let html = `<section class="hero"><div><div class="kick">${t.kick}</div><h1>${t.h1.replace(/(\S+)$/, '<em>$1</em>')}</h1><p class="lead">${t.lead}</p>
+      <div class="stats">${stat(days, t.days, true)}${stat(S.saves, t.saves)}${stat(S.lines, t.lines, true)}${stat(S.texts, t.texts)}
+      ${places == null ? `<div class="stat"><b>…</b><span>${t.places}</span></div>` : stat(places, t.places)}${stat(S.features, t.features)}${stat(3, t.langs)}<div class="stat"><b>1.1.1</b><span>${t.tests}</span></div></div></div>
+      <div class="gaugebox">${gauge()}<div class="read"><b id="gDay">1</b><span>${t.km}</span></div><div class="hint">↓ ${t.scroll}</div></div></section>`;
+    const cats = [['all', t.fAll], ['app', t.fApp], ['map', t.fMap], ['people', t.fPeople], ['launch', t.fLaunch]];
+    html += `<div class="bar"><span class="pick">${t.pick}</span><div class="chips" id="flt">${cats.map(([k, v]) => `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${v}</button>`).join('')}</div><span class="now" id="now"></span></div>`;
+    html += `<div class="trip" id="trip"><div class="road"><div class="done" id="done"></div><div class="lane"></div><div class="car" id="car">${CAR}</div></div>`;
+    let month = '', side = 0;
+    E.forEach((e, i) => {
       const ym = e[0].slice(0, 7);
       if (ym !== month) {
-        if (month) html += '</div>';
         month = ym; const [y, m] = ym.split('-').map(Number), mn = t.months[m - 1];
-        html += `<div class="month">${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y}</div><div class="tl">`;
+        html += `<div class="sign" data-month="${ym}"><div>${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y}<small>${i === 0 ? t.start : t.km + ' ' + dayNo(ym)}</small></div></div>`;
       }
-      const [title, text] = e[idx];
-      html += `<div class="ev${e[2] ? ' big' : ''}">${e[0].length > 7 ? `<div class="when">${when(e[0], l)}</div>` : ''}<h3><span>${e[1]}</span>${esc(title)}</h3><p>${esc(text)}</p></div>`;
-    }
-    html += '</div>';
-    html += `<div class="month">${t.next}</div><div class="next">${NEXT.map((n) => `<div><span style="font-size:22px">${n[1]}</span><span><b>${esc(n[nidx][0])} <small class="muted">· ${t[n[0]]}</small></b>${esc(n[nidx][1])}</span></div>`).join('')}</div>`;
+      const [title, text] = e[idx], cat = CAT[i], cl = cats.find((c) => c[0] === cat)[1];
+      html += `<div class="stop${side++ % 2 ? ' r' : ''}" data-cat="${cat}" data-month="${ym}" data-day="${dayNo(e[0])}"${e[0].length > 7 ? ' data-dated="1"' : ''}><div class="card${e[2] ? ' big' : ''}">
+        <div class="em">${e[1]}</div><div class="when">${e[0].length > 7 ? when(e[0], l) + ' · ' + t.km + ' ' + dayNo(e[0]) : t.early}</div><h3>${esc(title)}</h3><p>${esc(text)}</p><span class="tag">${cl}</span></div></div>`;
+    });
+    html += `<div class="pin" id="pin"><div>📍 ${t.here} · ${t.km} ${days}</div></div></div>`;
+    html += `<div class="trip end"><div class="road future"></div><div class="sign in"><div>${t.next}<small>${t.future}</small></div></div>
+      ${NEXT.map((n) => `<div class="fut"><div class="card"><div class="soon">${n[1]} ${t[n[0]]}</div><b>${esc(n[nidx][0])}</b><p>${esc(n[nidx][1])}</p></div></div>`).join('')}</div>`;
     html += `<div class="cta"><h2>${t.ctaH}</h2><p>${t.ctaP}</p><a href="join?ref=story">${t.ctaJoin}</a><a class="alt" href="feedback">${t.ctaFb}</a></div><p class="note">${t.note}</p>`;
     document.getElementById('story').innerHTML = html;
     document.getElementById('foot').innerHTML = ['join', 'map', 'story', 'feedback', 'privacy', 'terms'].map((h, i) => `<a href="${h}"${h === 'story' ? ' class="on"' : ''}>${t.foot[i]}</a>`).join('');
+    wire();
   }
+  let io;
+  function wire() {
+    const root = document.getElementById('story');
+    // cards and signs slide in when they come into view
+    if (io) io.disconnect();
+    io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.25, rootMargin: '0px 0px -8% 0px' });
+    root.querySelectorAll('.stop,.sign,.fut').forEach((el) => reduce ? el.classList.add('in') : io.observe(el));
+    // numbers count up once
+    if (!counted && !reduce) {
+      counted = true;
+      const t0 = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / 1400), ease = 1 - Math.pow(1 - k, 3);
+        root.querySelectorAll('[data-count]').forEach((b) => { b.textContent = nf(Math.round(+b.dataset.count * ease)) + (k === 1 ? b.dataset.plus : ''); });
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+    document.getElementById('flt').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      filter = b.dataset.f;
+      document.querySelectorAll('#flt button').forEach((x) => x.classList.toggle('on', x === b));
+      const vis = new Set();
+      let side = 0;
+      root.querySelectorAll('.stop').forEach((s) => {
+        const show = filter === 'all' || s.dataset.cat === filter;
+        s.classList.toggle('hidden', !show);
+        if (show) { vis.add(s.dataset.month); s.classList.toggle('r', side++ % 2 === 1); s.classList.add('in'); }
+      });
+      root.querySelectorAll('.trip .sign[data-month]').forEach((s) => s.classList.toggle('hidden', !vis.has(s.dataset.month)));
+      onScroll();
+    };
+    root.querySelectorAll('.stop .card').forEach((c) => c.onclick = () => c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
+    onScroll();
+  }
+  // the car drives down the road as you scroll; the speedometer and the "now" chip follow it
+  function onScroll() {
+    const trip = document.getElementById('trip'); if (!trip) return;
+    const r = trip.getBoundingClientRect(), mid = innerHeight * 0.5;
+    const p = Math.max(0, Math.min(1, (mid - r.top) / r.height));
+    const y = p * (r.height - 60);
+    document.getElementById('car').style.top = y + 'px';
+    document.getElementById('done').style.height = (y + 30) + 'px';
+    // which stop is the car next to?
+    let cur = null;
+    document.querySelectorAll('.stop:not(.hidden)').forEach((s) => { if (s.getBoundingClientRect().top < mid) cur = s; });
+    const t = T[L()], total = dayNo(new Date().toISOString().slice(0, 10));
+    const day = p >= 0.995 ? total : cur ? +cur.dataset.day : 1;
+    const frac = Math.min(1, day / total);
+    document.getElementById('gDay').textContent = day;
+    document.getElementById('gNeedle').style.transform = `rotate(${-135 + 270 * frac}deg)`;
+    document.getElementById('gArc').setAttribute('stroke-dasharray', `${frac * 100} 100`);
+    const now = document.getElementById('now');
+    if (cur) { const [y2, m] = cur.dataset.month.split('-').map(Number), mn = t.months[m - 1]; now.textContent = `🚗 ${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y2}` + (cur.dataset.dated ? ` · ${t.km} ${day}` : ''); }
+    else now.textContent = '';
+    document.getElementById('pin').classList.toggle('reached', p > 0.97);
+  }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
   document.addEventListener('mk:lang', render);
   render();
   Promise.all([fetch('data/fuel_stations_lv.json').then((r) => r.json()), fetch('data/map_places_lv.json').then((r) => r.json())])
-    .then(([a, b]) => { places = a.length + b.length; render(); }).catch(() => {});
+    .then(([a, b]) => { places = a.length + b.length; const el = document.querySelector('.stats .stat:nth-child(5)'); if (el) el.outerHTML = `<div class="stat"><b>${nf(places)}</b><span>${T[L()].places}</span></div>`; }).catch(() => {});
 })();
 </script>
 </body>
