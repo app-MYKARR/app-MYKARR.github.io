@@ -366,9 +366,11 @@
   const showingNow = (a) => !a.ended && (!a.starts_at || new Date(a.starts_at) <= new Date()) && (!a.ends_at || new Date(a.ends_at) > new Date());
   loaders.news = async function () {
     const el = $('tab-news');
-    el.innerHTML = `<div class="row"><button class="btn1" id="annNew">+ New announcement</button>
-      <span class="muted" style="font-size:14px">Shown on the app's Home screen, even without an account. Up to 3 at a time. Latvian is required; an empty language falls back to English, then Latvian.</span></div><div id="annList"></div>`;
+    el.innerHTML = `<div class="row"><button class="btn1" id="annNew">+ New announcement</button><button class="btn2" id="pushNew">📲 Send a push only</button>
+      <span class="muted" style="font-size:14px">Shown on the app's Home screen, even without an account. Up to 3 at a time. Latvian is required; an empty language falls back to English, then Latvian.</span></div><div id="annList"></div><div id="pushBox"></div>`;
     $('annNew').onclick = () => editAnnouncement(null);
+    $('pushNew').onclick = () => editAnnouncement(null, true);
+    pushOverview($('pushBox'));
     const list = $('annList'); loading(list);
     let rows;
     try { rows = await rpc('admin_announcements'); } catch (e) { failed(list, e); return; }
@@ -389,22 +391,47 @@
     list.querySelectorAll('.item').forEach((it) => it.onclick = () => editAnnouncement(rows[+it.dataset.i]));
   };
 
-  function editAnnouncement(a) {
+  // ---- 📲 Push notifications (supabase/push.sql + Edge Function send-push)
+  const AUD = [['', 'Everyone'], ['lv', 'LV only'], ['ru', 'RU only'], ['en', 'EN only']];
+  async function pushOverview(box) {
+    box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2><div class="loading">Loading…</div>';
+    let v;
+    try { v = await rpc('admin_push_overview'); }
+    catch (e) { box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2><div class="none">Not set up yet. Run <b>supabase/push.sql</b> in Supabase → SQL Editor.</div>'; return; }
+    const by = v.by_lang || {};
+    const kindName = { news: '📰 News', car_invite: '🚗 Car invitation', place_approved: '📍 Place approved', level_up: '🏅 Level up', price_drop: '📉 Price drop', icy_roads: '❄ Icy roads' };
+    box.innerHTML = `<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2>
+      <div class="tiles">
+        <div class="tile"><b>${v.devices}</b><span>Phones that can get pushes</span><em>LV ${by.lv || 0} · RU ${by.ru || 0} · EN ${by.en || 0}</em></div>
+        <div class="tile"><b>${v.news_on}</b><span>With News on</span><em>${v.with_account} signed in</em></div>
+        <div class="tile"><b>${v.price_alerts}</b><span>With price alerts</span><em>♥ stations, price alerts on</em></div>
+      </div>
+      <div class="card" style="margin-top:12px"><h3>Last pushes</h3>${v.recent.length ? `<table class="mini"><thead><tr><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Failed</th></tr></thead><tbody>${v.recent.map((r) => `<tr>
+        <td>${when(r.created_at)}</td><td>${esc(kindName[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
+        <td>${r.personal ? 'one person' : r.audience_lang ? r.audience_lang.toUpperCase() + ' phones' : 'everyone'}</td>
+        <td class="r">${r.sent_at == null ? '<span class="muted">waiting…</span>' : r.sent_count ?? '…'}</td><td class="r">${r.failed_count || 0}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes yet.</div>'}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">"Waiting…" for more than a minute: check the Database Webhook (push_outbox → send-push) and the FCM_SERVICE_ACCOUNT secret. Failed = phones where the app was removed (they are cleaned up).</p></div>`;
+  }
+
+  function editAnnouncement(a, pushOnly) {
     const choices = [3, 7, 14, 30, 0];
     let days = 7;
     if (a) {
       if (!a.ends_at) days = 0;
       else { const left = Math.ceil((new Date(a.ends_at) - Date.now()) / 864e5); days = choices.find((d) => d && d >= left) || 30; }
     }
-    let kind = a ? a.kind : 'info', lang = 'lv';
+    let kind = a ? a.kind : 'info', lang = 'lv', push = !!pushOnly, aud = '';
     const t = {}; LANGS.forEach((l) => { t['title_' + l] = a ? a['title_' + l] || '' : ''; t['body_' + l] = a ? a['body_' + l] || '' : ''; });
-    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit announcement' : 'New announcement'}</h2>
-      <label>Kind</label><div class="chips" id="anKind">${[['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']].map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('')}</div>
-      <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${pushOnly ? '📲 Send a push' : a ? 'Edit announcement' : 'New announcement'}</h2>
+      <div${pushOnly ? ' hidden' : ''}><label>Kind</label><div class="chips" id="anKind">${[['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']].map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('')}</div>
+      </div><label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
       <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
       <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>
       <label for="anLink">Link (optional, https://…)</label><input type="text" id="anLink" maxlength="300" value="${esc(a ? a.link_url || '' : '')}">
-      <label>Show for</label><div class="chips" id="anDays">${choices.map((d) => `<button data-d="${d}">${d ? d + ' days' : 'Until I end it'}</button>`).join('')}</div>
+      <div${pushOnly ? ' hidden' : ''}><label>Show for</label><div class="chips" id="anDays">${choices.map((d) => `<button data-d="${d}">${d ? d + ' days' : 'Until I end it'}</button>`).join('')}</div></div>
+      <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:12px${pushOnly ? ';display:none' : ''}"><input type="checkbox" id="anPush"> 📲 Also send it as a push notification</label>
+      <div id="anPushOpts"><label>Push goes to</label><div class="chips" id="anAud">${AUD.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('')}</div>
+        <div class="muted" style="font-size:13px;margin-top:4px">Phones with News switched on. Each phone gets its own language (empty ones fall back to English, then Latvian). Tapping it opens the app${'' /* and the link */} and the link, if there is one. Once sent, it can't be taken back.</div></div>
       <label>Preview</label><div id="anPrev"></div>
       <div class="msg" id="anMsg"></div>
       <div class="row" style="margin-top:14px"><button class="btn1" id="anSave">${a ? 'Save' : 'Publish'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
@@ -413,6 +440,9 @@
         c.querySelectorAll('#anKind button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
         c.querySelectorAll('#anLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
         c.querySelectorAll('#anDays button').forEach((b) => b.classList.toggle('on', +b.dataset.d === days));
+        c.querySelectorAll('#anAud button').forEach((b) => b.classList.toggle('on', b.dataset.a === aud));
+        q('#anPush').checked = push; q('#anPushOpts').hidden = !push;
+        q('#anSave').textContent = pushOnly ? '📲 Send push' : (a ? 'Save' : 'Publish') + (push ? ' + 📲 push' : '');
         q('#anTitle').value = t['title_' + lang]; q('#anBody').value = t['body_' + lang];
         prev();
       };
@@ -425,6 +455,8 @@
       q('#anKind').onclick = (e) => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; mark(); } };
       q('#anLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; mark(); } };
       q('#anDays').onclick = (e) => { const b = e.target.closest('button'); if (b) { days = +b.dataset.d; mark(); } };
+      q('#anAud').onclick = (e) => { const b = e.target.closest('button'); if (b) { aud = b.dataset.a; mark(); } };
+      q('#anPush').onchange = () => { push = q('#anPush').checked; mark(); };
       q('#anTitle').oninput = () => { t['title_' + lang] = q('#anTitle').value; prev(); };
       q('#anBody').oninput = () => { t['body_' + lang] = q('#anBody').value; prev(); };
       q('#anLink').oninput = prev;
@@ -433,11 +465,23 @@
         if (!t.title_lv.trim()) { msg.className = 'msg err'; msg.textContent = 'The Latvian title is required.'; lang = 'lv'; mark(); return; }
         const link = q('#anLink').value.trim();
         if (link && !/^https:\/\//.test(link)) { msg.className = 'msg err'; msg.textContent = 'The link must start with https://'; return; }
+        if (push) {
+          const who = aud ? aud.toUpperCase() + ' phones' : 'every phone';
+          if (!confirm('Send this push to ' + who + ' now? It can\'t be taken back.')) return;
+        }
         q('#anSave').disabled = true;
-        const params = { p_id: a ? a.id : null, p_kind: kind, p_link_url: link, p_days: days };
-        LANGS.forEach((l) => { params['p_title_' + l] = t['title_' + l]; params['p_body_' + l] = t['body_' + l]; });
-        if (await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published')) { closeModal(); loaders.news(); }
-        else q('#anSave').disabled = false;
+        if (!pushOnly) {
+          const params = { p_id: a ? a.id : null, p_kind: kind, p_link_url: link, p_days: days };
+          LANGS.forEach((l) => { params['p_title_' + l] = t['title_' + l]; params['p_body_' + l] = t['body_' + l]; });
+          if (!(await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published'))) { q('#anSave').disabled = false; return; }
+        }
+        if (push) {
+          const title = {}, body = {};
+          LANGS.forEach((l) => { if (t['title_' + l].trim()) title[l] = t['title_' + l].trim(); if (t['body_' + l].trim()) body[l] = t['body_' + l].trim(); });
+          const data = { open: 'home' }; if (link) data.link = link;
+          await act(() => rpc('admin_queue_push', { p_title: title, p_body: body, p_lang: aud || null, p_data: data, p_kind: 'news' }), '📲 Push queued: it goes out within a minute');
+        }
+        closeModal(); loaders.news();
       };
       mark();
     });
