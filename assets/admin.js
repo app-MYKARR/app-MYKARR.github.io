@@ -186,9 +186,31 @@
       if (key === 'active_users') c.querySelector('.sum').textContent = unique != null ? unique + ' different people · ⌀ ' + avgActive + ' a day' : '⌀ ' + avgActive + ' a day';
       wrap.appendChild(c);
     });
-    await growthStats(body);
+    try { await growthStats(body); } catch (e) { console.warn('growth', e); }
+    scoutTop(body);
     siteStats(body);
   };
+
+  // ---- 🏅 Top scouts (supabase/scout_points.sql: admin_scout_points_top). Admin only, not public.
+  let scoutDays = 30;
+  async function scoutTop(body) {
+    const box = document.createElement('div');
+    box.className = 'site-stats';
+    body.appendChild(box);
+    const draw = async () => {
+      box.innerHTML = `<h2 class="sec-h">🏅 Top scouts</h2><div class="row"><div class="seg" id="stScD">${[[7, '7 days'], [30, '30 days'], [0, 'All time']].map(([d, l]) =>
+        `<button class="${d === scoutDays ? 'on' : ''}" data-d="${d}">${l}</button>`).join('')}</div></div><div class="loading">Loading…</div>`;
+      box.querySelectorAll('#stScD button').forEach((b) => { b.onclick = () => { scoutDays = +b.dataset.d; draw(); }; });
+      let rows;
+      try { rows = await rpc('admin_scout_points_top', { p_days: scoutDays }); }
+      catch (e) { box.querySelector('.loading').outerHTML = `<div class="none">Run <b>supabase/scout_points.sql</b> first. (${esc(e.message || e)})</div>`; return; }
+      box.querySelector('.loading').outerHTML = !rows.length ? '<div class="none">No points in this period.</div>'
+        : `<div class="card"><table class="mini"><thead><tr><th>#</th><th>Who</th><th class="r">Points</th><th class="r">All time</th><th class="r">Prices</th><th class="r">👍 given</th><th class="r">Places</th></tr></thead><tbody>${
+          rows.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name || '')} <small class="muted">${esc(r.email || '')}</small></td><td class="r"><b>${r.points}</b></td><td class="r">${r.total}</td><td class="r">${r.prices}</td><td class="r">${r.confirms}</td><td class="r">${r.places}</td></tr>`).join('')}</tbody></table>
+          <div class="muted" style="margin-top:8px;font-size:13px">Points: +10 backed price, +15 first at a station in 14 days, +5 👍 given, +2 👍 received, +2 rating, +25 new place, +10 fix. Shown on each person's web profile.</div></div>`;
+    };
+    draw();
+  }
 
   // ---- 🚀 Growth (supabase/admin_growth.sql): Play test, active people, do they come back, website → app
   async function growthStats(body) {

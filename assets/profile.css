@@ -91,3 +91,16 @@ main#app{max-width:880px;margin:0 auto;padding:26px 18px 70px}
 .pf-photo .pf-avatar{position:static;transform:none;width:76px;height:76px;font-size:30px;border-width:3px}
 .pf-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:2000}
 @media (max-width:620px){.pf-stats{grid-template-columns:repeat(2,1fr)}.pf-cover{height:140px}.pf-show{grid-template-columns:repeat(3,1fr)}}
+.pf-ptop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.pf-ptop div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.pf-ptop b{display:block;font-size:26px}.pf-ptop div:first-child b{color:var(--accent)}
+.pf-ptop span{color:var(--muted);font-size:13px}
+.pf-pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.pf-pgrid h3{font-size:14px;margin:0 0 6px;color:var(--muted);font-weight:600}
+.pf-plist{list-style:none;margin:0;padding:0}
+.pf-plist li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}
+.pf-plist li:last-child{border-bottom:0}
+.pf-plist b{min-width:44px;color:var(--accent)}.pf-plist span{flex:1}.pf-plist em{display:block;font-style:normal;color:var(--muted);font-size:12px}
+.pf-plist i{font-style:normal;color:var(--muted);font-size:13px}
+.pf-how{margin-top:12px}.pf-how summary{cursor:pointer;font-weight:600}.pf-how ul{margin:8px 0;padding-left:0;list-style:none}.pf-how li{padding:3px 0}.pf-how li b{display:inline-block;min-width:40px;color:var(--accent)}
+@media (max-width:620px){.pf-pgrid{grid-template-columns:1fr}}
