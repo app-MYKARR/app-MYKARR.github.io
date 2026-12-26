@@ -318,6 +318,7 @@
   const backBtn = () => `<button class="back" data-back>← ${MK.t('back')}</button>`;
   // Tapping the map itself closes a card.
   map.on('click', () => {
+    if (state.view === 'road') { state.prev === 'roads' ? renderRoads() : renderIntro(); return; }
     if (state.view !== 'station' && state.view !== 'place') return;
     const v = state.prev; state.prev = null; state.sel = null;
     history.replaceState(null, '', location.pathname); draw();
@@ -541,7 +542,7 @@
     if (e.target.closest('[data-issend]')) { sendIssue(); return; }
     if (e.target.closest('[data-suggest]')) { renderSuggest(); return; }
     if (e.target.closest('[data-sgsend]')) { sendSuggest(); return; }
-    if (e.target.closest('[data-back]')) { aim.classList.add('hidden'); const v = state.prev; state.prev = null; state.sel = null; history.replaceState(null, '', location.pathname); draw(); v === 'cheap' ? renderCheap() : v === 'search' ? renderSearch() : renderIntro(); return; }
+    if (e.target.closest('[data-back]')) { aim.classList.add('hidden'); const v = state.prev; state.prev = null; state.sel = null; history.replaceState(null, '', location.pathname); draw(); v === 'cheap' ? renderCheap() : v === 'search' ? renderSearch() : v === 'roads' ? renderRoads() : renderIntro(); return; }
     const it = e.target.closest('[data-open]'); if (!it) return;
     const [type, id] = [it.dataset.type, it.dataset.open];
     if (type === 's') openStation(fuel.byId.get(id), false);
@@ -693,6 +694,121 @@
   }
   drawAreas();
 
+  // ------------------------------------------------------------ 🚧 roads (supabase/road_data.sql, filled by tool/road_data.py)
+  // LVC open data: closed sections, roadworks, detours, incidents and road weather stations.
+  let roadsOn = store.get('mapRoads') === '1';
+  let roadData = null, roadAt = 0;
+  map.createPane('roads'); map.getPane('roads').style.zIndex = 390;      // above the map, under the pins
+  const roadLayer = L.layerGroup();
+  const ROAD = {
+    closed: { c: '#e5484d', w: 5, t: 'rClosed', e: '⛔' },
+    incident: { c: '#e5484d', w: 4, t: 'rIncident', e: '⚠️' },
+    works: { c: '#f59e0b', w: 4, t: 'rWorks', e: '🚧' },
+    planned: { c: '#f59e0b', w: 3, t: 'rPlanned', e: '📅', dash: '6 6', o: 0.6 },
+    detour: { c: '#3b82f6', w: 3, t: 'rDetour', e: '↪', dash: '8 6' },
+    winter: { c: '#a78bfa', w: 4, t: 'rWinter', e: '❄' },
+    weather: { c: '#38bdf8', w: 0, t: 'rStation', e: '🌡' },
+    other: { c: '#94a3b8', w: 3, t: 'rOther', e: '•' },
+  };
+  const rk2 = (k) => ROAD[k] || ROAD.other;
+  const icy = (p) => p && p.road_c != null && Number(p.road_c) <= 0.5;
+  const temp = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Number(v)).toFixed(1).replace('.', MK.lang() === 'en' ? '.' : ',') + '°';
+  async function loadRoads() {
+    if (roadData && Date.now() - roadAt < 10 * 60e3) return roadData;
+    try { roadData = await MK.rpc('road_features'); } catch (e) { roadData = roadData || []; }
+    roadAt = Date.now();
+    return roadData;
+  }
+  function centerOf(g) {
+    const pts = [];
+    const walk = (c) => { if (typeof c[0] === 'number') pts.push(c); else c.forEach(walk); };
+    walk(g.coordinates);
+    const p = pts[Math.floor(pts.length / 2)] || [24.1, 56.95];
+    return [p[1], p[0]];
+  }
+  async function drawRoads() {
+    roadLayer.clearLayers();
+    if (!roadsOn) { map.removeLayer(roadLayer); return; }
+    const rows = await loadRoads();
+    if (!roadsOn) return;
+    roadLayer.clearLayers();
+    // lines first (closed on top), station labels last
+    const order = ['planned', 'other', 'detour', 'works', 'winter', 'incident', 'closed', 'weather'];
+    [...rows].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).forEach((r) => {
+      const k = rk2(r.kind);
+      if (r.kind === 'weather') {
+        const p = r.props || {}, v = p.road_c != null ? p.road_c : p.air_c;
+        const html = `<div class="rws${icy(p) ? ' icy' : ''}">${icy(p) ? '❄ ' : ''}${v != null ? temp(v) : '🌡'}</div>`;
+        L.marker(centerOf(r.geom), { icon: L.divIcon({ className: '', iconSize: [58, 22], html }), pane: 'roads', keyboard: false })
+          .on('click', () => openRoad(r)).addTo(roadLayer);
+        return;
+      }
+      L.geoJSON(r.geom, {
+        pane: 'roads',
+        style: () => ({ color: k.c, weight: k.w, opacity: k.o || 0.9, dashArray: k.dash, lineCap: 'round' }),
+        pointToLayer: (f, ll) => L.circleMarker(ll, { pane: 'roads', radius: 7, color: '#fff', weight: 2, fillColor: k.c, fillOpacity: 1 }),
+      }).on('click', (e) => { L.DomEvent.stopPropagation(e); openRoad(r); })
+        .bindTooltip(`${k.e} ${esc(r.title || MK.t(k.t))}`, { sticky: true })
+        .addTo(roadLayer);
+    });
+    roadLayer.addTo(map);
+  }
+  const PROP_HIDE = /^(id|fid|objectid|globalid|shape)/i;
+  function openRoad(r) {
+    state.prev = state.view === 'roads' ? 'roads' : null;
+    state.view = 'road'; state.sel = null;
+    const k = rk2(r.kind), p = r.props || {};
+    let body = '';
+    if (r.kind === 'weather') {
+      body = `<div class="rwsbig">${p.road_c != null ? `<div><b>${temp(p.road_c)}</b><span>${MK.t('rRoadT')}</span></div>` : ''}
+        ${p.air_c != null ? `<div><b>${temp(p.air_c)}</b><span>${MK.t('rAirT')}</span></div>` : ''}
+        ${p.wind_kmh != null ? `<div><b>${p.wind_kmh}</b><span>km/h</span></div>` : ''}</div>
+        ${icy(p) ? `<div class="rwarn">❄ ${MK.t('rIcy')}</div>` : ''}
+        ${p.time ? `<div class="muted" style="font-size:13px">${MK.t('rMeasured')} ${whenText(p.time)}</div>` : ''}`;
+    } else {
+      const rows = Object.entries(p).filter(([key]) => !PROP_HIDE.test(key) && String(p[key]) !== r.title);
+      body = rows.length ? `<table class="rprops">${rows.map(([key, v]) => `<tr><td>${esc(key.replace(/_/g, ' ').toLowerCase())}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : '';
+    }
+    pbody.innerHTML = `${state.prev ? backBtn() : ''}<div class="card2">
+      <div class="kicker" style="margin-top:8px;color:${k.c}">${k.e} ${MK.t(k.t)}</div>
+      <h3>${esc(r.title || MK.t(k.t))}</h3>${r.layer && r.kind !== 'weather' ? `<div class="addr">${esc(r.layer)}</div>` : ''}
+      ${body}
+      <div class="acts"><a class="btn small" href="${navUrl(...centerOf(r.geom))}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
+      <div class="rsrc">${MK.t('rSource')} · ${whenText(r.fetched_at)}</div></div>`;
+    const c = centerOf(r.geom); focus(c);
+    expand(true);
+  }
+  async function renderRoads() {
+    state.view = 'roads'; state.sel = null;
+    pbody.innerHTML = `<div class="empty">${MK.t('loading')}</div>`;
+    const rows = await loadRoads();
+    if (state.view !== 'roads') return;
+    const count = (k) => rows.filter((r) => r.kind === k).length;
+    const iceSt = rows.filter((r) => r.kind === 'weather' && icy(r.props));
+    const top = [...rows.filter((r) => ['closed', 'incident', 'winter'].includes(r.kind)), ...iceSt, ...rows.filter((r) => r.kind === 'works')];
+    const chips = ['closed', 'works', 'planned', 'detour', 'winter', 'incident', 'weather'].filter((k) => count(k))
+      .map((k) => `<span class="rchip" style="--c:${rk2(k).c}">${rk2(k).e} ${MK.t(rk2(k).t)} · ${count(k)}</span>`).join('');
+    pbody.innerHTML = `${backBtn()}<div class="lh"><b>${MK.t('roadsH')}</b></div>
+      <div class="intro">${rows.length ? MK.t('roadsHint') : MK.t('roadsNone')}</div>
+      ${chips ? `<div class="rchips">${chips}</div>` : ''}
+      ${iceSt.length ? `<div class="rwarn" style="margin:0 16px 8px">❄ ${fill('rIcyN', { n: iceSt.length })}</div>` : ''}
+      ${top.slice(0, 40).map((r, i) => `<button class="item" data-road="${i}"><span class="ic" style="background:${rk2(r.kind).c}">${rk2(r.kind).e}</span>
+        <span class="t"><b>${esc(r.title || MK.t(rk2(r.kind).t))}</b><span>${MK.t(rk2(r.kind).t)}${r.kind === 'weather' && r.props && r.props.road_c != null ? ' · ' + temp(r.props.road_c) : ''}</span></span></button>`).join('')}
+      <div class="rsrc" style="padding:10px 16px">${MK.t('rSource')}</div>`;
+    pbody.onclick = (e) => { const b = e.target.closest('[data-road]'); if (b) { e.stopPropagation(); openRoad(top[+b.dataset.road]); } };
+    expand(true);
+  }
+  const roadsBtn = document.getElementById('roadsBtn');
+  if (roadsBtn) {
+    roadsBtn.classList.toggle('on', roadsOn);
+    roadsBtn.addEventListener('click', () => {
+      roadsOn = !roadsOn; store.set('mapRoads', roadsOn ? '1' : '0'); roadsBtn.classList.toggle('on', roadsOn);
+      drawRoads();
+      if (roadsOn) renderRoads(); else if (state.view === 'roads' || state.view === 'road') renderIntro();
+    });
+  }
+  drawRoads();
+
 
   // ------------------------------------------------------------ search
   const q = document.getElementById('q');
@@ -728,6 +844,7 @@
     else if (state.view === 'place' && state.sel) openPlace(state.sel, !state.prev);
     else if (state.view === 'cheap') renderCheap(false);
     else if (state.view === 'areas') renderAreas();
+    else if (state.view === 'roads') renderRoads();
     else if (state.view === 'search') renderSearch();
     else if (state.view === 'suggest') renderSuggest();
     else renderIntro();
