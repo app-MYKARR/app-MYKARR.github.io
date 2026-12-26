@@ -23,7 +23,7 @@
       noCarsSync: 'Ja auto lietotnē jau ir, pārbaudi, vai lietotnē esi pieslēdzies ar šo pašu kontu.',
       viewOnly: 'Šeit vari skatīties un lejupielādēt. Pievienot un labot var MYKARR lietotnē.',
       shared: 'Kopīgs', sharedNote: 'Šo auto ar tevi kopīgoja cits lietotājs.',
-      kmNow: 'Nobraukums', thisMonth: 'Šis mēnesis', thisYear: 'Šis gads', allTime: 'Kopā', perKm: 'Uz 1 km', consumption: 'Vid. patēriņš',
+      kmNow: 'Nobraukums', thisMonth: 'Šis mēnesis', thisYear: 'Šis gads', allTime: 'Kopā', perKm: 'Uz 100 km', fillsYear: 'Uzpildes šogad', cheapest: 'Lētākā stacija', ticketLeft: 'atlikušas {n} d.', ticketLate: 'nokavēts {n} d.', ticketFrom: 'sods no {d}', consumption: 'Vid. patēriņš',
       avgPrice: 'Vid. degvielas cena', kmYear: 'Šogad nobraukts', invested: 'Ieguldīts būvē', ownedSince: 'Pieder kopš {d}', allTimeSub: 'serviss, degviela, sodi',
       chartH: 'Izmaksas pa mēnešiem', chartSub: 'Pēdējie 12 mēneši', fuel: 'Degviela', service: 'Serviss', tickets: 'Sodi', total: 'Kopā',
       showTable: 'Tabula', showChart: 'Grafiks', month: 'Mēnesis', noSpend: 'Pēdējos 12 mēnešos izmaksu nav.',
@@ -50,7 +50,7 @@
       noCarsSync: 'If the app already has cars, check that the app is signed in with this same account.',
       viewOnly: 'Here you can look and download. Adding and editing happens in the MYKARR app.',
       shared: 'Shared', sharedNote: 'Another user shared this car with you.',
-      kmNow: 'Mileage', thisMonth: 'This month', thisYear: 'This year', allTime: 'All time', perKm: 'Per km', consumption: 'Avg. consumption',
+      kmNow: 'Mileage', thisMonth: 'This month', thisYear: 'This year', allTime: 'All time', perKm: 'Per 100 km', fillsYear: 'Fill-ups this year', cheapest: 'Cheapest station', ticketLeft: '{n} days left', ticketLate: '{n} days late', ticketFrom: 'ticket from {d}', consumption: 'Avg. consumption',
       avgPrice: 'Avg. fuel price', kmYear: 'Driven this year', invested: 'Invested in the build', ownedSince: 'Owned since {d}', allTimeSub: 'service, fuel, tickets',
       chartH: 'Costs by month', chartSub: 'Last 12 months', fuel: 'Fuel', service: 'Service', tickets: 'Tickets', total: 'Total',
       showTable: 'Table', showChart: 'Chart', month: 'Month', noSpend: 'No costs in the last 12 months.',
@@ -77,7 +77,7 @@
       noCarsSync: 'Если в приложении авто уже есть, проверь, что там выполнен вход с этим же аккаунтом.',
       viewOnly: 'Здесь можно смотреть и скачивать. Добавлять и изменять — в приложении MYKARR.',
       shared: 'Общий', sharedNote: 'Этим авто с тобой поделился другой пользователь.',
-      kmNow: 'Пробег', thisMonth: 'Этот месяц', thisYear: 'Этот год', allTime: 'Всего', perKm: 'На 1 км', consumption: 'Ср. расход',
+      kmNow: 'Пробег', thisMonth: 'Этот месяц', thisYear: 'Этот год', allTime: 'Всего', perKm: 'На 100 км', fillsYear: 'Заправок в этом году', cheapest: 'Самая дешёвая АЗС', ticketLeft: 'осталось {n} дн.', ticketLate: 'просрочено на {n} дн.', ticketFrom: 'штраф от {d}', consumption: 'Ср. расход',
       avgPrice: 'Ср. цена топлива', kmYear: 'Пройдено в этом году', invested: 'Вложено в тюнинг', ownedSince: 'Владею с {d}', allTimeSub: 'сервис, топливо, штрафы',
       chartH: 'Расходы по месяцам', chartSub: 'Последние 12 месяцев', fuel: 'Топливо', service: 'Сервис', tickets: 'Штрафы', total: 'Всего',
       showTable: 'Таблица', showChart: 'График', month: 'Месяц', noSpend: 'За последние 12 месяцев расходов нет.',
@@ -316,8 +316,8 @@
     app.innerHTML = `
       <div class="gr-top"><h1>${esc(w('title'))}</h1><span class="pf-muted pf-small">👁 ${esc(w('viewOnly'))}</span></div>
       ${G.cars.length > 1 ? `<div class="gr-cars" role="tablist">${G.cars.map((c) => `<button role="tab" aria-selected="${c.id === car.id}" class="${c.id === car.id ? 'on' : ''}" data-car="${esc(c.id)}">
-        <span class="th">${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='🚗'">` : '🚗'}${c.shared ? `<i>👥 ${esc(w('shared'))}</i>` : ''}</span>
-        <b>${esc(carName(c))}</b>${c.plate ? `<small>${esc(c.plate.toUpperCase())}</small>` : ''}</button>`).join('')}</div>` : ''}
+        <span class="th">${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='🚗'">` : '🚗'}</span>
+        <b>${esc(carName(c))}${c.shared ? ' 👥' : ''}</b>${c.plate ? `<small>${esc(c.plate.toUpperCase())}</small>` : '<small>&nbsp;</small>'}</button>`).join('')}</div>` : ''}
       ${carCard(car, D)}
       ${keyCard(D)}
       ${attentionCard(D)}
@@ -342,18 +342,31 @@
   }
 
   // ---- three big numbers, then the rest smaller
+  const remTitle = (r) => { const t = r.title || catLabel(r.category); return /^(octa|kasko|ocpa)$/i.test(t.trim()) ? t.trim().toUpperCase() : t; };
+  const fillsYear = (D) => { const y = new Date().getFullYear(); return D.fuel.filter((f) => new Date(f.date).getFullYear() === y).length; };
+  function cheapest(D) {
+    // the station where this car's litre was cheapest on average (2+ fill-ups there, else any)
+    const by = new Map();
+    for (const f of D.fuel) { const n = (f.station || '').trim(); if (!n || !(f.amount > 0) || !(f.cost > 0)) continue; const x = by.get(n) || { n, c: 0, a: 0, k: 0 }; x.c += f.cost; x.a += f.amount; x.k++; by.set(n, x); }
+    let list = [...by.values()]; if (list.some((x) => x.k >= 2)) list = list.filter((x) => x.k >= 2);
+    if (list.length < 2) return null;
+    const best = list.sort((a, b) => a.c / a.a - b.c / b.a)[0];
+    return best.n + ' · ' + dec(best.c / best.a, 3) + ' ' + w('perUnit', { u: D.electric ? w('kwh') : w('l') });
+  }
   function keyCard(D) {
     const f = D.fstats, unit = D.electric ? w('kwh') : w('l');
     // the attention strip already lists overdue / urgent ones, so this shows the next one after them
     const next = D.remStates.find((x) => x.status !== 'overdue' && x.status !== 'urgent') || D.remStates[0];
     const big = [
       `<div class="gr-big"><span>${esc(w('kmNow'))}</span><b>${num(D.currentKm)}<small> km</small></b>${D.kmYear != null ? `<em>${esc(w('kmYearSub', { km: num(D.kmYear) }))}</em>` : ''}</div>`,
-      `<div class="gr-big"><span>${esc(w('thisMonth'))}</span><b>${esc(eur(D.tot(D.month)))}</b><em>${esc(w('thisYearSub', { v: eur(D.tot(D.year), 0) }))}</em></div>`,
-      next ? `<div class="gr-big next ${next.status}" data-goto="rem"><span>${esc(w('nextDue'))}</span><b class="t">${esc(next.rem.title || catLabel(next.rem.category))}</b><em class="gr-pill ${next.status}">${esc(remSummary(next))}</em></div>`
+      `<div class="gr-big"><span>${esc(w('thisMonth'))}</span><b>${esc(eur(D.tot(D.month), 0))}</b><em>${esc(w('thisYearSub', { v: eur(D.tot(D.year), 0) }))}</em></div>`,
+      next ? `<div class="gr-big next ${next.status}" data-goto="rem"><span>${esc(w('nextDue'))}</span><b class="t">${esc(remTitle(next.rem))}</b><em class="gr-pill ${next.status}">${esc(remSummary(next))}</em></div>`
         : `<div class="gr-big"><span>${esc(w('nextDue'))}</span><b class="t">–</b><em>${esc(w('noNext'))}</em></div>`,
     ];
     const small = [
-      [w('allTime'), eur(D.tot(D.all), 0)], [w('perKm'), D.perKm != null ? eur(D.perKm, 3) : '–'],
+      [w('perKm'), D.perKm != null ? eur(D.perKm * 100, 2) : '–'],
+      fillsYear(D) ? [w('fillsYear'), num(fillsYear(D))] : null,
+      cheapest(D) ? [w('cheapest'), cheapest(D)] : null,
       [w('consumption'), f.cons != null ? (f.est ? '≈ ' : '') + T(D.electric ? 'consumptionKwh' : 'consumptionLiters', { value: dec(f.cons, 1) }) : '–'],
       [w('avgPrice'), f.avg != null ? dec(f.avg, 3) + ' ' + w('perUnit', { u: unit }) : '–'],
       D.invested > 0 ? [w('invested'), eur(D.invested, 0)] : null,
@@ -366,10 +379,12 @@
   function attentionCard(D) {
     const items = [];
     D.remStates.filter((s) => s.status === 'overdue' || s.status === 'urgent').forEach((s) => items.push(
-      `<div class="gr-attn-i ${s.status}" data-goto="rem"><span class="ic">${s.status === 'overdue' ? '⚠' : '!'}</span><b>${esc(s.rem.title || catLabel(s.rem.category))}</b><span>${esc(remSummary(s))}</span></div>`));
+      `<div class="gr-attn-i ${s.status}" data-goto="rem"><span class="ic">${s.status === 'overdue' ? '⚠' : '!'}</span><b>${esc(remTitle(s.rem))}</b><span>${esc(remSummary(s))}</span></div>`));
     D.tickets.filter((t) => t.status === 'unpaid').sort((a, b) => (a.dueDate || 9e15) - (b.dueDate || 9e15)).forEach((t) => {
       const i = D.records.findIndex((r) => r.src === t);
-      items.push(`<div class="gr-attn-i ticket" data-rec="${i}" tabindex="0"><span class="ic">🎫</span><b>${esc(w('unpaid', { a: eur(t.amount) }))}</b><span>${esc([ticketType(t.type), t.dueDate ? w('payBy', { d: dstr(t.dueDate) }) : ''].filter(Boolean).join(' · '))}</span></div>`);
+      const left = t.dueDate ? Math.ceil((t.dueDate - Date.now()) / 864e5) : null;
+      const when = t.dueDate ? w('payBy', { d: dstr(t.dueDate) }) + ' · ' + (left < 0 ? w('ticketLate', { n: -left }) : w('ticketLeft', { n: left })) : w('ticketFrom', { d: dstr(t.date) });
+      items.push(`<div class="gr-attn-i ticket${left != null && left < 0 ? ' late' : ''}" data-rec="${i}" tabindex="0"><span class="ic">🎫</span><b>${esc(w('unpaid', { a: eur(t.amount) }))}</b><span>${esc([ticketType(t.type), when].filter(Boolean).join(' · '))}</span></div>`);
     });
     if (!items.length) return D.reminders.length || D.tickets.length ? `<div class="gr-attn ok"><span class="ic">✓</span>${esc(w('attnOk'))}</div>` : '';
     return `<div class="gr-attn">${items.join('')}</div>`;

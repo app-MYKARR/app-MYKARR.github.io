@@ -1,9 +1,9 @@
 /* MYKARR web garage (garage.html + assets/garage.js). Builds on profile.css. */
 main#app.gr{max-width:1040px}
 /* chart series: palette slots 1–3 (blue, orange, aqua), dark steps on the dark theme */
-.gr{--c1:#338ced;--c2:#e76624;--c3:#00a888}
-html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:#f47230;--c3:#00b894}
-.gr-tip{--c1:#338ced;--c2:#e76624;--c3:#00a888}
+.gr{--c1:#338ced;--c2:#e76624;--c3:#9b6bdf}
+html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:#f47230;--c3:#8a56d6}
+.gr-tip{--c1:#338ced;--c2:#e76624;--c3:#9b6bdf}
 .gr-hero{font-size:44px;line-height:1;margin-bottom:10px}
 .gr-empty{text-align:center;padding:40px 24px}
 .gr-empty p{max-width:520px;margin:0 auto 12px}
@@ -12,20 +12,21 @@ html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:
 /* car switcher: photo cards */
 .gr-cars{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px;margin-bottom:16px;scrollbar-width:none}
 .gr-cars::-webkit-scrollbar{display:none}
-.gr-cars button{flex:none;width:168px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;padding:0 0 10px;border-radius:16px;cursor:pointer;overflow:hidden;text-align:left;transition:border-color .15s,transform .15s}
+.gr-cars button{flex:none;display:grid;grid-template-columns:72px auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;border:2px solid var(--line);background:var(--card);color:var(--fg);font:inherit;padding:6px 16px 6px 6px;border-radius:16px;cursor:pointer;overflow:hidden;text-align:left;transition:border-color .15s,transform .15s}
 .gr-cars button:hover{border-color:var(--accent);transform:translateY(-2px)}
 .gr-cars button.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
-.gr-cars .th{position:relative;width:100%;height:96px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:6px}
+.gr-cars .th{grid-row:1/3;position:relative;width:72px;height:50px;border-radius:11px;overflow:hidden;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:24px}
 .gr-cars .th img{width:100%;height:100%;object-fit:cover;display:block}
 .gr-cars .th i{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.65);color:#fff;border-radius:7px;padding:2px 7px}
-.gr-cars b{font-size:15px;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.gr-cars small{font-size:12px;color:var(--muted);padding:0 12px;letter-spacing:.06em;font-weight:700}
+.gr-cars b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;align-self:end}
+.gr-cars small{font-size:12px;color:var(--muted);letter-spacing:.06em;font-weight:700;align-self:start}
 /* car hero: the photo is the header; name, plate and km over a dark fade */
 .gr-hero{position:relative}
-.gr-photo{position:relative;width:100%;height:380px;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:72px;overflow:hidden}
+.gr-photo{position:relative;width:100%;height:250px;background:var(--card2);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:72px;overflow:hidden}
 .gr-hero.nophoto .gr-photo{height:200px;background:radial-gradient(circle at 50% 30%,var(--glow),transparent 70%),var(--card2)}
 .gr-photo .bg{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(24px) brightness(.5);transform:scale(1.05)}
-.gr-photo .fg{position:relative;max-width:100%;height:100%;object-fit:contain;display:block;box-shadow:0 0 50px rgba(0,0,0,.5)}
+.gr-photo .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
+.gr-photo .bg{display:none}
 .gr-over{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:70px 24px 20px;background:linear-gradient(to top,rgba(5,7,10,.92),rgba(5,7,10,.6) 55%,transparent);color:#fff}
 .gr-over h2{margin:0;font-size:30px;line-height:1.15;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .gr-sub{font-size:16px;color:rgba(255,255,255,.82);margin-top:2px}
@@ -34,7 +35,7 @@ html[data-theme="light"] .gr,html[data-theme="light"] .gr-tip{--c1:#257de0;--c2:
 .gr-chip{display:inline-block;vertical-align:middle;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
 .gr-plate{display:inline-flex;align-items:stretch;background:#fff;color:#111;border:2px solid #111;border-radius:6px;font-weight:800;font-size:20px;letter-spacing:.08em;overflow:hidden;padding-right:10px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .gr-plate b{background:#0b3fa8;color:#fff;font-size:11px;display:flex;align-items:flex-end;padding:0 5px 3px;letter-spacing:0;margin-right:9px}
-@media (max-width:640px){.gr-photo{height:280px}.gr-over{flex-direction:column;align-items:flex-start;padding:60px 16px 16px;gap:10px}.gr-over h2{font-size:24px}.gr-plate{font-size:17px}.gr-cars button{width:140px}.gr-cars .th{height:80px}}
+@media (max-width:640px){.gr-photo{height:220px}.gr-over{flex-direction:column;align-items:flex-start;padding:60px 16px 16px;gap:10px}.gr-over h2{font-size:24px}.gr-plate{font-size:17px}}
 /* key numbers */
 .gr-bigs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}
 .gr-big{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
