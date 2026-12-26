@@ -1054,11 +1054,21 @@
     rg.addColorStop(0, rgba(t.g2, 0.15)); rg.addColorStop(1, rgba(t.g2, 0)); g.fillStyle = rg; g.fillRect(0, 0, W, H);
     if (t.deco) { g.save(); DECO[t.deco](g, W, H, t, seeded(W + H + t.deco.length * 97)); g.restore(); }
   }
+  // MYKARR wordmark in the middle (with the greeting above it)
+  function drawWordmark(g, W, y, size, acc) {
+    const F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+    g.save(); g.font = `800 ${size}px ${F}`; g.letterSpacing = '7px'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const a = g.measureText('MY').width, b = g.measureText('KARR').width, x = (W - a - b) / 2;
+    g.fillStyle = '#fff'; g.fillText('MY', x, y); g.fillStyle = acc; g.fillText('KARR', x + a, y); g.restore();
+  }
+  let postTitle = '';   // the big title on the picture ('' = the default for the type and language)
+  const defaultTitle = (type) => type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
+    : type === 'drop' ? DT[postLang].title : PT[postLang].title;
   function paintGreet(g) {
     const t = TH(); if (!t.greet || !postGreet) return;
     const F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', txt = t.greet[postLang];
     g.save(); g.font = `700 30px ${F}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.letterSpacing = '0px';
-    const w = g.measureText(txt).width + 48, x = 80, y = 26;
+    const w = g.measureText(txt).width + 48, x = (g.canvas.width - w) / 2, y = 26;
     g.fillStyle = rgba(t.g1, 0.85); g.beginPath(); g.roundRect(x, y, w, 52, 26); g.fill();
     g.fillStyle = '#fff'; g.fillText(txt, x + 24, y + 27); g.restore();
   }
@@ -1195,11 +1205,9 @@
     // wordmark + title
     const pad = 90;
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-    g.font = `800 50px ${F}`; g.letterSpacing = '7px';
-    g.fillStyle = '#fff'; g.fillText('MY', pad, 150); const myW = g.measureText('MY').width;
-    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 150); g.letterSpacing = '0px';
+    drawWordmark(g, W, 150, 50, ACC); g.textAlign = 'left';
     g.fillStyle = '#fff'; g.font = `800 ${postSize === 'story' ? 88 : 76}px ${F}`;
-    g.fillText({ lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang], pad, postSize === 'story' ? 300 : 260);
+    g.fillText(postTitle || defaultTitle('numbers'), pad, postSize === 'story' ? 300 : 260);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 32px ${F}`;
     const span = numSpan(data, postLang);
     g.fillText({ lv: 'Latvijas autovadītāji kopā · ', ru: 'Водители Латвии вместе · ', en: 'Drivers in Latvia, together · ' }[postLang] + span, pad, postSize === 'story' ? 360 : 312);
@@ -1229,8 +1237,6 @@
     // footer
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 34px ${F}`;
     g.fillText('app-mykarr.github.io', pad, H - 80);
-    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 34px ${F}`;
-    g.fillText({ lv: 'Pievienojies →', ru: 'Присоединяйся →', en: 'Join us →' }[postLang], W - pad, H - 80);
   }
 
   // ================================================================ 📣 POSTS
@@ -1278,12 +1284,13 @@
         <div id="ptLook"></div>
         <label>Language</label><div class="chips" id="ptLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
         <label>Size</label><div class="chips" id="ptSize">${SIZES}</div>
+        <label>Title on the picture <small class="muted">(empty = the usual one)</small></label><input id="ptTitle" maxlength="28" style="width:100%">
         <div class="row" style="margin-top:16px"><button class="btn1" id="ptDl">⬇ Download PNG</button></div>
-        <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="ptCap" rows="8" style="width:100%"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="ptCopy">Copy caption</button></div></div>
+        <label style="margin-top:18px">Post text <small class="muted">(paste it with the picture; it isn't printed on it. Your edits are kept when you change the look or size)</small></label><textarea id="ptCap" rows="8" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="ptCopy">Copy text</button><button class="btn2 btnsm" id="ptCapReset" style="display:none">↺ Suggested text</button></div></div>
         <canvas id="ptCanvas" class="sc-canvas"></canvas></div></div>
       <div id="ptMore"></div>`;
-    $('ptType').onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.k !== postType) { postType = b.dataset.k; loaders.posts(); } };
+    $('ptType').onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.k !== postType) { postType = b.dataset.k; postTitle = ''; loaders.posts(); } };
     let pic = null;   // { extra, bind(redraw), draw(canvas), caption(), file() }
     const redraw = () => {
       $('ptPic').style.display = pic ? '' : 'none';
@@ -1293,22 +1300,35 @@
       const det = $('ptLook').querySelector('details'), open = det ? det.open : !['auto', 'classic'].includes(postTheme);
       $('ptLook').innerHTML = themeOptions();
       if (open) $('ptLook').querySelector('details').open = true;
+      $('ptTitle').placeholder = defaultTitle(postType);
+      if (document.activeElement !== $('ptTitle')) $('ptTitle').value = postTitle;
       pic.draw($('ptCanvas'));
       paintGreet($('ptCanvas').getContext('2d'));
-      const greet = TH().greet && postGreet ? TH().greet[postLang] + '\n\n' : '';
-      $('ptCap').value = greet + pic.caption();
+      if (!capEdited) {
+        const greet = TH().greet && postGreet ? TH().greet[postLang] + '\n\n' : '';
+        $('ptCap').value = greet + pic.caption();
+      }
+      $('ptCapReset').style.display = capEdited ? '' : 'none';
     };
-    const setPic = (p) => { pic = p; $('ptExtra').innerHTML = (p && p.extra) || ''; if (p && p.bind) p.bind(redraw); redraw(); };
+    let capEdited = false;   // the person changed the post text: keep it until the data or language changes
+    const setPic = (p) => { pic = p; capEdited = false; $('ptExtra').innerHTML = (p && p.extra) || ''; if (p && p.bind) p.bind(redraw); redraw(); };
+    $('ptCap').oninput = () => { capEdited = true; $('ptCapReset').style.display = ''; };
+    $('ptCapReset').onclick = () => { capEdited = false; redraw(); };
+    $('ptTitle').oninput = (e) => { postTitle = e.target.value.trim(); redraw(); };
     $('ptLook').onclick = (e) => {
       const b = e.target.closest('button[data-th]'); if (!b) return;
       postTheme = b.dataset.th; try { localStorage.setItem('mk_post_theme', postTheme); } catch (x) {}
       redraw();
     };
     $('ptLook').onchange = (e) => { if (e.target.id === 'ptGreet') { postGreet = e.target.checked; redraw(); } };
-    $('ptLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; redraw(); } };
+    $('ptLang').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b || b.dataset.l === postLang) return;
+      if (capEdited && !confirm('Switch language? Your edited post text will be replaced with the text in the new language.')) return;
+      postLang = b.dataset.l; capEdited = false; postTitle = ''; redraw();
+    };
     $('ptSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; redraw(); } };
     $('ptDl').onclick = () => { if (!pic) return; const a = document.createElement('a'); a.download = pic.file() + '-' + postLang + '-' + postSize + '.png'; a.href = $('ptCanvas').toDataURL('image/png'); a.click(); };
-    $('ptCopy').onclick = async () => { try { await navigator.clipboard.writeText($('ptCap').value); toast('Caption copied'); } catch (e) { $('ptCap').select(); toast('Press Ctrl + C'); } };
+    $('ptCopy').onclick = async () => { try { await navigator.clipboard.writeText($('ptCap').value); toast('Text copied'); } catch (e) { $('ptCap').select(); toast('Press Ctrl + C'); } };
     linksSection($('ptMore'));
     const box = $('ptData'); loading(box);
     let nm;
@@ -1489,9 +1509,7 @@
     let rg = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.75);
     rg.addColorStop(0, 'rgba(74,222,128,.18)'); rg.addColorStop(1, 'rgba(74,222,128,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
     const pad = 80, story = postSize === 'story', cx = W / 2;
-    g.textAlign = 'left'; g.font = `800 46px ${F}`; g.letterSpacing = '7px';
-    g.fillStyle = '#fff'; g.fillText('MY', pad, 130); const myW = g.measureText('MY').width;
-    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 130); g.letterSpacing = '0px';
+    drawWordmark(g, W, 130, 46, ACC); g.textAlign = 'left';
     // grade badge top right
     const lab = PT[postLang].g[r.grade]; g.font = `800 44px ${F}`; const bw = Math.max(110, g.measureText(lab).width + 50);
     g.fillStyle = MK.gradeColor(r.grade); g.beginPath(); g.roundRect(W - pad - bw, 78, bw, 74, 18); g.fill();
@@ -1499,7 +1517,7 @@
     // middle block
     const mid = H * (story ? 0.44 : 0.47);
     g.fillStyle = GREEN; g.font = `800 ${story ? 84 : 70}px ${F}`;
-    g.fillText(t.title, cx, mid - (story ? 330 : 270));
+    g.fillText(postTitle || t.title, cx, mid - (story ? 330 : 270));
     g.fillStyle = '#fff'; g.font = `800 ${story ? 62 : 54}px ${F}`;
     let name = brand; while (g.measureText(name).width > W - pad * 2 && name.length > 4) name = name.slice(0, -2);
     g.fillText(name, cx, mid - (story ? 220 : 175));
@@ -1531,8 +1549,6 @@
     g.fillText(t.foot, pad, H - (story ? 150 : 110));
     g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
     g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
-    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 32px ${F}`;
-    g.fillText(t.cta, W - pad, H - (story ? 96 : 62));
   }
 
   // ---- 🔗 link maker + post templates (no server part: ?ref= is counted by track_visit and join_testers)
@@ -1660,11 +1676,9 @@
     paintBg(g, W, H);
     const pad = 80, story = postSize === 'story';
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.font = `800 46px ${F}`; g.letterSpacing = '7px';
-    g.fillStyle = '#fff'; g.fillText('MY', pad, 130); const myW = g.measureText('MY').width;
-    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 130); g.letterSpacing = '0px';
+    drawWordmark(g, W, 130, 46, ACC); g.textAlign = 'left';
     g.fillStyle = '#fff'; g.font = `800 ${story ? 86 : 72}px ${F}`;
-    g.fillText(t.title, pad, story ? 290 : 240);
+    g.fillText(postTitle || t.title, pad, story ? 290 : 240);
     g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `600 36px ${F}`;
     g.fillText(ptRange(w.week, w.week_end, postLang) + (postWeek === 'this' ? ' · ' + ({ lv: 'līdz šim', ru: 'пока', en: 'so far' }[postLang]) : ''), pad, story ? 350 : 298);
     // rows
@@ -1717,8 +1731,6 @@
     g.fillText(t.foot, pad, H - (story ? 150 : 110));
     g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
     g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
-    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 32px ${F}`;
-    g.fillText(t.cta, W - pad, H - (story ? 96 : 62));
   }
 
   // ------------------------------------------------------------------ start
