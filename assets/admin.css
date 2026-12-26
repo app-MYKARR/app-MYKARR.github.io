@@ -141,3 +141,4 @@ td.ch{font-variant-numeric:tabular-nums}td.ch small{color:var(--muted)}
 .lm-qr{width:180px;height:180px;border-radius:10px;image-rendering:pixelated}
 #tab-posts textarea,#tab-posts input{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.45}
 #tab-posts textarea:focus,#tab-posts input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pt-sel td{background:rgba(13,216,191,.08)}

@@ -829,12 +829,12 @@
     const el = $('tab-cardata');
     el.innerHTML = `<div class="row"><div class="seg" id="cdDays">${[30, 90, 365, 0].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d === 0 ? 'All time' : d + ' days'}</button>`).join('')}</div>
       <label class="cd-sw"><input type="checkbox" id="cdMine" ${incMine ? 'checked' : ''}> Include my accounts</label>
-      <span class="grow"></span><button class="btn1 btnsm" id="cdCard">📸 Social card</button></div>
+      <span class="grow"></span><button class="btn1 btnsm" id="cdCard">📣 Make a post with these numbers</button></div>
       <p class="muted" style="margin:-4px 0 12px;font-size:14px">Everyone's garages added up; every number follows the day buttons. test@mykarr.com is always left out.
       ${incMine ? 'Your own cars and records are counted.' : '<b>Without your accounts</b>: how other people use the app.'}</p><div id="cdBody"></div>`;
     $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
     $('cdMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} loaders.cardata(); };
-    $('cdCard').onclick = () => lastCar ? socialCard(lastCar) : toast('Still loading…');
+    $('cdCard').onclick = () => { postType = 'numbers'; loaded.delete('posts'); openTab('posts'); };
     const body = $('cdBody'); loading(body);
     let s, nm;
     try { [s, nm] = await Promise.all([rpc('admin_app_stats', { p_days: carDays, p_include_mine: incMine }), loadNames()]); }
@@ -962,17 +962,17 @@
 
   // ---- 📸 social card: a PNG with the big numbers, rounded down so they never overstate
   const SC = {
-    km: { v: (s) => s.totals.km, en: 'km driven', lv: 'nobraukti km' },
-    eur: { v: (s) => s.totals.eur, en: 'car costs logged', lv: 'auto izdevumi uzskaitē', pre: '€' },
-    fill_ups: { v: (s) => s.totals.fill_ups, en: 'fill-ups logged', lv: 'reģistrētas uzpildes' },
-    litres: { v: (s) => s.totals.litres, en: 'litres of fuel', lv: 'litri degvielas' },
-    cars: { v: (s) => s.all_time ? s.totals.cars_now : s.totals.cars, en: 'cars in garages', lv: 'auto garāžās', en_p: 'new cars in garages', lv_p: 'jauni auto garāžās' },
-    services: { v: (s) => s.totals.services, en: 'services logged', lv: 'reģistrētas apkopes' },
-    prices: { v: (s) => s.totals.price_reports + s.totals.confirmations, en: 'fuel prices shared', lv: 'kopīgotas degvielas cenas' },
-    places: { v: (s, p) => p, en: 'places on the map', lv: 'vietas kartē' },
-    ratings: { v: (s) => s.totals.ratings, en: 'places rated', lv: 'novērtētas vietas' },
+    km: { v: (s) => s.totals.km, en: 'km driven', lv: 'nobraukti km', ru: 'км проехано' },
+    eur: { v: (s) => s.totals.eur, en: 'car costs logged', lv: 'auto izdevumi uzskaitē', ru: 'расходов на авто учтено', pre: '€' },
+    fill_ups: { v: (s) => s.totals.fill_ups, en: 'fill-ups logged', lv: 'reģistrētas uzpildes', ru: 'заправок записано' },
+    litres: { v: (s) => s.totals.litres, en: 'litres of fuel', lv: 'litri degvielas', ru: 'литров топлива' },
+    cars: { v: (s) => s.all_time ? s.totals.cars_now : s.totals.cars, en: 'cars in garages', lv: 'auto garāžās', ru: 'авто в гаражах', en_p: 'new cars in garages', lv_p: 'jauni auto garāžās', ru_p: 'новых авто в гаражах' },
+    services: { v: (s) => s.totals.services, en: 'services logged', lv: 'reģistrētas apkopes', ru: 'обслуживаний записано' },
+    prices: { v: (s) => s.totals.price_reports + s.totals.confirmations, en: 'fuel prices shared', lv: 'kopīgotas degvielas cenas', ru: 'цен на топливо отправлено' },
+    places: { v: (s, p) => p, en: 'places on the map', lv: 'vietas kartē', ru: 'мест на карте' },
+    ratings: { v: (s) => s.totals.ratings, en: 'places rated', lv: 'novērtētas vietas', ru: 'мест оценено' },
   };
-  let scPick = ['km', 'eur', 'fill_ups', 'cars'], scLang = 'lv', scSize = 'square';
+  let scPick = ['km', 'eur', 'fill_ups', 'cars'];
   const roundDown = (n) => {
     n = Math.floor(n || 0);
     const step = n < 100 ? 1 : n < 1000 ? 10 : n < 10000 ? 100 : 1000;
@@ -981,41 +981,17 @@
   };
   const scText = (key, s, places, lang) => {
     const d = SC[key], { r, plus } = roundDown(d.v(s, places));
-    const num = new Intl.NumberFormat(lang === 'lv' ? 'lv-LV' : 'en-GB').format(r);
+    const num = new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[lang] || 'en-GB').format(r);
     return { num: (d.pre || '') + num + (plus ? '+' : ''), label: (!s.all_time && d[lang + '_p']) || d[lang] };
   };
-  function socialCard(data) {
-    openModal(`<h2 style="margin:0 0 4px">📸 Social card</h2>
-      <p class="muted" style="margin:0 0 10px;font-size:14px">Numbers follow the day buttons (now: ${carDays === 0 ? 'all time' : carDays === 365 ? 'last year' : 'last ' + carDays + ' days'}) and are rounded down (38 412 → 38 000+). ${incMine ? 'Your own data is included.' : 'Your own data is left out (switch on the page).'}</p>
-      <div class="sc-wrap"><div class="f"><label>Numbers (pick 2–4)</label><div class="chips" id="scNums">${Object.keys(SC).map((k) => { const t = scText(k, data.s, data.places, 'en'); return `<button data-k="${k}" class="${scPick.includes(k) ? 'on' : ''}">${t.num} ${t.label}</button>`; }).join('')}</div>
-        <label>Language</label><div class="chips" id="scLang"><button data-l="lv">LV</button><button data-l="en">EN</button></div>
-        <label>Size</label><div class="chips" id="scSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
-        <div class="row" style="margin-top:16px"><button class="btn1" id="scDl">⬇ Download PNG</button><button class="btn2" id="scClose">Close</button></div></div>
-        <canvas id="scCanvas" class="sc-canvas"></canvas></div>`);
-    const draw = () => {
-      document.querySelectorAll('#scNums button').forEach((b) => b.classList.toggle('on', scPick.includes(b.dataset.k)));
-      document.querySelectorAll('#scLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === scLang));
-      document.querySelectorAll('#scSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === scSize));
-      drawCard($('scCanvas'), data);
-    };
-    $('scNums').onclick = (e) => {
-      const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
-      if (scPick.includes(k)) { if (scPick.length > 2) scPick = scPick.filter((x) => x !== k); else toast('Keep at least 2'); }
-      else if (scPick.length < 4) scPick.push(k); else toast('4 at most: untick one first');
-      draw();
-    };
-    $('scLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { scLang = b.dataset.l; draw(); } };
-    $('scSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { scSize = b.dataset.z; draw(); } };
-    $('scClose').onclick = closeModal;
-    $('scDl').onclick = () => {
-      const a = document.createElement('a');
-      a.download = 'mykarr-' + scLang + '-' + scSize + '-' + new Date().toISOString().slice(0, 10) + '.png';
-      a.href = $('scCanvas').toDataURL('image/png'); a.click();
-    };
-    draw();
-  }
+  // the period in words, for the numbers picture and its caption
+  const numSpan = (data, l) => {
+    if (data.s.all_time) return new Date().toLocaleDateString({ lv: 'lv-LV', ru: 'ru-RU' }[l] || 'en-GB', { month: 'long', year: 'numeric' });
+    const d = carDays;
+    return { lv: d === 365 ? 'pēdējā gadā' : 'pēdējās ' + d + ' dienās', ru: d === 365 ? 'за последний год' : 'за последние ' + d + ' дней', en: d === 365 ? 'in the last year' : 'in the last ' + d + ' days' }[l];
+  };
   function drawCard(cv, data) {
-    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[scSize];
+    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', NEEDLE = '#ff5722';
     // background: dark with a soft teal glow
@@ -1038,17 +1014,15 @@
     g.font = `800 50px ${F}`; g.letterSpacing = '7px';
     g.fillStyle = '#fff'; g.fillText('MY', pad, 150); const myW = g.measureText('MY').width;
     g.fillStyle = ACC; g.fillText('KARR', pad + myW, 150); g.letterSpacing = '0px';
-    g.fillStyle = '#fff'; g.font = `800 ${scSize === 'story' ? 88 : 76}px ${F}`;
-    g.fillText(scLang === 'lv' ? 'skaitļos' : 'in numbers', pad, scSize === 'story' ? 300 : 260);
+    g.fillStyle = '#fff'; g.font = `800 ${postSize === 'story' ? 88 : 76}px ${F}`;
+    g.fillText({ lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang], pad, postSize === 'story' ? 300 : 260);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 32px ${F}`;
-    const month = new Date().toLocaleDateString(scLang === 'lv' ? 'lv-LV' : 'en-GB', { month: 'long', year: 'numeric' });
-    const span = data.s.all_time ? month
-      : scLang === 'lv' ? (carDays === 365 ? 'pēdējā gadā' : 'pēdējās ' + carDays + ' dienās') : (carDays === 365 ? 'in the last year' : 'in the last ' + carDays + ' days');
-    g.fillText((scLang === 'lv' ? 'Latvijas autovadītāji kopā · ' : 'Drivers in Latvia, together · ') + span, pad, scSize === 'story' ? 360 : 312);
+    const span = numSpan(data, postLang);
+    g.fillText({ lv: 'Latvijas autovadītāji kopā · ', ru: 'Водители Латвии вместе · ', en: 'Drivers in Latvia, together · ' }[postLang] + span, pad, postSize === 'story' ? 360 : 312);
     // the numbers
-    const items = scPick.map((k) => scText(k, data.s, data.places, scLang));
-    const top = scSize === 'story' ? 470 : 380, bottom = H - 170;
-    const grid = scSize === 'square' && items.length === 4;
+    const items = scPick.map((k) => scText(k, data.s, data.places, postLang));
+    const top = postSize === 'story' ? 470 : 380, bottom = H - 170;
+    const grid = postSize === 'square' && items.length === 4;
     const cols = grid ? 2 : 1, rows = Math.ceil(items.length / cols);
     const cw = (W - pad * 2 - (cols - 1) * 30) / cols;
     const ch = Math.min((bottom - top - (rows - 1) * 26) / rows, grid ? 999 : 300);
@@ -1072,7 +1046,7 @@
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 34px ${F}`;
     g.fillText('app-mykarr.github.io', pad, H - 80);
     g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 34px ${F}`;
-    g.fillText(scLang === 'lv' ? 'Pievienojies →' : 'Join us →', W - pad, H - 80);
+    g.fillText({ lv: 'Pievienojies →', ru: 'Присоединяйся →', en: 'Join us →' }[postLang], W - pad, H - 80);
   }
 
   // ================================================================ 📣 POSTS
@@ -1105,19 +1079,60 @@
   const cents = (a, b) => (a != null && b != null ? Math.round((a - b) * 1000) / 10 : null);
   const eur = (v, l) => (v == null ? '—' : Number(v).toFixed(3).replace('.', l === 'en' ? '.' : ','));
 
+  // One picture maker for every kind of post: pick the kind, pick the data, then download + copy.
+  let postType = 'week';
+  const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['numbers', '🚗 App numbers']];
+  const SIZES = '<button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button>';
   loaders.posts = async function () {
     const el = $('tab-posts');
-    el.innerHTML = `<h2 class="sec-h" style="margin-top:0">⛽ Weekly fuel prices</h2>
-      <p class="muted" style="margin:-4px 0 12px;font-size:14px">A picture and a caption to post every Monday. Only confirmed prices count (drivers who agree, a 👍, trusted scouts, the chains' own prices), never guesses.</p>
-      <div class="row" style="margin-bottom:12px"><div class="seg" id="pwWeek"><button data-w="last">Last week</button><button data-w="this">This week so far</button></div></div>
-      <div id="pwBody"></div>`;
-    $('pwWeek').onclick = (e) => { const b = e.target.closest('button'); if (b) { postWeek = b.dataset.w; loaders.posts(); } };
+    el.innerHTML = `<h2 class="sec-h" style="margin-top:0">📸 Make a post</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Pick what the post is about and the data, then download the picture and copy the caption. Every caption has its own <code>?ref=</code> link, so Stats shows what each post brought.</p>
+      <div class="row" style="margin-bottom:14px"><div class="seg" id="ptType">${PTYPES.map(([k, t]) => `<button data-k="${k}" class="${k === postType ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      <div id="ptData"></div>
+      <div class="card" id="ptPic" style="margin-top:14px;display:none"><h3>Picture and caption</h3><div class="sc-wrap"><div class="f">
+        <div id="ptExtra"></div>
+        <label>Language</label><div class="chips" id="ptLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+        <label>Size</label><div class="chips" id="ptSize">${SIZES}</div>
+        <div class="row" style="margin-top:16px"><button class="btn1" id="ptDl">⬇ Download PNG</button></div>
+        <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="ptCap" rows="8" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="ptCopy">Copy caption</button></div></div>
+        <canvas id="ptCanvas" class="sc-canvas"></canvas></div></div>
+      <div id="ptMore"></div>`;
+    $('ptType').onclick = (e) => { const b = e.target.closest('button'); if (b && b.dataset.k !== postType) { postType = b.dataset.k; loaders.posts(); } };
+    let pic = null;   // { extra, bind(redraw), draw(canvas), caption(), file() }
+    const redraw = () => {
+      $('ptPic').style.display = pic ? '' : 'none';
+      if (!pic) return;
+      document.querySelectorAll('#ptLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
+      document.querySelectorAll('#ptSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
+      pic.draw($('ptCanvas'));
+      $('ptCap').value = pic.caption();
+    };
+    const setPic = (p) => { pic = p; $('ptExtra').innerHTML = (p && p.extra) || ''; if (p && p.bind) p.bind(redraw); redraw(); };
+    $('ptLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; redraw(); } };
+    $('ptSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; redraw(); } };
+    $('ptDl').onclick = () => { if (!pic) return; const a = document.createElement('a'); a.download = pic.file() + '-' + postLang + '-' + postSize + '.png'; a.href = $('ptCanvas').toDataURL('image/png'); a.click(); };
+    $('ptCopy').onclick = async () => { try { await navigator.clipboard.writeText($('ptCap').value); toast('Caption copied'); } catch (e) { $('ptCap').select(); toast('Press Ctrl + C'); } };
+    linksSection($('ptMore'));
+    const box = $('ptData'); loading(box);
+    let nm;
+    try { nm = await loadNames(); } catch (e) { failed(box, e); return; }
+    if (postType === 'week') weekData(box, nm, setPic);
+    else if (postType === 'drop') dropData(box, nm, setPic);
+    else numbersData(box, nm, setPic);
+  };
+
+  // ---- ⛽ weekly prices (admin_fuel_week)
+  async function weekData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Post every Monday. Only confirmed prices count (drivers who agree, a 👍, trusted scouts, the chains' own prices), never guesses.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pwWeek"><button data-w="last">Last week</button><button data-w="this">This week so far</button></div></div><div id="pwBody"></div>`;
     document.querySelectorAll('#pwWeek button').forEach((b) => b.classList.toggle('on', b.dataset.w === postWeek));
+    $('pwWeek').onclick = (e) => { const b = e.target.closest('button'); if (b) { postWeek = b.dataset.w; setPic(null); weekData(box, nm, setPic); } };
     const body = $('pwBody'); loading(body);
-    const today = new Date(); const d = new Date(today); if (postWeek === 'last') d.setDate(d.getDate() - 7);
+    const d = new Date(); if (postWeek === 'last') d.setDate(d.getDate() - 7);
     const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    let w, nm;
-    try { [w, nm] = await Promise.all([rpc('admin_fuel_week', { p_week: iso }), loadNames()]); }
+    let w;
+    try { w = await rpc('admin_fuel_week', { p_week: iso }); }
     catch (e) {
       if (String(e.message || e).includes('admin_fuel_week')) body.innerHTML = '<div class="none">Run <b>supabase/price_history.sql</b> in Supabase → SQL Editor first.</div>';
       else failed(body, e);
@@ -1132,75 +1147,55 @@
         <td class="r">${g.stations}</td><td class="r">${g.prices}</td></tr>`;
     }).join('');
     body.innerHTML = `<div class="card"><h3>${day(w.week)} – ${day(w.week_end)}</h3>${w.grades.length ? `<table class="mini"><thead><tr><th>Grade</th><th class="r">Week ⌀</th><th class="r">Week before ⌀</th><th class="r">Change</th><th class="r">Lowest</th><th>Lowest at</th><th class="r">Stations</th><th class="r">Prices</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="none" style="padding:14px">No confirmed prices that week.</div>'}
-        <p class="muted" style="font-size:13px;margin:10px 0 0">Week ⌀ = the average of each day's average across stations. A few stations or prices = treat it as a rough number.</p></div>
-      ${w.grades.length ? `<div class="card" style="margin-top:14px"><h3>Picture</h3><div class="sc-wrap"><div class="f">
-        <label>Grades (1–4)</label><div class="chips" id="pwGr">${['95', '98', 'diesel', 'diesel_plus', 'lpg'].map((g) => `<button data-g="${g}" ${have.has(g) ? '' : 'disabled title="No prices that week"'}>${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)}</button>`).join('')}</div>
-        <label>Language</label><div class="chips" id="pwLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
-        <label>Size</label><div class="chips" id="pwSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
-        <div class="row" style="margin-top:16px"><button class="btn1" id="pwDl">⬇ Download PNG</button></div>
-        <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="pwCap" rows="8" style="width:100%"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pwCopy">Copy caption</button></div></div>
-        <canvas id="pwCanvas" class="sc-canvas"></canvas></div></div>` : ''}`;
-    dropsSection(el, nm).then(() => linksSection(el));
-    if (!w.grades.length) return;
+      <p class="muted" style="font-size:13px;margin:10px 0 0">Week ⌀ = the average of each day's average across stations. A few stations or prices = treat it as a rough number.</p></div>`;
+    if (!w.grades.length) { setPic(null); return; }
     postGrades = postGrades.filter((g) => have.has(g)); if (!postGrades.length) postGrades = [...have].slice(0, 3);
-    const items = () => postGrades.map((g) => w.grades.find((x) => x.grade === g)).filter(Boolean)
-      .sort((a, b) => ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'].indexOf(a.grade) - ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'].indexOf(b.grade));
-    const caption = () => {
-      const t = PT[postLang], link = 'app-mykarr.github.io/map?ref=week' + w.week.slice(5).replace('-', '');
-      const lines = items().map((g) => {
-        const c = cents(g.avg, g.prev_avg);
-        const cc = String(Math.abs(c)).replace('.', postLang === 'en' ? '.' : ',');
-        const ch = c == null ? '' : c === 0 ? ` (${t.same})` : ` (${c < 0 ? '↓ ' : '↑ '}${cc} c)`;
-        const low = g.cheapest ? ` · ${t.low} ${eur(g.min, postLang)} €${shortStation(nm, g.cheapest.station) ? ' — ' + shortStation(nm, g.cheapest.station) : ''}` : '';
-        return `⛽ ${t.g[g.grade]}: ${t.avg} ${eur(g.avg, postLang)} €${ch}${low}`;
-      });
-      const head = { lv: `Degvielas cenas Latvijā, ${ptRange(w.week, w.week_end, 'lv')}:`, ru: `Цены на топливо в Латвии, ${ptRange(w.week, w.week_end, 'ru')}:`, en: `Fuel prices in Latvia, ${ptRange(w.week, w.week_end, 'en')}:` }[postLang];
-      const tail = { lv: `Cenas ziņo un apstiprina autovadītāji MYKARR lietotnē. Skaties, kur šodien lētāk:\n${link}`,
-        ru: `Цены сообщают и подтверждают водители в приложении MYKARR. Где дешевле сегодня:\n${link}`,
-        en: `Prices are reported and confirmed by drivers in the MYKARR app. See where it's cheapest today:\n${link}` }[postLang];
-      return head + '\n\n' + lines.join('\n') + '\n\n' + tail;
-    };
-    const draw = () => {
-      document.querySelectorAll('#pwGr button').forEach((b) => b.classList.toggle('on', postGrades.includes(b.dataset.g)));
-      document.querySelectorAll('#pwLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
-      document.querySelectorAll('#pwSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
-      drawWeekCard($('pwCanvas'), w, items(), nm);
-      $('pwCap').value = caption();
-    };
-    $('pwGr').onclick = (e) => {
-      const b = e.target.closest('button'); if (!b || b.disabled) return; const g = b.dataset.g;
-      if (postGrades.includes(g)) { if (postGrades.length > 1) postGrades = postGrades.filter((x) => x !== g); }
-      else if (postGrades.length < 4) postGrades.push(g); else toast('4 at most');
-      draw();
-    };
-    $('pwLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; draw(); } };
-    $('pwSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; draw(); } };
-    $('pwDl').onclick = () => {
-      const a = document.createElement('a');
-      a.download = 'mykarr-prices-' + w.week + '-' + postLang + '-' + postSize + '.png';
-      a.href = $('pwCanvas').toDataURL('image/png'); a.click();
-    };
-    $('pwCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pwCap').value); toast('Caption copied'); } catch (e) { $('pwCap').select(); toast('Press Ctrl + C'); } };
-    draw();
-  };
+    const ORDER = ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'];
+    const items = () => postGrades.map((g) => w.grades.find((x) => x.grade === g)).filter(Boolean).sort((a, b) => ORDER.indexOf(a.grade) - ORDER.indexOf(b.grade));
+    setPic({
+      extra: `<label>Grades (1–4)</label><div class="chips" id="pwGr">${['95', '98', 'diesel', 'diesel_plus', 'lpg'].map((g) => `<button data-g="${g}" ${have.has(g) ? '' : 'disabled title="No prices that week"'}>${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)}</button>`).join('')}</div>`,
+      bind(redraw) {
+        const sync = () => document.querySelectorAll('#pwGr button').forEach((b) => b.classList.toggle('on', postGrades.includes(b.dataset.g)));
+        $('pwGr').onclick = (e) => {
+          const b = e.target.closest('button'); if (!b || b.disabled) return; const g = b.dataset.g;
+          if (postGrades.includes(g)) { if (postGrades.length > 1) postGrades = postGrades.filter((x) => x !== g); }
+          else if (postGrades.length < 4) postGrades.push(g); else toast('4 at most');
+          sync(); redraw();
+        };
+        sync();
+      },
+      draw: (cv) => drawWeekCard(cv, w, items(), nm),
+      file: () => 'mykarr-prices-' + w.week,
+      caption() {
+        const t = PT[postLang], link = 'app-mykarr.github.io/map?ref=week' + w.week.slice(5).replace('-', '');
+        const lines = items().map((g) => {
+          const c = cents(g.avg, g.prev_avg);
+          const cc = String(Math.abs(c)).replace('.', postLang === 'en' ? '.' : ',');
+          const ch = c == null ? '' : c === 0 ? ` (${t.same})` : ` (${c < 0 ? '↓ ' : '↑ '}${cc} c)`;
+          const low = g.cheapest ? ` · ${t.low} ${eur(g.min, postLang)} €${shortStation(nm, g.cheapest.station) ? ' — ' + shortStation(nm, g.cheapest.station) : ''}` : '';
+          return `⛽ ${t.g[g.grade]}: ${t.avg} ${eur(g.avg, postLang)} €${ch}${low}`;
+        });
+        const head = { lv: `Degvielas cenas Latvijā, ${ptRange(w.week, w.week_end, 'lv')}:`, ru: `Цены на топливо в Латвии, ${ptRange(w.week, w.week_end, 'ru')}:`, en: `Fuel prices in Latvia, ${ptRange(w.week, w.week_end, 'en')}:` }[postLang];
+        const tail = { lv: `Cenas ziņo un apstiprina autovadītāji MYKARR lietotnē. Skaties, kur šodien lētāk:\n${link}`,
+          ru: `Цены сообщают и подтверждают водители в приложении MYKARR. Где дешевле сегодня:\n${link}`,
+          en: `Prices are reported and confirmed by drivers in the MYKARR app. See where it's cheapest today:\n${link}` }[postLang];
+        return head + '\n\n' + lines.join('\n') + '\n\n' + tail;
+      },
+    });
+  }
 
-  // ---- 📉 price drops (admin_price_drops in price_history.sql)
+  // ---- 📉 price drops (admin_price_drops)
   let dropDays = 3;
   const DT = {
     lv: { title: 'Cena nokritās!', was: 'bija', low30: 'Zemākā cena šeit 30 dienās', avg: 'Vidēji šodien', foot: 'Autovadītāju apstiprināta cena MYKARR kartē', cta: 'Skaties karti →', today: 'šodien', yday: 'vakar' },
     ru: { title: 'Цена упала!', was: 'было', low30: 'Самая низкая цена здесь за 30 дней', avg: 'В среднем сегодня', foot: 'Цена, подтверждённая водителями на карте MYKARR', cta: 'Смотри карту →', today: 'сегодня', yday: 'вчера' },
     en: { title: 'Price drop!', was: 'was', low30: 'Lowest price here in 30 days', avg: 'Average today', foot: 'Price confirmed by drivers on the MYKARR map', cta: 'See the map →', today: 'today', yday: 'yesterday' },
   };
-  async function dropsSection(el, nm) {
-    const box = document.createElement('div');
-    box.innerHTML = `<h2 class="sec-h" style="margin-top:34px">📉 Price drops</h2>
-      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Stations whose confirmed price fell at least 2 cents from the last day it had a price. Good for a quick post the same day.</p>
-      <div class="row" style="margin-bottom:12px"><div class="seg" id="pdDays">${[1, 3, 7].map((d) => `<button data-d="${d}" class="${d === dropDays ? 'on' : ''}">${d === 1 ? 'Today' : 'Last ' + d + ' days'}</button>`).join('')}</div></div>
-      <div id="pdBody"></div>`;
-    el.appendChild(box);
-    box.querySelector('#pdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dropDays = +b.dataset.d; const n = document.createElement('div'); box.replaceWith(n); dropsSection(n, nm); };
-    const body = box.querySelector('#pdBody'); loading(body);
+  async function dropData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Stations whose confirmed price fell at least 2 cents from the last day it had a price. Good for a quick post the same day. Pick one with <b>Use</b>.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pdDays">${[1, 3, 7].map((d) => `<button data-d="${d}" class="${d === dropDays ? 'on' : ''}">${d === 1 ? 'Today' : 'Last ' + d + ' days'}</button>`).join('')}</div></div><div id="pdBody"></div>`;
+    $('pdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dropDays = +b.dataset.d; setPic(null); dropData(box, nm, setPic); };
+    const body = $('pdBody'); loading(body);
     let rows;
     try { rows = await rpc('admin_price_drops', { p_days: dropDays, p_min_cents: 2 }); }
     catch (e) {
@@ -1208,53 +1203,85 @@
       else failed(body, e);
       return;
     }
-    if (!rows.length) { body.innerHTML = '<div class="none">No price drops of 2+ cents in this time. Check again later.</div>'; return; }
+    if (!rows.length) { body.innerHTML = '<div class="none">No price drops of 2+ cents in this time. Check again later.</div>'; setPic(null); return; }
     body.innerHTML = `<div class="card"><table class="mini"><thead><tr><th>Station</th><th>Grade</th><th class="r">Before</th><th class="r">Now</th><th class="r">Drop</th><th>When</th><th></th><th></th></tr></thead><tbody>
-      ${rows.map((r, i) => `<tr><td>${esc(nm.station(r.station_id))}</td><td>${gradeChip(r.grade)}</td>
+      ${rows.map((r, i) => `<tr data-row="${i}"><td>${esc(nm.station(r.station_id))}</td><td>${gradeChip(r.grade)}</td>
         <td class="r muted">${eur(r.prev_price, 'en')} <small>${day(r.prev_day).slice(0, 6)}</small></td><td class="r"><b>${eur(r.price, 'en')}</b></td>
         <td class="r" style="color:var(--green)"><b>−${String(r.drop_cents).replace(/\.0$/, '')} c</b></td><td>${day(r.day).slice(0, 6)}</td>
         <td>${r.lowest_30 ? '<span class="tag inv" title="Lowest at this station in 30 days">🏆 30-day low</span>' : ''}</td>
-        <td><button class="btn2 btnsm" data-i="${i}">📸 Make post</button></td></tr>`).join('')}</tbody></table></div>`;
-    body.onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) dropPost(rows[+b.dataset.i], nm); };
+        <td><button class="btn2 btnsm" data-i="${i}">Use</button></td></tr>`).join('')}</tbody></table></div>`;
+    const use = (i) => {
+      body.querySelectorAll('tr[data-row]').forEach((tr) => tr.classList.toggle('pt-sel', +tr.dataset.row === i));
+      body.querySelectorAll('button[data-i]').forEach((b) => { const on = +b.dataset.i === i; b.textContent = on ? '✓ In the picture' : 'Use'; b.className = on ? 'btn1 btnsm' : 'btn2 btnsm'; });
+      setPic(dropPicture(rows[i], nm));
+    };
+    body.onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) use(+b.dataset.i); };
+    use(0);
   }
-
-  function dropPost(r, nm) {
-    openModal(`<h2 style="margin:0 0 4px">📸 Price drop post</h2>
-      <p class="muted" style="margin:0 0 10px;font-size:14px">${esc(nm.station(r.station_id))}</p>
-      <div class="sc-wrap"><div class="f">
-        <label>Language</label><div class="chips" id="pdLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
-        <label>Size</label><div class="chips" id="pdSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
-        <div class="row" style="margin-top:16px"><button class="btn1" id="pdDl">⬇ Download PNG</button><button class="btn2" id="pdClose">Close</button></div>
-        <label style="margin-top:18px">Caption</label><textarea id="pdCap" rows="6" style="width:100%"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pdCopy">Copy caption</button></div></div>
-        <canvas id="pdCanvas" class="sc-canvas"></canvas></div>`);
+  function dropPicture(r, nm) {
     const st = nm.get('fuel', r.station_id) || {};
     const brand = st.brand || st.name || 'Degvielas stacija';
     const place = (st.address || '').split(',').map((x) => x.trim()).filter(Boolean);
     const when = (l) => { const d = Math.round((new Date(todayIso()) - new Date(r.day)) / 864e5); return d <= 0 ? DT[l].today : d === 1 ? DT[l].yday : day(r.day).slice(0, 6); };
     const dc = (l) => String(r.drop_cents).replace(/\.0$/, '').replace('.', l === 'en' ? '.' : ',');
-    const caption = () => {
-      const l = postLang, t = DT[l], g = PT[l].g[r.grade];
-      const link = 'app-mykarr.github.io/map?s=' + r.station_id + '&ref=drop' + r.day.slice(5).replace('-', '');
-      const line = { lv: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} tagad ${eur(r.price, l)} € (${when(l)}), bija ${eur(r.prev_price, l)} € — ${dc(l)} centi lētāk.`,
-        ru: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} теперь ${eur(r.price, l)} € (${when(l)}), было ${eur(r.prev_price, l)} € — на ${dc(l)} цента дешевле.`,
-        en: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} is now ${eur(r.price, l)} € (${when(l)}), was ${eur(r.prev_price, l)} € — ${dc(l)} cents cheaper.` }[l];
-      const extra = r.lowest_30 ? '\n' + { lv: '🏆 Zemākā cena šajā stacijā pēdējās 30 dienās.', ru: '🏆 Самая низкая цена на этой заправке за 30 дней.', en: '🏆 The lowest price at this station in 30 days.' }[l] : '';
-      const tail = { lv: `Cenu apstiprināja autovadītāji MYKARR lietotnē. Karte:\n${link}`, ru: `Цену подтвердили водители в приложении MYKARR. Карта:\n${link}`, en: `Confirmed by drivers in the MYKARR app. Map:\n${link}` }[l];
-      return line + extra + '\n\n' + tail;
+    return {
+      draw: (cv) => drawDropCard(cv, r, brand, place, when(postLang), dc(postLang)),
+      file: () => 'mykarr-drop-' + r.station_id + '-' + r.grade,
+      caption() {
+        const l = postLang, g = PT[l].g[r.grade];
+        const link = 'app-mykarr.github.io/map?s=' + r.station_id + '&ref=drop' + r.day.slice(5).replace('-', '');
+        const line = { lv: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} tagad ${eur(r.price, l)} € (${when(l)}), bija ${eur(r.prev_price, l)} € — ${dc(l)} centi lētāk.`,
+          ru: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} теперь ${eur(r.price, l)} € (${when(l)}), было ${eur(r.prev_price, l)} € — на ${dc(l)} цента дешевле.`,
+          en: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} is now ${eur(r.price, l)} € (${when(l)}), was ${eur(r.prev_price, l)} € — ${dc(l)} cents cheaper.` }[l];
+        const extra = r.lowest_30 ? '\n' + { lv: '🏆 Zemākā cena šajā stacijā pēdējās 30 dienās.', ru: '🏆 Самая низкая цена на этой заправке за 30 дней.', en: '🏆 The lowest price at this station in 30 days.' }[l] : '';
+        const tail = { lv: `Cenu apstiprināja autovadītāji MYKARR lietotnē. Karte:\n${link}`, ru: `Цену подтвердили водители в приложении MYKARR. Карта:\n${link}`, en: `Confirmed by drivers in the MYKARR app. Map:\n${link}` }[l];
+        return line + extra + '\n\n' + tail;
+      },
     };
-    const draw = () => {
-      document.querySelectorAll('#pdLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
-      document.querySelectorAll('#pdSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
-      drawDropCard($('pdCanvas'), r, brand, place, when(postLang), dc(postLang));
-      $('pdCap').value = caption();
-    };
-    $('pdLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; draw(); } };
-    $('pdSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; draw(); } };
-    $('pdClose').onclick = closeModal;
-    $('pdDl').onclick = () => { const a = document.createElement('a'); a.download = 'mykarr-drop-' + r.station_id + '-' + r.grade + '-' + postLang + '.png'; a.href = $('pdCanvas').toDataURL('image/png'); a.click(); };
-    $('pdCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pdCap').value); toast('Caption copied'); } catch (e) { $('pdCap').select(); toast('Press Ctrl + C'); } };
-    draw();
+  }
+
+  // ---- 🚗 app numbers (admin_app_stats, same period and switch as the Car data tab)
+  async function numbersData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Everyone's garages added up, rounded down so they never overstate (38 412 → 38 000+). test@mykarr.com is always left out.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pnDays">${[30, 90, 365, 0].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d === 0 ? 'All time' : d + ' days'}</button>`).join('')}</div>
+      <label class="cd-sw"><input type="checkbox" id="pnMine" ${incMine ? 'checked' : ''}> Include my accounts</label></div><div id="pnBody"></div>`;
+    const again = () => { setPic(null); loaded.delete('cardata'); numbersData(box, nm, setPic); };
+    $('pnDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; again(); };
+    $('pnMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} again(); };
+    const body = $('pnBody'); loading(body);
+    let s;
+    try { s = await rpc('admin_app_stats', { p_days: carDays, p_include_mine: incMine }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_app_stats')) body.innerHTML = '<div class="none">Run <b>supabase/app_stats.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    body.innerHTML = '';
+    const data = { s, places: [...nm.all.values()].filter((p) => !p._closed).length };
+    setPic({
+      extra: `<label>Numbers (pick 2–4)</label><div class="chips" id="scNums">${Object.keys(SC).map((k) => { const t = scText(k, s, data.places, 'en'); return `<button data-k="${k}">${t.num} ${t.label}</button>`; }).join('')}</div>`,
+      bind(redraw) {
+        const sync = () => document.querySelectorAll('#scNums button').forEach((b) => b.classList.toggle('on', scPick.includes(b.dataset.k)));
+        $('scNums').onclick = (e) => {
+          const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+          if (scPick.includes(k)) { if (scPick.length > 2) scPick = scPick.filter((x) => x !== k); else toast('Keep at least 2'); }
+          else if (scPick.length < 4) scPick.push(k); else toast('4 at most: untick one first');
+          sync(); redraw();
+        };
+        sync();
+      },
+      draw: (cv) => drawCard(cv, data),
+      file: () => 'mykarr-numbers-' + todayIso(),
+      caption() {
+        const l = postLang, link = 'app-mykarr.github.io/join?ref=nums' + todayIso().slice(5).replace('-', '');
+        const lines = scPick.map((k) => { const t = scText(k, s, data.places, l); return `• ${t.num} ${t.label}`; });
+        const head = { lv: `MYKARR skaitļos (${numSpan(data, 'lv')}):`, ru: `MYKARR в цифрах (${numSpan(data, 'ru')}):`, en: `MYKARR in numbers (${numSpan(data, 'en')}):` }[l];
+        const tail = { lv: `Tavs auto, izdevumi, apkopes un degvielas cenas vienā lietotnē. Pievienojies:\n${link}`,
+          ru: `Твой авто, расходы, обслуживание и цены на топливо в одном приложении. Присоединяйся:\n${link}`,
+          en: `Your car, costs, services and fuel prices in one app. Join us:\n${link}` }[l];
+        return head + '\n\n' + lines.join('\n') + '\n\n' + tail;
+      },
+    });
   }
   const todayIso = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: TZ })); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
