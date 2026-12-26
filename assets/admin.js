@@ -1141,6 +1141,7 @@
         <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="pwCap" rows="8" style="width:100%"></textarea>
         <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pwCopy">Copy caption</button></div></div>
         <canvas id="pwCanvas" class="sc-canvas"></canvas></div></div>` : ''}`;
+    dropsSection(el, nm);
     if (!w.grades.length) return;
     postGrades = postGrades.filter((g) => have.has(g)); if (!postGrades.length) postGrades = [...have].slice(0, 3);
     const items = () => postGrades.map((g) => w.grades.find((x) => x.grade === g)).filter(Boolean)
@@ -1183,6 +1184,133 @@
     $('pwCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pwCap').value); toast('Caption copied'); } catch (e) { $('pwCap').select(); toast('Press Ctrl + C'); } };
     draw();
   };
+
+  // ---- 📉 price drops (admin_price_drops in price_history.sql)
+  let dropDays = 3;
+  const DT = {
+    lv: { title: 'Cena nokritās!', was: 'bija', low30: 'Zemākā cena šeit 30 dienās', avg: 'Vidēji šodien', foot: 'Autovadītāju apstiprināta cena MYKARR kartē', cta: 'Skaties karti →', today: 'šodien', yday: 'vakar' },
+    ru: { title: 'Цена упала!', was: 'было', low30: 'Самая низкая цена здесь за 30 дней', avg: 'В среднем сегодня', foot: 'Цена, подтверждённая водителями на карте MYKARR', cta: 'Смотри карту →', today: 'сегодня', yday: 'вчера' },
+    en: { title: 'Price drop!', was: 'was', low30: 'Lowest price here in 30 days', avg: 'Average today', foot: 'Price confirmed by drivers on the MYKARR map', cta: 'See the map →', today: 'today', yday: 'yesterday' },
+  };
+  async function dropsSection(el, nm) {
+    const box = document.createElement('div');
+    box.innerHTML = `<h2 class="sec-h" style="margin-top:34px">📉 Price drops</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Stations whose confirmed price fell at least 2 cents from the last day it had a price. Good for a quick post the same day.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pdDays">${[1, 3, 7].map((d) => `<button data-d="${d}" class="${d === dropDays ? 'on' : ''}">${d === 1 ? 'Today' : 'Last ' + d + ' days'}</button>`).join('')}</div></div>
+      <div id="pdBody"></div>`;
+    el.appendChild(box);
+    box.querySelector('#pdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dropDays = +b.dataset.d; box.remove(); dropsSection(el, nm); };
+    const body = box.querySelector('#pdBody'); loading(body);
+    let rows;
+    try { rows = await rpc('admin_price_drops', { p_days: dropDays, p_min_cents: 2 }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_price_drops')) body.innerHTML = '<div class="none">Run <b>supabase/price_history.sql</b> again in Supabase → SQL Editor.</div>';
+      else failed(body, e);
+      return;
+    }
+    if (!rows.length) { body.innerHTML = '<div class="none">No price drops of 2+ cents in this time. Check again later.</div>'; return; }
+    body.innerHTML = `<div class="card"><table class="mini"><thead><tr><th>Station</th><th>Grade</th><th class="r">Before</th><th class="r">Now</th><th class="r">Drop</th><th>When</th><th></th><th></th></tr></thead><tbody>
+      ${rows.map((r, i) => `<tr><td>${esc(nm.station(r.station_id))}</td><td>${gradeChip(r.grade)}</td>
+        <td class="r muted">${eur(r.prev_price, 'en')} <small>${day(r.prev_day).slice(0, 6)}</small></td><td class="r"><b>${eur(r.price, 'en')}</b></td>
+        <td class="r" style="color:var(--green)"><b>−${String(r.drop_cents).replace(/\.0$/, '')} c</b></td><td>${day(r.day).slice(0, 6)}</td>
+        <td>${r.lowest_30 ? '<span class="tag inv" title="Lowest at this station in 30 days">🏆 30-day low</span>' : ''}</td>
+        <td><button class="btn2 btnsm" data-i="${i}">📸 Make post</button></td></tr>`).join('')}</tbody></table></div>`;
+    body.onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) dropPost(rows[+b.dataset.i], nm); };
+  }
+
+  function dropPost(r, nm) {
+    openModal(`<h2 style="margin:0 0 4px">📸 Price drop post</h2>
+      <p class="muted" style="margin:0 0 10px;font-size:14px">${esc(nm.station(r.station_id))}</p>
+      <div class="sc-wrap"><div class="f">
+        <label>Language</label><div class="chips" id="pdLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+        <label>Size</label><div class="chips" id="pdSize"><button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button></div>
+        <div class="row" style="margin-top:16px"><button class="btn1" id="pdDl">⬇ Download PNG</button><button class="btn2" id="pdClose">Close</button></div>
+        <label style="margin-top:18px">Caption</label><textarea id="pdCap" rows="6" style="width:100%"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pdCopy">Copy caption</button></div></div>
+        <canvas id="pdCanvas" class="sc-canvas"></canvas></div>`);
+    const st = nm.get('fuel', r.station_id) || {};
+    const brand = st.brand || st.name || 'Degvielas stacija';
+    const place = (st.address || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const when = (l) => { const d = Math.round((new Date(todayIso()) - new Date(r.day)) / 864e5); return d <= 0 ? DT[l].today : d === 1 ? DT[l].yday : day(r.day).slice(0, 6); };
+    const dc = (l) => String(r.drop_cents).replace(/\.0$/, '').replace('.', l === 'en' ? '.' : ',');
+    const caption = () => {
+      const l = postLang, t = DT[l], g = PT[l].g[r.grade];
+      const link = 'app-mykarr.github.io/map?s=' + r.station_id + '&ref=drop' + r.day.slice(5).replace('-', '');
+      const line = { lv: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} tagad ${eur(r.price, l)} € (${when(l)}), bija ${eur(r.prev_price, l)} € — ${dc(l)} centi lētāk.`,
+        ru: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} теперь ${eur(r.price, l)} € (${when(l)}), было ${eur(r.prev_price, l)} € — на ${dc(l)} цента дешевле.`,
+        en: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} is now ${eur(r.price, l)} € (${when(l)}), was ${eur(r.prev_price, l)} € — ${dc(l)} cents cheaper.` }[l];
+      const extra = r.lowest_30 ? '\n' + { lv: '🏆 Zemākā cena šajā stacijā pēdējās 30 dienās.', ru: '🏆 Самая низкая цена на этой заправке за 30 дней.', en: '🏆 The lowest price at this station in 30 days.' }[l] : '';
+      const tail = { lv: `Cenu apstiprināja autovadītāji MYKARR lietotnē. Karte:\n${link}`, ru: `Цену подтвердили водители в приложении MYKARR. Карта:\n${link}`, en: `Confirmed by drivers in the MYKARR app. Map:\n${link}` }[l];
+      return line + extra + '\n\n' + tail;
+    };
+    const draw = () => {
+      document.querySelectorAll('#pdLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === postLang));
+      document.querySelectorAll('#pdSize button').forEach((b) => b.classList.toggle('on', b.dataset.z === postSize));
+      drawDropCard($('pdCanvas'), r, brand, place, when(postLang), dc(postLang));
+      $('pdCap').value = caption();
+    };
+    $('pdLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { postLang = b.dataset.l; draw(); } };
+    $('pdSize').onclick = (e) => { const b = e.target.closest('button'); if (b) { postSize = b.dataset.z; draw(); } };
+    $('pdClose').onclick = closeModal;
+    $('pdDl').onclick = () => { const a = document.createElement('a'); a.download = 'mykarr-drop-' + r.station_id + '-' + r.grade + '-' + postLang + '.png'; a.href = $('pdCanvas').toDataURL('image/png'); a.click(); };
+    $('pdCopy').onclick = async () => { try { await navigator.clipboard.writeText($('pdCap').value); toast('Caption copied'); } catch (e) { $('pdCap').select(); toast('Press Ctrl + C'); } };
+    draw();
+  }
+  const todayIso = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: TZ })); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+  function drawDropCard(cv, r, brand, place, when, dc) {
+    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = '#0DD8BF', GREEN = '#4ade80', t = DT[postLang];
+    g.fillStyle = '#0b0d12'; g.fillRect(0, 0, W, H);
+    let rg = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.75);
+    rg.addColorStop(0, 'rgba(74,222,128,.18)'); rg.addColorStop(1, 'rgba(74,222,128,0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    const pad = 80, story = postSize === 'story', cx = W / 2;
+    g.textAlign = 'left'; g.font = `800 46px ${F}`; g.letterSpacing = '7px';
+    g.fillStyle = '#fff'; g.fillText('MY', pad, 130); const myW = g.measureText('MY').width;
+    g.fillStyle = ACC; g.fillText('KARR', pad + myW, 130); g.letterSpacing = '0px';
+    // grade badge top right
+    const lab = PT[postLang].g[r.grade]; g.font = `800 44px ${F}`; const bw = Math.max(110, g.measureText(lab).width + 50);
+    g.fillStyle = MK.gradeColor(r.grade); g.beginPath(); g.roundRect(W - pad - bw, 78, bw, 74, 18); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(lab, W - pad - bw / 2, 132);
+    // middle block
+    const mid = H * (story ? 0.44 : 0.47);
+    g.fillStyle = GREEN; g.font = `800 ${story ? 84 : 70}px ${F}`;
+    g.fillText(t.title, cx, mid - (story ? 330 : 270));
+    g.fillStyle = '#fff'; g.font = `800 ${story ? 62 : 54}px ${F}`;
+    let name = brand; while (g.measureText(name).width > W - pad * 2 && name.length > 4) name = name.slice(0, -2);
+    g.fillText(name, cx, mid - (story ? 220 : 175));
+    g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `600 36px ${F}`;
+    let pl = place.join(', '); while (g.measureText(pl).width > W - pad * 2 && pl.length > 4) pl = pl.slice(0, -2);
+    if (pl) g.fillText(pl, cx, mid - (story ? 160 : 118));
+    // price
+    g.fillStyle = '#fff'; g.font = `800 ${story ? 230 : 196}px ${F}`;
+    g.fillText(eur(r.price, postLang) + ' €', cx, mid + (story ? 110 : 90));
+    // was + drop pill
+    g.font = `600 44px ${F}`; g.fillStyle = 'rgba(255,255,255,.55)';
+    const was = t.was + ' ' + eur(r.prev_price, postLang) + ' €';
+    const pill = '↓ ' + dc + ' c';
+    g.font = `800 48px ${F}`; const pw = g.measureText(pill).width + 48;
+    g.font = `600 44px ${F}`; const ww = g.measureText(was).width;
+    const total = ww + 30 + pw, x0 = cx - total / 2, py = mid + (story ? 230 : 190);
+    g.textAlign = 'left'; g.fillText(was, x0, py);
+    // strike-through on the old price
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0 + g.measureText(t.was + ' ').width, py - 15); g.lineTo(x0 + ww, py - 15); g.stroke();
+    g.fillStyle = 'rgba(74,222,128,.2)'; g.beginPath(); g.roundRect(x0 + ww + 30, py - 50, pw, 68, 34); g.fill();
+    g.fillStyle = GREEN; g.font = `800 48px ${F}`; g.fillText(pill, x0 + ww + 54, py);
+    g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `600 34px ${F}`;
+    let info = when; if (r.lowest_30) info = '🏆 ' + t.low30 + ' · ' + when;
+    g.fillText(info, cx, py + (story ? 120 : 95));
+    if (r.grade_avg != null && r.grade_avg - r.price >= 0.01) {
+      g.fillText(t.avg + ' ' + eur(r.grade_avg, postLang) + ' €', cx, py + (story ? 180 : 145));
+    }
+    g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`;
+    g.fillText(t.foot, pad, H - (story ? 150 : 110));
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
+    g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
+    g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 32px ${F}`;
+    g.fillText(t.cta, W - pad, H - (story ? 96 : 62));
+  }
 
   function drawWeekCard(cv, w, items, nm) {
     const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
