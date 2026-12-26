@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MYKARR ceļš – no idejas līdz lietotnei</title>
+<meta name="description" content="Viss, kas MYKARR paveikts kopš pirmās dienas: no idejas oktobrī līdz cenu kartei, auto kopīgošanai un Google Play testam.">
+<link rel="icon" href="icon.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+<link rel="stylesheet" href="assets/site.css?v=20261222d">
+<style>
+main{max-width:860px;margin:0 auto;padding:30px 20px 70px}
+.kick{color:var(--accent);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:8px 0 10px}
+.lead{color:var(--muted);font-size:18px;margin:0 0 26px;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 40px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.stat span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+.month{display:flex;align-items:center;gap:12px;margin:34px 0 14px;font-weight:800;font-size:20px}
+.month::after{content:"";flex:1;height:1px;background:var(--line)}
+.tl{position:relative;padding-left:30px}
+.tl::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--line))}
+.ev{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ev::before{content:"";position:absolute;left:-26px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.ev.big{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.ev.big::before{width:16px;height:16px;left:-28px;top:18px}
+.ev .when{font-size:13px;color:var(--muted);font-weight:700}
+.ev h3{margin:3px 0 4px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.ev p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.next{display:grid;gap:10px;margin-top:10px}
+.next div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:14px 16px}
+.next b{display:block}
+.next span{color:var(--muted);font-size:15px}
+.cta{margin-top:40px;text-align:center;background:var(--hero, var(--card));border:1px solid var(--line);border-radius:22px;padding:28px 20px}
+.cta h2{margin:0 0 8px;font-size:24px}
+.cta p{color:var(--muted);margin:0 0 16px}
+.cta a{display:inline-block;background:var(--accent);color:#06312b;font-weight:800;text-decoration:none;padding:12px 20px;border-radius:12px;margin:4px}
+.cta a.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/" aria-label="MYKARR">MY<span>KARR</span></a>
+  <nav class="nav"><a href="/" data-s="home">Sākums</a><a href="map" data-s="map">Karte</a><a href="join" data-s="join" class="navjoin">Beta</a><a href="feedback" data-s="fb">Atsauksmes</a></nav>
+  <div class="spacer"></div>
+  <button class="iconbtn" data-theme-toggle data-theme-icon aria-label="Tumšs / gaišs" title="Tumšs / gaišs"></button>
+  <div class="langs"><span class="langcur" role="button" tabindex="0" aria-haspopup="true" aria-label="Valoda / Language / Язык"></span><div class="langmenu"><button data-set="lv">Latviešu</button><button data-set="en">English</button><button data-set="ru">Русский</button></div></div>
+</div></header>
+
+<main id="story"></main>
+
+<footer><div class="in">
+  <nav id="foot"></nav>
+  <span>© 2026 Ralfs Karro · Mārupe</span>
+</div></footer>
+
+<script src="assets/site.js?v=20261222d"></script>
+<script>
+(function () {
+  // Dates are real: from the project's notes and its code history (saved changes since 19 Nov 2026).
+  // Items without a day happened in that month before the code history starts.
+  const START = '2026-10-27';   // first written-down day of the project
+  const T = {
+    lv: {
+      title: 'MYKARR ceļš – no idejas līdz lietotnei', kick: 'Kā top MYKARR',
+      h1: 'No idejas līdz lietotnei', lead: 'MYKARR taisa viens cilvēks no Mārupes. Te ir viss, kas paveikts kopš pirmās dienas: katrs solis, katra funkcija, katra kļūda, kas izlabota.',
+      days: 'dienas kopš sākuma', saves: 'saglabātas izmaiņas kodā', lines: 'koda rindas', texts: 'teksti 3 valodās', places: 'vietas kartē', features: 'kartes slāņi', langs: 'valodas', tests: 'Google Play tests',
+      next: 'Kas būs tālāk', now: 'Tagad', soon: 'Drīz', later: 'Vēlāk',
+      ctaH: 'Gribi būt daļa no tā?', ctaP: 'MYKARR aug kopā ar pirmajiem lietotājiem. Katra atsauksme ietekmē, kas tiek uztaisīts nākamais.', ctaJoin: 'Pievienoties testam', ctaFb: 'Uzrakstīt atsauksmi',
+      note: 'Datumi ir īsti: no projekta piezīmēm un koda vēstures. Koda vēsture saglabājas kopš 19. novembra, tāpēc agrākie skaitļi ir mazāki par patiesajiem.',
+      foot: ['Pievienoties testam', 'Karte', 'MYKARR ceļš', 'Atsauksmes', 'Privātuma politika', 'Lietošanas noteikumi'],
+      months: ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'],
+    },
+    en: {
+      title: 'The MYKARR journey – from an idea to an app', kick: 'How MYKARR is made',
+      h1: 'From an idea to an app', lead: 'MYKARR is made by one person from Mārupe, Latvia. Here is everything done since day one: every step, every feature, every bug fixed.',
+      days: 'days since the start', saves: 'saved code changes', lines: 'lines of code', texts: 'texts in 3 languages', places: 'places on the map', features: 'map layers', langs: 'languages', tests: 'Google Play test',
+      next: 'What\u2019s next', now: 'Now', soon: 'Soon', later: 'Later',
+      ctaH: 'Want to be part of it?', ctaP: 'MYKARR grows together with its first users. Every piece of feedback shapes what gets built next.', ctaJoin: 'Join the test', ctaFb: 'Leave feedback',
+      note: 'The dates are real: from the project notes and the code history. The code history is kept since 19 November, so the earlier numbers are lower than the real ones.',
+      foot: ['Join the test', 'Map', 'The MYKARR journey', 'Feedback', 'Privacy Policy', 'Terms of Service'],
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    },
+    ru: {
+      title: 'Путь MYKARR – от идеи до приложения', kick: 'Как создаётся MYKARR',
+      h1: 'От идеи до приложения', lead: 'MYKARR делает один человек из Марупе. Здесь всё, что сделано с первого дня: каждый шаг, каждая функция, каждая исправленная ошибка.',
+      days: 'дней с начала', saves: 'сохранённых изменений кода', lines: 'строк кода', texts: 'текстов на 3 языках', places: 'мест на карте', features: 'слоёв карты', langs: 'языка', tests: 'тест в Google Play',
+      next: 'Что дальше', now: 'Сейчас', soon: 'Скоро', later: 'Позже',
+      ctaH: 'Хочешь быть частью этого?', ctaP: 'MYKARR растёт вместе с первыми пользователями. Каждый отзыв влияет на то, что будет сделано дальше.', ctaJoin: 'Присоединиться к тесту', ctaFb: 'Оставить отзыв',
+      note: 'Даты настоящие: из заметок проекта и истории кода. История кода ведётся с 19 ноября, поэтому ранние цифры меньше настоящих.',
+      foot: ['Присоединиться к тесту', 'Карта', 'Путь MYKARR', 'Отзывы', 'Политика конфиденциальности', 'Условия использования'],
+      months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
+    },
+  };
+  // [date, emoji, big?, lv, en, ru]  each language: [title, text]
+  const E = [
+    ['2026-10', '💡', true,
+      ['Ideja', 'Lietotne auto entuziastiem: apkopes, izdevumi, atgādinājumi. Vēlāk kopiena, sludinājumi un jautājumi. Pirmais Flutter projekts "MyKarr" Android Studio.'],
+      ['The idea', 'An app for car people: services, costs, reminders. Later a community, listings and questions. The first Flutter project "MyKarr" in Android Studio.'],
+      ['Идея', 'Приложение для автолюбителей: обслуживание, расходы, напоминания. Позже сообщество, объявления и вопросы. Первый проект Flutter "MyKarr" в Android Studio.']],
+    ['2026-10-27', '🔧', false,
+      ['Garāža un apkopes', 'Auto saraksts, auto lapa, apkopju un remontu ieraksti ar datumu, km un cenu. Izlabota pirmā "sarkanā ekrāna" kļūda.'],
+      ['Garage and services', 'A car list, a car page, service and repair records with date, km and cost. The first "red screen" bug fixed.'],
+      ['Гараж и обслуживание', 'Список авто, страница авто, записи об обслуживании и ремонте с датой, км и ценой. Исправлена первая ошибка с "красным экраном".']],
+    ['2026-10', '🔔', false,
+      ['Atgādinājumi un nobraukums', 'Apkopju atgādinājumi pēc datuma un km. Nobraukuma vēsture, kuru nevar klusi pārrakstīt: labojums redzams ar iemeslu.'],
+      ['Reminders and mileage', 'Service reminders by date and km. A mileage history that can\u2019t be quietly rewritten: a fix shows, with its reason.'],
+      ['Напоминания и пробег', 'Напоминания об обслуживании по дате и км. История пробега, которую нельзя тихо переписать: исправление видно вместе с причиной.']],
+    ['2026-10', '🏁', false,
+      ['Projekti un tūnings', 'Detaļas ar statusu (plānots, pasūtīts, uzlikts), izmaksām un "ieguldīts" kopsummu. Marku un modeļu saraksti, lai nav drukas kļūdu.'],
+      ['Builds and mods', 'Parts with a status (planned, ordered, fitted), costs and an "invested" total. Make and model lists, so there are no typos.'],
+      ['Проекты и тюнинг', 'Детали со статусом (план, заказ, установлено), затратами и суммой "вложено". Списки марок и моделей, чтобы не было опечаток.']],
+    ['2026-11', '🌍', true,
+      ['3 valodas, tumšais režīms, paziņojumi', 'Visa lietotne latviski, angliski un krieviski. Ikona, logo, tumšais režīms un paziņojumi telefonā.'],
+      ['3 languages, dark mode, notifications', 'The whole app in Latvian, English and Russian. An icon, a logo, dark mode and phone notifications.'],
+      ['3 языка, тёмная тема, уведомления', 'Всё приложение на латышском, английском и русском. Иконка, логотип, тёмная тема и уведомления на телефоне.']],
+    ['2026-11', '⛽', false,
+      ['Degviela un sodi', 'Uzpildes, patēriņš un izmaksas. Sodi ar apmaksas termiņiem. Rezerves kopija un atjaunošana, lai dati nepazūd.'],
+      ['Fuel and tickets', 'Fill-ups, consumption and costs. Tickets with pay-by dates. Backup and restore, so data never gets lost.'],
+      ['Топливо и штрафы', 'Заправки, расход и затраты. Штрафы со сроками оплаты. Резервная копия и восстановление, чтобы данные не пропадали.']],
+    ['2026-11', '🏠', false,
+      ['Sākuma ekrāns un vārds MYKARR', 'Viss svarīgākais vienā skatā: auto, ātrās darbības, kas jāizdara, izdevumi. Lietotne kļūst par MYKARR. Foto un PDF pie ierakstiem.'],
+      ['A home screen and the name MYKARR', 'Everything important at a glance: the car, quick actions, what needs attention, costs. The app becomes MYKARR. Photos and PDFs on records.'],
+      ['Главный экран и имя MYKARR', 'Всё важное на одном экране: авто, быстрые действия, что требует внимания, расходы. Приложение становится MYKARR. Фото и PDF к записям.']],
+    ['2026-11-19', '☁️', true,
+      ['Konti un mākonis', 'Pieslēgšanās ar e-pastu vai Google. Dati sinhronizējas starp telefoniem, foto un PDF arī. Profils ar nozīmītēm. Kods sāk glabāties ar pilnu vēsturi.'],
+      ['Accounts and the cloud', 'Sign in with email or Google. Data syncs between phones, photos and PDFs too. A profile with badges. The code starts keeping its full history.'],
+      ['Аккаунты и облако', 'Вход по e-mail или через Google. Данные синхронизируются между телефонами, фото и PDF тоже. Профиль со значками. Код начинает хранить полную историю.']],
+    ['2026-11-20', '📸', false,
+      ['Čeku skenēšana', 'Nofotografē degvielas čeku, un MYKARR pats ieraksta litrus, cenu un staciju. Visi teksti pārrakstīti draudzīgā "tu" balsī.'],
+      ['Receipt scanning', 'Snap a fuel receipt and MYKARR fills in the litres, price and station. Every text rewritten in a friendly, personal voice.'],
+      ['Сканирование чеков', 'Сфотографируй чек, и MYKARR сам запишет литры, цену и заправку. Все тексты переписаны дружеским тоном.']],
+    ['2026-11-21', '🚀', true,
+      ['Pirmie testētāji un mājaslapa', 'app-mykarr.github.io, beta lejupielāde, privātuma politika, noteikumi un atsauksmju forma. Pirmie cilvēki sāk testēt.'],
+      ['First testers and a website', 'app-mykarr.github.io, a beta download, privacy policy, terms and a feedback form. The first people start testing.'],
+      ['Первые тестировщики и сайт', 'app-mykarr.github.io, загрузка беты, политика конфиденциальности, условия и форма отзывов. Первые люди начинают тестировать.']],
+    ['2026-11-28', '🍎', false,
+      ['Pirmie soļi uz iPhone', 'MYKARR palaists uz īsta iPhone. App Store versija nāks, kad Android būs gatavs visiem.'],
+      ['First steps towards iPhone', 'MYKARR running on a real iPhone. The App Store version comes once Android is ready for everyone.'],
+      ['Первые шаги к iPhone', 'MYKARR запущен на настоящем iPhone. Версия для App Store выйдет, когда Android будет готов для всех.']],
+    ['2026-12-06', '👥', true,
+      ['Auto kopīgošana un cenu karte', 'Kopīgo auto ar ģimeni vai nodod to nākamajam īpašniekam ar visu vēsturi, tikai ar ielūgumu. Visas Latvijas DUS kartē ar autovadītāju cenām, apstiprinājumiem un nozīmītēm skautiem. Mazgātavas, uzlāde, servisi, detaļas, riepas un vērtējumi.'],
+      ['Car sharing and the price map', 'Share a car with your family or hand it to the next owner with its whole history, by invitation only. Every fuel station in Latvia on a map with drivers\u2019 prices, confirmations and scout badges. Car washes, chargers, services, parts, tyres and ratings.'],
+      ['Общий доступ к авто и карта цен', 'Делись авто с семьёй или передай его следующему владельцу со всей историей, только по приглашению. Все заправки Латвии на карте с ценами от водителей, подтверждениями и значками скаутов. Мойки, зарядки, сервисы, запчасти, шины и оценки.']],
+    ['2026-12-12', '🏅', false,
+      ['Uzticamas cenas, nozīmītes, ielūgumi', 'DUS tīklu cenas un "uzticams skauts". Nozīmītes ar līmeņiem un slepenām balvām, profila vāki. Ielūgumu kodi, vietu ieteikumi, sodu skenēšana.'],
+      ['Trusted prices, badges, invites', 'Chain prices and "trusted scouts". Badges with levels and secret ones, profile covers. Invite codes, place suggestions, ticket scanning.'],
+      ['Надёжные цены, значки, приглашения', 'Цены сетей АЗС и "надёжные скауты". Значки с уровнями и секретные, обложки профиля. Коды приглашений, предложения мест, сканирование штрафов.']],
+    ['2026-12-13', '💬', false,
+      ['Discord kopiena', 'Sava vieta jaunumiem, idejām un kļūdām. Vēlāk arī Facebook lapa.'],
+      ['A Discord community', 'A place for news, ideas and bugs. Later a Facebook page too.'],
+      ['Сообщество в Discord', 'Место для новостей, идей и ошибок. Позже и страница в Facebook.']],
+    ['2026-12-19', '🌐', false,
+      ['Jauna mājaslapa un karte tīmeklī', 'Cenu karte pārlūkā arī bez lietotnes. Paziņojumi lietotnē, vietu labošana, 30 vāki par nozīmītēm.'],
+      ['A new website and the map on the web', 'The price map in the browser, even without the app. In-app news, place fixes, 30 covers unlocked by badges.'],
+      ['Новый сайт и карта в браузере', 'Карта цен в браузере даже без приложения. Новости в приложении, исправление мест, 30 обложек за значки.']],
+    ['2026-12-20', '✅', true,
+      ['Google Play tests apstiprināts', 'MYKARR ir Google Play slēgtajā testā. Instalē no veikala, atjauninājumi nāk paši.'],
+      ['Google Play test approved', 'MYKARR is in a closed test on Google Play. Install it from the store, updates arrive by themselves.'],
+      ['Тест в Google Play одобрен', 'MYKARR в закрытом тесте Google Play. Устанавливается из магазина, обновления приходят сами.']],
+    ['2026-12-21', '🧾', false,
+      ['Profils un garāža tīmeklī', 'Pieslēdzies mājaslapā un apskati savu profilu, nozīmītes, auto, izdevumus un atgādinājumus. Vietas var vērtēt arī no datora.'],
+      ['Your profile and garage on the web', 'Sign in on the website and see your profile, badges, cars, costs and reminders. You can rate places from a computer too.'],
+      ['Профиль и гараж в браузере', 'Войди на сайте и смотри свой профиль, значки, авто, расходы и напоминания. Оценивать места можно и с компьютера.']],
+    ['2026-12-22', '⚖️', false,
+      ['Jaunākā cena uzvar', 'Cenu kartē jaunākais apstiprinātais ziņojums uzvar, nevis vakardienas vidējais. Cenas paliek svaigas.'],
+      ['The newest price wins', 'On the price map the newest confirmed report wins, not yesterday\u2019s average. Prices stay fresh.'],
+      ['Побеждает новая цена', 'На карте цен побеждает последнее подтверждённое сообщение, а не вчерашнее среднее. Цены остаются свежими.']],
+    ['2026-12-26', '🚧', true,
+      ['Ceļi, laikapstākļi un cenu vēsture', 'Kartē slēgtie posmi, ceļa darbi, slikts ceļa stāvoklis un 69 meteostacijas ar ceļa temperatūru (avots: transportdata.gov.lv). 30 dienu cenu grafiks katrai stacijai un lētāko rajonu karte.'],
+      ['Roads, weather and price history', 'Closed sections, roadworks, poor road conditions and 69 weather stations with road temperatures on the map (source: transportdata.gov.lv). A 30-day price chart for every station and a cheapest-areas map.'],
+      ['Дороги, погода и история цен', 'На карте закрытые участки, дорожные работы, плохое состояние дорог и 69 метеостанций с температурой дороги (источник: transportdata.gov.lv). График цен за 30 дней для каждой заправки и карта дешёвых районов.']],
+  ];
+  const NEXT = [
+    ['now', '🧪', ['Slēgtais tests', 'Testētāji lieto MYKARR katru dienu, un es laboju to, ko viņi atrod.'], ['The closed test', 'Testers use MYKARR every day and I fix what they find.'], ['Закрытый тест', 'Тестировщики пользуются MYKARR каждый день, а я исправляю то, что они находят.']],
+    ['soon', '📲', ['Visiem Google Play', 'MYKARR pieejams ikvienam Android lietotājam.'], ['Google Play for everyone', 'MYKARR open to every Android user.'], ['Google Play для всех', 'MYKARR доступен каждому пользователю Android.']],
+    ['soon', '🔔', ['Cenu brīdinājumi', 'Ziņa telefonā, kad tavā stacijā degviela kļūst lētāka.'], ['Price alerts', 'A phone notification when fuel gets cheaper at your station.'], ['Оповещения о ценах', 'Уведомление, когда топливо на твоей заправке дешевеет.']],
+    ['later', '🍎', ['iPhone (App Store)', 'Viss, kas ir Android, arī iPhone.'], ['iPhone (App Store)', 'Everything Android has, on iPhone too.'], ['iPhone (App Store)', 'Всё, что есть на Android, и на iPhone.']],
+    ['later', '🤝', ['Kopiena un tirgus', 'Jautājumi un atbildes, sludinājumi, auto saieti kartē.'], ['Community and marketplace', 'Questions and answers, listings, car meets on the map.'], ['Сообщество и рынок', 'Вопросы и ответы, объявления, встречи автолюбителей на карте.']],
+  ];
+  const S = { saves: 213, lines: 58700, texts: 1331, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 26 Dec 2026 (app + website code, saved changes since 19 Nov)
+  let places = null;
+  const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = (n) => new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[L()] || 'en-GB').format(n);
+  function when(d, l) {
+    const [y, m, day] = d.split('-').map(Number), mn = T[l].months[m - 1];
+    if (!day) return mn.charAt(0).toUpperCase() + mn.slice(1) + ' ' + y;
+    return l === 'en' ? `${day} ${mn} ${y}` : l === 'ru' ? `${day} ${({ 10: 'октября', 11: 'ноября', 12: 'декабря' })[m] || mn} ${y}` : `${y}. gada ${day}. ${({ 10: 'oktobris', 11: 'novembris', 12: 'decembris' })[m] || mn}`;
+  }
+  function render() {
+    const l = L(), t = T[l], idx = { lv: 3, en: 4, ru: 5 }[l], nidx = { lv: 2, en: 3, ru: 4 }[l];
+    document.title = t.title;
+    const days = Math.floor((Date.now() - new Date(START + 'T00:00:00')) / 864e5);
+    let html = `<div class="kick">${t.kick}</div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>
+      <div class="stats">
+        <div class="stat"><b>${nf(days)}+</b><span>${t.days}</span></div>
+        <div class="stat"><b>${nf(S.saves)}</b><span>${t.saves}</span></div>
+        <div class="stat"><b>${nf(S.lines)}+</b><span>${t.lines}</span></div>
+        <div class="stat"><b>${nf(S.texts)}</b><span>${t.texts}</span></div>
+        <div class="stat"><b>${places == null ? '…' : nf(places)}</b><span>${t.places}</span></div>
+        <div class="stat"><b>${S.features}</b><span>${t.features}</span></div>
+        <div class="stat"><b>3</b><span>${t.langs}</span></div>
+        <div class="stat"><b>1.1.1</b><span>${t.tests}</span></div>
+      </div>`;
+    let month = '';
+    for (const e of E) {
+      const ym = e[0].slice(0, 7);
+      if (ym !== month) {
+        if (month) html += '</div>';
+        month = ym; const [y, m] = ym.split('-').map(Number), mn = t.months[m - 1];
+        html += `<div class="month">${mn.charAt(0).toUpperCase() + mn.slice(1)} ${y}</div><div class="tl">`;
+      }
+      const [title, text] = e[idx];
+      html += `<div class="ev${e[2] ? ' big' : ''}">${e[0].length > 7 ? `<div class="when">${when(e[0], l)}</div>` : ''}<h3><span>${e[1]}</span>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+    }
+    html += '</div>';
+    html += `<div class="month">${t.next}</div><div class="next">${NEXT.map((n) => `<div><span style="font-size:22px">${n[1]}</span><span><b>${esc(n[nidx][0])} <small class="muted">· ${t[n[0]]}</small></b>${esc(n[nidx][1])}</span></div>`).join('')}</div>`;
+    html += `<div class="cta"><h2>${t.ctaH}</h2><p>${t.ctaP}</p><a href="join?ref=story">${t.ctaJoin}</a><a class="alt" href="feedback">${t.ctaFb}</a></div><p class="note">${t.note}</p>`;
+    document.getElementById('story').innerHTML = html;
+    document.getElementById('foot').innerHTML = ['join', 'map', 'story', 'feedback', 'privacy', 'terms'].map((h, i) => `<a href="${h}"${h === 'story' ? ' class="on"' : ''}>${t.foot[i]}</a>`).join('');
+  }
+  document.addEventListener('mk:lang', render);
+  render();
+  Promise.all([fetch('data/fuel_stations_lv.json').then((r) => r.json()), fetch('data/map_places_lv.json').then((r) => r.json())])
+    .then(([a, b]) => { places = a.length + b.length; render(); }).catch(() => {});
+})();
+</script>
+</body>
+</html>
