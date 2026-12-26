@@ -199,7 +199,7 @@
     cluster.clearLayers();
     markers.clear();
     const list = [];
-    if (state.layers.has('fuel')) {
+    if (state.layers.has('fuel') && !(typeof areasOn !== 'undefined' && areasOn && !acc.onlyMine)) {
       for (const s of fuel.stations) {
         const p = priceOf(s);
         const mine = acc.mine.get(rk('fuel', s.id));
@@ -235,6 +235,7 @@
     }
     cluster.addLayers(list);
     drawLegend();
+    try { drawAreas(); } catch (e) { /* not set up yet on the first draw */ }
   }
 
   // ------------------------------------------------------------ controls
@@ -603,6 +604,95 @@
     expand(true);
   }
   document.getElementById('cheapBtn').addEventListener('click', () => renderCheap(true));
+  // ------------------------------------------------------------ cheapest areas
+  // Hexagons about 16 km across (station pins are hidden while it's on), coloured by the median price of the stations inside (only confirmed or
+  // chain prices: no guesses, no unconfirmed reports), with the same green / orange / red rule as the pins.
+  let areasOn = store.get('mapAreas') === '1';
+  const areaLayer = L.layerGroup();
+  const goodPrice = (p) => p && !MK.isGuess(p) && p.source !== 'unconfirmed';
+  const median = (a) => { const v = [...a].sort((x, y) => x - y); const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const HEX_KM = 8, KX = 111.32 * Math.cos(57 * Math.PI / 180), KY = 110.57;   // km per degree in Latvia
+  function hexOf(lat, lon) {   // pointy-top hexagons on a flat km grid (axial coordinates)
+    const x = lon * KX, y = lat * KY;
+    const q = (Math.sqrt(3) / 3 * x - y / 3) / HEX_KM, r = (2 / 3 * y) / HEX_KM;
+    let rx = Math.round(q), ry = Math.round(r), rz = Math.round(-q - r);
+    const dx = Math.abs(rx - q), dy = Math.abs(ry - r), dz = Math.abs(rz + q + r);
+    if (dx > dy && dx > dz) rx = -ry - rz; else if (dy > dz) ry = -rx - rz;
+    return [rx, ry];
+  }
+  function hexCorners(q, r) {
+    const cx = HEX_KM * Math.sqrt(3) * (q + r / 2), cy = HEX_KM * 1.5 * r;
+    return Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 180 * (60 * i - 30); return [(cy + HEX_KM * Math.sin(a)) / KY, (cx + HEX_KM * Math.cos(a)) / KX]; });
+  }
+  const townOf = (s) => { const parts = String(s.address || '').split(',').map((x) => x.trim()).filter(Boolean); return parts.length > 1 ? parts[parts.length - 1] : null; };
+  function areaStats() {
+    const cells = new Map(), towns = new Map();
+    for (const s of fuel.stations) {
+      const p = priceOf(s); if (!goodPrice(p)) continue;
+      const [q, r] = hexOf(s.lat, s.lon), k = q + ',' + r;
+      if (!cells.has(k)) cells.set(k, { q, r, prices: [], st: [] });
+      cells.get(k).prices.push(Number(p.price)); cells.get(k).st.push(s);
+      const t = townOf(s);
+      if (t) { if (!towns.has(t)) towns.set(t, { name: t, prices: [], st: [] }); towns.get(t).prices.push(Number(p.price)); towns.get(t).st.push(s); }
+    }
+    return { cells: [...cells.values()], towns: [...towns.values()].map((t) => ({ ...t, med: median(t.prices), min: Math.min(...t.prices) })) };
+  }
+  function drawAreas() {
+    areaLayer.clearLayers();
+    if (!areasOn || !state.layers.has('fuel')) { map.removeLayer(areaLayer); return; }
+    for (const c of areaStats().cells) {
+      const med = median(c.prices), col = priceColor(med);
+      L.polygon(hexCorners(c.q, c.r), { color: col, weight: 1, opacity: 0.6, fillColor: col, fillOpacity: 0.28, interactive: true })
+        .bindTooltip(`<b>${fmt(med)} €</b> · ${fill('areaN', { n: c.prices.length })}<br><small>${MK.t('areaLow')} ${fmt(Math.min(...c.prices))}</small>`, { sticky: true })
+        .on('click', () => {
+          // zoom in and show the pins of that area
+          areasOn = false; store.set('mapAreas', '0'); syncAreasBtn();
+          map.fitBounds(L.latLngBounds(c.st.map((s) => [s.lat, s.lon])).pad(0.5), { maxZoom: 13 });
+          draw(); renderIntro();
+        })
+        .addTo(areaLayer);
+    }
+    areaLayer.addTo(map);
+    areaLayer.eachLayer((l) => l.bringToBack());
+  }
+  function renderAreas() {
+    state.view = 'areas'; state.sel = null;
+    // towns with 2+ priced stations first (one station is a shaky median), then the rest
+    const all = areaStats().towns;
+    const sure = all.filter((t) => t.prices.length >= 2), shaky = all.filter((t) => t.prices.length < 2);
+    const byPrice = (a, b) => a.med - b.med || b.prices.length - a.prices.length;
+    const towns = [...sure.sort(byPrice), ...shaky.sort(byPrice)];
+    pbody.innerHTML = `${backBtn()}<div class="lh"><b>${fill('areasH', { grade: MK.gradeLabel(state.grade) })}</b></div>
+      <div class="intro">${MK.t('areasHint')}</div>` +
+      (towns.length ? towns.slice(0, 30).map((t, i) => `<button class="item" data-town="${i}">
+        <span class="ic" style="background:${priceColor(t.med)}">${i + 1}</span>
+        <span class="t"><b>${esc(t.name)}</b><span>${fill('areaN', { n: t.prices.length })} · ${MK.t('areaLow')} ${fmt(t.min)}</span></span>
+        <span class="pr">${fmt(t.med)}<small>${MK.t('areaMed')}</small></span></button>`).join('')
+        : `<div class="empty">${MK.t('areasNone')}</div>`);
+    pbody.onclick = (e) => {
+      const b = e.target.closest('[data-town]'); if (!b) return;
+      const t = towns[+b.dataset.town];
+      map.fitBounds(L.latLngBounds(t.st.map((s) => [s.lat, s.lon])).pad(0.3), { maxZoom: 13, paddingTopLeft: narrow() ? [20, 20] : [420, 40], paddingBottomRight: narrow() ? [20, map.getSize().y * 0.55] : [40, 40] });
+    };
+    if (towns.length) {
+      const all = towns.flatMap((t) => t.st.map((s) => [s.lat, s.lon]));
+      map.fitBounds(L.latLngBounds(all), { paddingTopLeft: narrow() ? [20, 20] : [420, 40], paddingBottomRight: narrow() ? [20, map.getSize().y * 0.55] : [40, 40], maxZoom: 11 });
+    }
+    expand(true);
+  }
+  const areasBtn = document.getElementById('areasBtn');
+  const syncAreasBtn = () => areasBtn && areasBtn.classList.toggle('on', areasOn);
+  if (areasBtn) {
+    areasBtn.addEventListener('click', () => {
+      areasOn = !areasOn; store.set('mapAreas', areasOn ? '1' : '0'); syncAreasBtn();
+      if (areasOn && !state.layers.has('fuel')) { state.layers.add('fuel'); store.set('mapLayers', JSON.stringify([...state.layers])); drawControls(); draw(); }
+      draw();
+      if (areasOn) renderAreas(); else if (state.view === 'areas') renderIntro();
+    });
+    syncAreasBtn();
+  }
+  drawAreas();
+
 
   // ------------------------------------------------------------ search
   const q = document.getElementById('q');
@@ -637,6 +727,7 @@
     if (state.view === 'station' && state.sel) openStation(state.sel, !state.prev);
     else if (state.view === 'place' && state.sel) openPlace(state.sel, !state.prev);
     else if (state.view === 'cheap') renderCheap(false);
+    else if (state.view === 'areas') renderAreas();
     else if (state.view === 'search') renderSearch();
     else if (state.view === 'suggest') renderSuggest();
     else renderIntro();
