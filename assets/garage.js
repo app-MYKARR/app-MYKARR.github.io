@@ -457,7 +457,7 @@
     const body = D.remStates.length ? `<div class="gr-rems">${D.remStates.map((s) => {
       const r = s.rem, ev = [r.intervalKm ? num(r.intervalKm) + ' km' : '', r.intervalMonths ? w('months', { n: r.intervalMonths }) : ''].filter(Boolean).join(' / ');
       const due = [s.dueDate ? w('dueOn', { d: dstr(s.dueDate) }) : '', s.dueKm != null ? w('dueAt', { km: num(s.dueKm) }) : ''].filter(Boolean).join(' · ');
-      return `<div class="gr-rem ${s.status}"><div class="gr-rem-h"><b>${esc(r.title || catLabel(r.category))}</b><span class="gr-pill ${s.status}">${icon[s.status]} ${esc(remSummary(s))}</span></div>
+      return `<div class="gr-rem ${s.status}"><div class="gr-rem-h"><b>${esc(remTitle(r))}</b><span class="gr-pill ${s.status}">${icon[s.status]} ${esc(remSummary(s))}</span></div>
         <div class="pf-muted pf-small">${esc([catLabel(r.category), ev ? w('every', { v: ev }) : '', due].filter(Boolean).join(' · '))}</div>
         <div class="pf-muted pf-small">${esc(w('lastDone', { d: dstr(s.lastDate) + (s.lastKm ? ', ' + num(s.lastKm) + ' km' : '') }))}${s.fromRecord ? ' · ' + esc(w('fromRecord')) : ''}</div></div>`;
     }).join('')}</div>` : `<p class="pf-muted">${esc(w('noRem'))}</p>`;
