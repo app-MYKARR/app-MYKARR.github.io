@@ -16,7 +16,7 @@ main{max-width:1000px;margin:0 auto;padding:26px 20px 80px;overflow-x:clip}
 h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 14px}
 h1 em{font-style:normal;color:var(--accent)}
 .lead{color:var(--muted);font-size:18px;margin:0 0 22px;max-width:560px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:440px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px}
 .stat b{display:block;font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
 .stat span{display:block;color:var(--muted);font-size:13px;margin-top:4px}
@@ -59,6 +59,11 @@ h1 em{font-style:normal;color:var(--accent)}
 .card .when{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .card h3{margin:4px 0 6px;font-size:18px;padding-right:44px}
 .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.card:not(.big) p{max-height:0;overflow:hidden;opacity:0;transition:max-height .35s ease,opacity .3s,margin .3s}
+.card.open p{max-height:200px;opacity:1;margin-top:2px}
+.card .more{display:inline-block;margin-top:4px;font-size:12px;color:var(--muted)}
+.card.open .more{display:none}
+.card:not(.big) h3{margin-bottom:0}
 .card .tag{display:inline-block;margin-top:10px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
 .sign{margin:30px 0 26px}
 .sign div{grid-column:1/4;justify-self:center;z-index:4;background:#0f7a5a;color:#fff;border:3px solid #fff;border-radius:10px;padding:8px 18px;font-weight:800;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.35);text-align:center;transform:scale(.8);opacity:0;transition:all .5s cubic-bezier(.2,1.6,.4,1)}
@@ -127,11 +132,11 @@ h1 em{font-style:normal;color:var(--accent)}
       fAll: 'Viss', fApp: '🔧 Lietotne', fMap: '🗺 Karte', fPeople: '👥 Kopiena', fLaunch: '🚀 Starti',
       here: 'Tu esi šeit', early: 'šajā mēnesī', start: 'Starts', km: 'diena', scroll: 'Ritini uz leju un brauc līdzi', future: 'Ceļš turpinās', pick: 'Rādīt:',
       title: 'MYKARR ceļš – no idejas līdz lietotnei', kick: 'Kā top MYKARR',
-      h1: 'No idejas līdz lietotnei', lead: 'MYKARR taisa viens cilvēks no Mārupes. Te ir viss, kas paveikts kopš pirmās dienas: katrs solis, katra funkcija, katra kļūda, kas izlabota.',
+      h1: 'No idejas līdz lietotnei', lead: 'Viens cilvēks no Mārupes. Viss, kas paveikts kopš pirmās dienas.',
       days: 'dienas kopš sākuma', saves: 'saglabātas izmaiņas kodā', lines: 'koda rindas', texts: 'teksti 3 valodās', places: 'vietas kartē', features: 'kartes slāņi', langs: 'valodas', tests: 'Google Play tests',
       next: 'Kas būs tālāk', now: 'Tagad', soon: 'Drīz', later: 'Vēlāk',
       ctaH: 'Gribi būt daļa no tā?', ctaP: 'MYKARR aug kopā ar pirmajiem lietotājiem. Katra atsauksme ietekmē, kas tiek uztaisīts nākamais.', ctaJoin: 'Pievienoties testam', ctaFb: 'Uzrakstīt atsauksmi',
-      note: 'Datumi ir īsti: no projekta piezīmēm un koda vēstures. Koda vēsture saglabājas kopš 19. novembra, tāpēc agrākie skaitļi ir mazāki par patiesajiem.',
+      note: 'Datumi ir īsti. Koda vēsture glabājas kopš 19. novembra.', tap: 'Pieskaries, lai lasītu',
       foot: ['Pievienoties testam', 'Karte', 'MYKARR ceļš', 'Atsauksmes', 'Privātuma politika', 'Lietošanas noteikumi'],
       months: ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'],
     },
@@ -139,11 +144,11 @@ h1 em{font-style:normal;color:var(--accent)}
       fAll: 'Everything', fApp: '🔧 App', fMap: '🗺 Map', fPeople: '👥 Community', fLaunch: '🚀 Launches',
       here: 'You are here', early: 'this month', start: 'Start', km: 'day', scroll: 'Scroll down and ride along', future: 'The road goes on', pick: 'Show:',
       title: 'The MYKARR journey – from an idea to an app', kick: 'How MYKARR is made',
-      h1: 'From an idea to an app', lead: 'MYKARR is made by one person from Mārupe, Latvia. Here is everything done since day one: every step, every feature, every bug fixed.',
+      h1: 'From an idea to an app', lead: 'One person from Mārupe, Latvia. Everything done since day one.',
       days: 'days since the start', saves: 'saved code changes', lines: 'lines of code', texts: 'texts in 3 languages', places: 'places on the map', features: 'map layers', langs: 'languages', tests: 'Google Play test',
       next: 'What\u2019s next', now: 'Now', soon: 'Soon', later: 'Later',
       ctaH: 'Want to be part of it?', ctaP: 'MYKARR grows together with its first users. Every piece of feedback shapes what gets built next.', ctaJoin: 'Join the test', ctaFb: 'Leave feedback',
-      note: 'The dates are real: from the project notes and the code history. The code history is kept since 19 November, so the earlier numbers are lower than the real ones.',
+      note: 'The dates are real. Code history is kept since 19 November.', tap: 'Tap to read',
       foot: ['Join the test', 'Map', 'The MYKARR journey', 'Feedback', 'Privacy Policy', 'Terms of Service'],
       months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     },
@@ -151,11 +156,11 @@ h1 em{font-style:normal;color:var(--accent)}
       fAll: 'Всё', fApp: '🔧 Приложение', fMap: '🗺 Карта', fPeople: '👥 Сообщество', fLaunch: '🚀 Запуски',
       here: 'Ты здесь', early: 'в этом месяце', start: 'Старт', km: 'день', scroll: 'Листай вниз и едь с нами', future: 'Дорога продолжается', pick: 'Показать:',
       title: 'Путь MYKARR – от идеи до приложения', kick: 'Как создаётся MYKARR',
-      h1: 'От идеи до приложения', lead: 'MYKARR делает один человек из Марупе. Здесь всё, что сделано с первого дня: каждый шаг, каждая функция, каждая исправленная ошибка.',
+      h1: 'От идеи до приложения', lead: 'Один человек из Марупе. Всё, что сделано с первого дня.',
       days: 'дней с начала', saves: 'сохранённых изменений кода', lines: 'строк кода', texts: 'текстов на 3 языках', places: 'мест на карте', features: 'слоёв карты', langs: 'языка', tests: 'тест в Google Play',
       next: 'Что дальше', now: 'Сейчас', soon: 'Скоро', later: 'Позже',
       ctaH: 'Хочешь быть частью этого?', ctaP: 'MYKARR растёт вместе с первыми пользователями. Каждый отзыв влияет на то, что будет сделано дальше.', ctaJoin: 'Присоединиться к тесту', ctaFb: 'Оставить отзыв',
-      note: 'Даты настоящие: из заметок проекта и истории кода. История кода ведётся с 19 ноября, поэтому ранние цифры меньше настоящих.',
+      note: 'Даты настоящие. История кода ведётся с 19 ноября.', tap: 'Нажми, чтобы прочитать',
       foot: ['Присоединиться к тесту', 'Карта', 'Путь MYKARR', 'Отзывы', 'Политика конфиденциальности', 'Условия использования'],
       months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
     },
@@ -277,8 +282,8 @@ h1 em{font-style:normal;color:var(--accent)}
     const days = dayNo(new Date().toISOString().slice(0, 10));
     const stat = (n, label, plus) => `<div class="stat"><b data-count="${n}" data-plus="${plus ? '+' : ''}">${counted || reduce ? nf(n) + (plus ? '+' : '') : '0'}</b><span>${label}</span></div>`;
     let html = `<section class="hero"><div><div class="kick">${t.kick}</div><h1>${t.h1.replace(/(\S+)$/, '<em>$1</em>')}</h1><p class="lead">${t.lead}</p>
-      <div class="stats">${stat(days, t.days, true)}${stat(S.saves, t.saves)}${stat(S.lines, t.lines, true)}${stat(S.texts, t.texts)}
-      ${places == null ? `<div class="stat"><b>…</b><span>${t.places}</span></div>` : stat(places, t.places)}${stat(S.features, t.features)}${stat(3, t.langs)}<div class="stat"><b>1.1.1</b><span>${t.tests}</span></div></div></div>
+      <div class="stats">${stat(days, t.days, true)}${stat(S.saves, t.saves)}${stat(S.lines, t.lines, true)}
+      ${places == null ? `<div class="stat"><b>…</b><span>${t.places}</span></div>` : stat(places, t.places)}</div></div>
       <div class="gaugebox">${gauge()}<div class="read"><b id="gDay">1</b><span>${t.km}</span></div><div class="hint">↓ ${t.scroll}</div></div></section>`;
     const cats = [['all', t.fAll], ['app', t.fApp], ['map', t.fMap], ['people', t.fPeople], ['launch', t.fLaunch]];
     html += `<div class="bar"><span class="pick">${t.pick}</span><div class="chips" id="flt">${cats.map(([k, v]) => `<button data-f="${k}" class="${k === filter ? 'on' : ''}">${v}</button>`).join('')}</div><span class="now" id="now"></span></div>`;
@@ -292,7 +297,7 @@ h1 em{font-style:normal;color:var(--accent)}
       }
       const [title, text] = e[idx], cat = CAT[i], cl = cats.find((c) => c[0] === cat)[1];
       html += `<div class="stop${side++ % 2 ? ' r' : ''}" data-cat="${cat}" data-month="${ym}" data-day="${dayNo(e[0])}"${e[0].length > 7 ? ' data-dated="1"' : ''}><div class="card${e[2] ? ' big' : ''}">
-        <div class="em">${e[1]}</div><div class="when">${e[0].length > 7 ? when(e[0], l) + ' · ' + t.km + ' ' + dayNo(e[0]) : t.early}</div><h3>${esc(title)}</h3><p>${esc(text)}</p><span class="tag">${cl}</span></div></div>`;
+        <div class="em">${e[1]}</div><div class="when">${e[0].length > 7 ? when(e[0], l) + ' · ' + t.km + ' ' + dayNo(e[0]) : when(e[0], l)}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${e[2] ? '' : `<span class="more">${t.tap} ＋</span>`}</div></div>`;
     });
     html += `<div class="pin" id="pin"><div>📍 ${t.here} · ${t.km} ${days}</div></div></div>`;
     html += `<div class="trip end"><div class="road future"></div><div class="sign in"><div>${t.next}<small>${t.future}</small></div></div>
@@ -334,7 +339,7 @@ h1 em{font-style:normal;color:var(--accent)}
       root.querySelectorAll('.trip .sign[data-month]').forEach((s) => s.classList.toggle('hidden', !vis.has(s.dataset.month)));
       onScroll();
     };
-    root.querySelectorAll('.stop .card').forEach((c) => c.onclick = () => c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }));
+    root.querySelectorAll('.stop .card:not(.big)').forEach((c) => c.onclick = () => c.classList.toggle('open'));
     onScroll();
   }
   // the car drives down the road as you scroll; the speedometer and the "now" chip follow it
@@ -364,7 +369,7 @@ h1 em{font-style:normal;color:var(--accent)}
   document.addEventListener('mk:lang', render);
   render();
   Promise.all([fetch('data/fuel_stations_lv.json').then((r) => r.json()), fetch('data/map_places_lv.json').then((r) => r.json())])
-    .then(([a, b]) => { places = a.length + b.length; const el = document.querySelector('.stats .stat:nth-child(5)'); if (el) el.outerHTML = `<div class="stat"><b>${nf(places)}</b><span>${T[L()].places}</span></div>`; }).catch(() => {});
+    .then(([a, b]) => { places = a.length + b.length; const el = document.querySelector('.stats .stat:nth-child(4)'); if (el) el.outerHTML = `<div class="stat"><b>${nf(places)}</b><span>${T[L()].places}</span></div>`; }).catch(() => {});
 })();
 </script>
 </body>
