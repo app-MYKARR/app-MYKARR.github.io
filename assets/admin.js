@@ -1141,7 +1141,7 @@
         <label style="margin-top:18px">Caption <small class="muted">(edit freely)</small></label><textarea id="pwCap" rows="8" style="width:100%"></textarea>
         <div class="row" style="margin-top:8px"><button class="btn2 btnsm" id="pwCopy">Copy caption</button></div></div>
         <canvas id="pwCanvas" class="sc-canvas"></canvas></div></div>` : ''}`;
-    dropsSection(el, nm);
+    dropsSection(el, nm).then(() => linksSection(el));
     if (!w.grades.length) return;
     postGrades = postGrades.filter((g) => have.has(g)); if (!postGrades.length) postGrades = [...have].slice(0, 3);
     const items = () => postGrades.map((g) => w.grades.find((x) => x.grade === g)).filter(Boolean)
@@ -1199,7 +1199,7 @@
       <div class="row" style="margin-bottom:12px"><div class="seg" id="pdDays">${[1, 3, 7].map((d) => `<button data-d="${d}" class="${d === dropDays ? 'on' : ''}">${d === 1 ? 'Today' : 'Last ' + d + ' days'}</button>`).join('')}</div></div>
       <div id="pdBody"></div>`;
     el.appendChild(box);
-    box.querySelector('#pdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dropDays = +b.dataset.d; box.remove(); dropsSection(el, nm); };
+    box.querySelector('#pdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dropDays = +b.dataset.d; const n = document.createElement('div'); box.replaceWith(n); dropsSection(n, nm); };
     const body = box.querySelector('#pdBody'); loading(body);
     let rows;
     try { rows = await rpc('admin_price_drops', { p_days: dropDays, p_min_cents: 2 }); }
@@ -1310,6 +1310,124 @@
     g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
     g.textAlign = 'right'; g.fillStyle = ACC; g.font = `800 32px ${F}`;
     g.fillText(t.cta, W - pad, H - (story ? 96 : 62));
+  }
+
+  // ---- 🔗 link maker + post templates (no server part: ?ref= is counted by track_visit and join_testers)
+  const LINK_KEY = 'mk_ref_links';
+  const PAGES = [['join', 'Join (Beta)', 'join'], ['map', 'Fuel map', 'map'], ['home', 'Home', ''], ['testers', 'For testers', 'testeri']];
+  const WHERE = ['threads', 'fb', 'fbgroup', 'insta', 'tiktok', 'discord', 'flyer', 'friend'];
+  const savedLinks = () => { try { return JSON.parse(localStorage.getItem(LINK_KEY) || '[]'); } catch (e) { return []; } };
+  const saveLinks = (a) => { try { localStorage.setItem(LINK_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) {} };
+  const refSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  const SITE = 'https://app-mykarr.github.io/';
+  const TEMPLATES = {
+    beta: {
+      name: '📱 Beta invite', page: 'join',
+      lv: 'Taisu MYKARR: bezmaksas lietotni auto izdevumiem, apkopju atgādinājumiem un degvielas cenu kartei Latvijā. 🚗\n\nMeklēju testētājus Android telefonos (iPhone drīzumā). Pieteikties var šeit:\n{link}\n\nPaldies katram, kas palīdz!',
+      ru: 'Делаю MYKARR — бесплатное приложение для расходов на авто, напоминаний о ТО и карты цен на топливо в Латвии. 🚗\n\nИщу тестировщиков на Android (iPhone скоро). Записаться можно здесь:\n{link}\n\nСпасибо всем, кто поможет!',
+      en: 'I\'m building MYKARR: a free app for car costs, service reminders and a fuel price map for Latvia. 🚗\n\nLooking for Android testers (iPhone soon). Sign up here:\n{link}\n\nThanks to everyone who helps!',
+    },
+    map: {
+      name: '⛽ Fuel map', page: 'map',
+      lv: 'Kur šodien lētākā degviela? ⛽ MYKARR kartē autovadītāji paši ziņo un apstiprina cenas visā Latvijā. Skaties bez konta:\n{link}',
+      ru: 'Где сегодня дешевле топливо? ⛽ На карте MYKARR водители сами сообщают и подтверждают цены по всей Латвии. Смотри без аккаунта:\n{link}',
+      en: 'Where is fuel cheapest today? ⛽ On the MYKARR map drivers report and confirm prices across Latvia. No account needed:\n{link}',
+    },
+    group: {
+      name: '👥 Car group intro', page: 'join',
+      lv: 'Sveiki! Esmu Ralfs no Mārupes, pats esmu auto entuziasts un taisu lietotni MYKARR. Tajā var:\n• pierakstīt degvielu, apkopes un izdevumus (arī noskenējot čeku)\n• saņemt atgādinājumus par eļļu, riepām, TA\n• redzēt degvielas cenas kartē\n• dalīties ar auto ģimenē\n\nTas ir bezmaksas, un man ļoti noderētu jūsu atsauksmes. Beta tests:\n{link}\n\nJa šāds ieraksts te nav vēlams, dodiet ziņu, izdzēsīšu.',
+      ru: 'Привет! Я Ральф из Марупе, сам автолюбитель, делаю приложение MYKARR. В нём можно:\n• записывать топливо, ТО и расходы (в том числе сканом чека)\n• получать напоминания о масле, шинах, техосмотре\n• видеть цены на топливо на карте\n• делиться авто с семьёй\n\nЭто бесплатно, и мне очень пригодятся ваши отзывы. Бета-тест:\n{link}\n\nЕсли такой пост здесь неуместен — напишите, удалю.',
+      en: 'Hi! I\'m Ralfs from Mārupe, a car guy building an app called MYKARR. With it you can:\n• log fuel, services and costs (also by scanning the receipt)\n• get reminders for oil, tyres, inspection\n• see fuel prices on a map\n• share a car with your family\n\nIt\'s free, and your feedback would help me a lot. Beta test:\n{link}\n\nIf posts like this aren\'t welcome here, let me know and I\'ll delete it.',
+    },
+    short: {
+      name: '✂ Short (story / comment)', page: 'join',
+      lv: 'MYKARR: auto izdevumi, atgādinājumi un degvielas cenu karte vienā lietotnē. Bezmaksas beta 👉 {link}',
+      ru: 'MYKARR: расходы на авто, напоминания и карта цен на топливо в одном приложении. Бесплатная бета 👉 {link}',
+      en: 'MYKARR: car costs, reminders and a fuel price map in one app. Free beta 👉 {link}',
+    },
+  };
+  let tplKey = 'beta', tplLang = 'lv';
+
+  function linksSection(el) {
+    const box = document.createElement('div');
+    box.innerHTML = `<h2 class="sec-h" style="margin-top:34px">🔗 Links with ?ref=</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Give every post its own link. Stats → Website visitors → "Your ?ref= links" and 🚀 Growth then show what each one brought (visits and sign-ups).</p>
+      <div class="card"><div class="lm-grid">
+        <div><label>Page</label><div class="chips" id="lmPage">${PAGES.map(([k, l]) => `<button data-p="${k}">${l}</button>`).join('')}</div></div>
+        <div><label>Where you post it</label><div class="chips" id="lmWhere">${WHERE.map((w) => `<button data-w="${w}">${w}</button>`).join('')}</div></div>
+        <div><label>Name it (optional, e.g. the group or date)</label><input id="lmName" placeholder="auto-latvija or 1227" maxlength="30" style="width:100%"></div>
+      </div>
+      <div class="lm-out"><code id="lmLink"></code><button class="btn1 btnsm" id="lmCopy">Copy link</button><button class="btn2 btnsm" id="lmQr">QR code</button><button class="btn2 btnsm" id="lmSave">☆ Save</button></div>
+      <div id="lmQrBox"></div></div>
+      <div class="card" style="margin-top:14px"><h3>Saved links</h3><div id="lmSaved"></div></div>
+      <h2 class="sec-h" style="margin-top:34px">✍ Post templates</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Ready texts with the link above put in. Edit freely before posting.</p>
+      <div class="card"><div class="row" style="gap:14px;flex-wrap:wrap"><div class="chips" id="tpKind">${Object.entries(TEMPLATES).map(([k, t]) => `<button data-k="${k}">${t.name}</button>`).join('')}</div>
+        <div class="chips" id="tpLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div></div>
+        <textarea id="tpText" rows="10" style="width:100%;margin-top:12px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn1 btnsm" id="tpCopy">Copy text</button><span class="muted" style="font-size:13px" id="tpNote"></span></div></div>`;
+    el.appendChild(box);
+    let page = 'join', where = 'threads';
+    const link = () => {
+      const pg = PAGES.find((p) => p[0] === page)[2];
+      const code = refSlug([where, $('lmName').value].filter(Boolean).join('-'));
+      return SITE + pg + (code ? '?ref=' + code : '');
+    };
+    const tplText = () => TEMPLATES[tplKey][tplLang].replace('{link}', link());
+    const refresh = () => {
+      box.querySelectorAll('#lmPage button').forEach((b) => b.classList.toggle('on', b.dataset.p === page));
+      box.querySelectorAll('#lmWhere button').forEach((b) => b.classList.toggle('on', b.dataset.w === where));
+      box.querySelectorAll('#tpKind button').forEach((b) => b.classList.toggle('on', b.dataset.k === tplKey));
+      box.querySelectorAll('#tpLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === tplLang));
+      $('lmLink').textContent = link();
+      $('tpText').value = tplText();
+      const want = TEMPLATES[tplKey].page;
+      $('tpNote').textContent = want !== page ? 'Tip: this text fits the "' + PAGES.find((p) => p[0] === want)[1] + '" page better.' : '';
+      $('lmQrBox').innerHTML = '';
+    };
+    const copy = async (t, msg) => { try { await navigator.clipboard.writeText(t); toast(msg); } catch (e) { toast('Copy failed: select it and press Ctrl + C'); } };
+    box.querySelector('#lmPage').onclick = (e) => { const b = e.target.closest('button'); if (b) { page = b.dataset.p; refresh(); } };
+    box.querySelector('#lmWhere').onclick = (e) => { const b = e.target.closest('button'); if (b) { where = b.dataset.w; refresh(); } };
+    $('lmName').oninput = refresh;
+    box.querySelector('#tpKind').onclick = (e) => { const b = e.target.closest('button'); if (b) { tplKey = b.dataset.k; page = TEMPLATES[tplKey].page; refresh(); } };
+    box.querySelector('#tpLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { tplLang = b.dataset.l; refresh(); } };
+    $('lmCopy').onclick = () => copy(link(), 'Link copied');
+    $('tpCopy').onclick = () => copy($('tpText').value, 'Text copied');
+    $('lmSave').onclick = () => {
+      const l = link(), a = savedLinks().filter((x) => x.url !== l);
+      a.unshift({ url: l, at: new Date().toISOString() }); saveLinks(a); drawSaved(); toast('Saved');
+    };
+    $('lmQr').onclick = async () => {
+      try {
+        if (!window.qrcode) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+        const q = window.qrcode(0, 'M'); q.addData(link()); q.make();
+        const n = q.getModuleCount(), px = 12, m = 4, size = (n + m * 2) * px;
+        const cv = document.createElement('canvas'); cv.width = cv.height = size;
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.fillStyle = '#0b0d12';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + m) * px, (r + m) * px, px, px);
+        cv.className = 'lm-qr';
+        const a = document.createElement('a'); a.textContent = '⬇ Download QR (PNG)'; a.className = 'btn2 btnsm'; a.href = cv.toDataURL('image/png');
+        a.download = 'mykarr-qr-' + (refSlug([where, $('lmName').value].filter(Boolean).join('-')) || page) + '.png';
+        $('lmQrBox').innerHTML = ''; $('lmQrBox').append(cv, a);
+      } catch (e) { toast('Couldn\'t load the QR maker. Check the internet.'); }
+    };
+    async function drawSaved() {
+      const a = savedLinks(), w = $('lmSaved');
+      if (!a.length) { w.innerHTML = '<div class="none" style="padding:12px">Nothing saved yet. Make a link and press ☆ Save.</div>'; return; }
+      let codes = [];
+      try { const st = await rpc('admin_site_stats', { p_days: 90 }); codes = st.codes || []; } catch (e) { /* stats are optional here */ }
+      w.innerHTML = `<table class="mini"><thead><tr><th>Link</th><th class="r">Visitors (90 d)</th><th class="r">Sign-ups</th><th></th></tr></thead><tbody>${a.map((x, i) => {
+        const code = (new URL(x.url).searchParams.get('ref') || '').toLowerCase(), s = codes.find((c) => c.code === code);
+        return `<tr><td><code>${esc(x.url.replace(SITE, ''))}</code> <small class="muted">${day(x.at)}</small></td><td class="r">${s ? s.visitors : 0}</td><td class="r">${s ? s.signups : 0}</td>
+          <td class="r"><button class="btn2 btnsm" data-cp="${i}">Copy</button> <button class="linkbtn" data-rm="${i}">✕</button></td></tr>`;
+      }).join('')}</tbody></table>`;
+      w.onclick = (e) => {
+        const c = e.target.closest('[data-cp]'), r = e.target.closest('[data-rm]');
+        if (c) copy(a[+c.dataset.cp].url, 'Link copied');
+        if (r) { a.splice(+r.dataset.rm, 1); saveLinks(a); drawSaved(); }
+      };
+    }
+    refresh(); drawSaved();
   }
 
   function drawWeekCard(cv, w, items, nm) {

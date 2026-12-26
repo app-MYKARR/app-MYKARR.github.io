@@ -131,3 +131,13 @@
 td.ch{font-variant-numeric:tabular-nums}td.ch small{color:var(--muted)}
 .fn-row.wide{grid-template-columns:190px 1fr 50px 280px}
 @media (max-width:760px){.fn-row.wide{grid-template-columns:110px 1fr 40px}}
+
+/* link maker */
+.lm-grid{display:grid;gap:12px}
+.lm-grid label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+.lm-out{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:10px 12px;background:var(--card2);border-radius:12px}
+.lm-out code{flex:1;min-width:200px;font-size:14px;word-break:break-all}
+#lmQrBox{display:flex;gap:12px;align-items:end;margin-top:12px}
+.lm-qr{width:180px;height:180px;border-radius:10px;image-rendering:pixelated}
+#tab-posts textarea,#tab-posts input{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;line-height:1.45}
+#tab-posts textarea:focus,#tab-posts input:focus{outline:2px solid var(--accent);outline-offset:1px}
