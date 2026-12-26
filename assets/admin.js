@@ -1062,7 +1062,8 @@
     g.fillStyle = '#fff'; g.fillText('MY', x, y); g.fillStyle = acc; g.fillText('KARR', x + a, y); g.restore();
   }
   let postTitle = '';   // the big title on the picture ('' = the default for the type and language)
-  const defaultTitle = (type) => type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
+  const defaultTitle = (type) => type === 'roads' ? RT[postLang].title : type === 'map' ? MT[postLang].title
+    : type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
     : type === 'drop' ? DT[postLang].title : PT[postLang].title;
   function paintGreet(g) {
     const t = TH(); if (!t.greet || !postGreet) return;
@@ -1189,7 +1190,7 @@
     const d = carDays;
     return { lv: d === 365 ? 'pēdējā gadā' : 'pēdējās ' + d + ' dienās', ru: d === 365 ? 'за последний год' : 'за последние ' + d + ' дней', en: d === 365 ? 'in the last year' : 'in the last ' + d + ' days' }[l];
   };
-  function drawCard(cv, data) {
+  function drawCard(cv, data, opt) {   // opt = { title, sub, items: [{ num, label }] } for the road and map pictures
     const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, NEEDLE = '#ff5722';
@@ -1207,12 +1208,12 @@
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     drawWordmark(g, W, 150, 50, ACC); g.textAlign = 'left';
     g.fillStyle = '#fff'; g.font = `800 ${postSize === 'story' ? 88 : 76}px ${F}`;
-    g.fillText(postTitle || defaultTitle('numbers'), pad, postSize === 'story' ? 300 : 260);
+    g.fillText(postTitle || (opt ? opt.title : defaultTitle('numbers')), pad, postSize === 'story' ? 300 : 260);
     g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `500 32px ${F}`;
-    const span = numSpan(data, postLang);
-    g.fillText({ lv: 'Latvijas autovadītāji kopā · ', ru: 'Водители Латвии вместе · ', en: 'Drivers in Latvia, together · ' }[postLang] + span, pad, postSize === 'story' ? 360 : 312);
+    const sub = opt ? opt.sub : { lv: 'Latvijas autovadītāji kopā · ', ru: 'Водители Латвии вместе · ', en: 'Drivers in Latvia, together · ' }[postLang] + numSpan(data, postLang);
+    g.fillText(sub, pad, postSize === 'story' ? 360 : 312);
     // the numbers
-    const items = scPick.map((k) => scText(k, data.s, data.places, postLang));
+    const items = opt ? opt.items : scPick.map((k) => scText(k, data.s, data.places, postLang));
     const top = postSize === 'story' ? 470 : 380, bottom = H - 170;
     const grid = postSize === 'square' && items.length === 4;
     const cols = grid ? 2 : 1, rows = Math.ceil(items.length / cols);
@@ -1232,11 +1233,13 @@
       const blockH = size * 0.74 + gap + lsize;
       const by = y + (ch - blockH) / 2 + size * 0.74;
       g.fillStyle = '#fff'; g.fillText(it.num, x + 44, by);
-      g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 ${lsize}px ${F}`; g.fillText(it.label, x + 44, by + gap + lsize);
+      let ls = lsize; g.font = `600 ${ls}px ${F}`;
+      while (g.measureText(it.label).width > cw - 70 && ls > 18) { ls -= 1; g.font = `600 ${ls}px ${F}`; }
+      g.fillStyle = 'rgba(255,255,255,.72)'; g.fillText(it.label, x + 44, by + gap + lsize);
     });
     // footer
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 34px ${F}`;
-    g.fillText('app-mykarr.github.io', pad, H - 80);
+    g.fillText(opt && opt.url ? opt.url : 'app-mykarr.github.io', pad, H - 80);
   }
 
   // ================================================================ 📣 POSTS
@@ -1271,7 +1274,7 @@
 
   // One picture maker for every kind of post: pick the kind, pick the data, then download + copy.
   let postType = 'week';
-  const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['numbers', '🚗 App numbers']];
+  const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['roads', '🚧 Roads & weather'], ['map', '🗺 Map facts'], ['numbers', '🚗 App numbers']];
   const SIZES = '<button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button>';
   loaders.posts = async function () {
     const el = $('tab-posts');
@@ -1335,6 +1338,8 @@
     try { nm = await loadNames(); } catch (e) { failed(box, e); return; }
     if (postType === 'week') weekData(box, nm, setPic);
     else if (postType === 'drop') dropData(box, nm, setPic);
+    else if (postType === 'roads') roadsData(box, nm, setPic);
+    else if (postType === 'map') mapData(box, nm, setPic);
     else numbersData(box, nm, setPic);
   };
 
@@ -1401,7 +1406,7 @@
   }
 
   // ---- 📉 price drops (admin_price_drops)
-  let dropDays = 3;
+  let dropDays = 3, dropGrade = 'all';
   const DT = {
     lv: { title: 'Cena nokritās!', was: 'bija', low30: 'Zemākā cena šeit 30 dienās', avg: 'Vidēji šodien', foot: 'Autovadītāju apstiprināta cena MYKARR kartē', cta: 'Skaties karti →', today: 'šodien', yday: 'vakar' },
     ru: { title: 'Цена упала!', was: 'было', low30: 'Самая низкая цена здесь за 30 дней', avg: 'В среднем сегодня', foot: 'Цена, подтверждённая водителями на карте MYKARR', cta: 'Смотри карту →', today: 'сегодня', yday: 'вчера' },
@@ -1420,19 +1425,30 @@
       return;
     }
     if (!rows.length) { body.innerHTML = '<div class="none">No price drops of 2+ cents in this time. Check again later.</div>'; setPic(null); return; }
-    body.innerHTML = `<div class="card"><table class="mini"><thead><tr><th>Station</th><th>Grade</th><th class="r">Before</th><th class="r">Now</th><th class="r">Drop</th><th>When</th><th></th><th></th></tr></thead><tbody>
+    const all = rows, ORDER = ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'];
+    const have = ORDER.filter((g) => all.some((r) => r.grade === g));
+    if (dropGrade !== 'all' && !have.includes(dropGrade)) dropGrade = 'all';
+    const render = () => {
+      rows = dropGrade === 'all' ? all : all.filter((r) => r.grade === dropGrade);
+      body.innerHTML = `<div class="chips" id="pdGrade" style="margin-bottom:10px"><button data-g="all" class="${dropGrade === 'all' ? 'on' : ''}">All fuels · ${all.length}</button>${have.map((g) => `<button data-g="${g}" class="${dropGrade === g ? 'on' : ''}">${esc({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g)} · ${all.filter((r) => r.grade === g).length}</button>`).join('')}</div>
+      <div class="card"><table class="mini"><thead><tr><th>Station</th><th>Grade</th><th class="r">Before</th><th class="r">Now</th><th class="r">Drop</th><th>When</th><th></th><th></th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr data-row="${i}"><td>${esc(nm.station(r.station_id))}</td><td>${gradeChip(r.grade)}</td>
         <td class="r muted">${eur(r.prev_price, 'en')} <small>${day(r.prev_day).slice(0, 6)}</small></td><td class="r"><b>${eur(r.price, 'en')}</b></td>
         <td class="r" style="color:var(--green)"><b>−${String(r.drop_cents).replace(/\.0$/, '')} c</b></td><td>${day(r.day).slice(0, 6)}</td>
         <td>${r.lowest_30 ? '<span class="tag inv" title="Lowest at this station in 30 days">🏆 30-day low</span>' : ''}</td>
         <td><button class="btn2 btnsm" data-i="${i}">Use</button></td></tr>`).join('')}</tbody></table></div>`;
+      use(0);
+    };
     const use = (i) => {
       body.querySelectorAll('tr[data-row]').forEach((tr) => tr.classList.toggle('pt-sel', +tr.dataset.row === i));
       body.querySelectorAll('button[data-i]').forEach((b) => { const on = +b.dataset.i === i; b.textContent = on ? '✓ In the picture' : 'Use'; b.className = on ? 'btn1 btnsm' : 'btn2 btnsm'; });
       setPic(dropPicture(rows[i], nm));
     };
-    body.onclick = (e) => { const b = e.target.closest('button[data-i]'); if (b) use(+b.dataset.i); };
-    use(0);
+    body.onclick = (e) => {
+      const g = e.target.closest('#pdGrade button'); if (g) { dropGrade = g.dataset.g; render(); return; }
+      const b = e.target.closest('button[data-i]'); if (b) use(+b.dataset.i);
+    };
+    render();
   }
   function dropPicture(r, nm) {
     const st = nm.get('fuel', r.station_id) || {};
@@ -1454,6 +1470,129 @@
         return line + extra + '\n\n' + tail;
       },
     };
+  }
+
+  // ---- 🚧 roads & weather (road_features: transportdata.gov.lv data the map shows) + 🗺 map facts
+  const RT = {
+    lv: { title: 'Ceļi šodien', closed: 'slēgti ceļa posmi', works: 'ceļa darbi', planned: 'plānoti ceļa darbi', poor: 'vietas ar sliktu ceļa stāvokli', incident: 'satiksmes notikumi',
+      icy: 'meteostacijas ar segumu ap 0 °C', noIce: 'slidenības pazīmju nav', cold: 'aukstākais segums', avg: 'vidējā seguma t°', stations: 'meteostacijas', head: 'Situācija uz Latvijas ceļiem', drive: 'Brauciet uzmanīgi!', src: 'Avots: transportdata.gov.lv' },
+    ru: { title: 'Дороги сегодня', closed: 'закрытых участков', works: 'дорожных работ', planned: 'запланированных работ', poor: 'мест с плохим состоянием дороги', incident: 'происшествий',
+      icy: 'метеостанций с покрытием около 0 °C', noIce: 'признаков гололёда нет', cold: 'самое холодное покрытие', avg: 'средняя t° покрытия', stations: 'метеостанций', head: 'Ситуация на дорогах Латвии', drive: 'Будьте осторожны!', src: 'Источник: transportdata.gov.lv' },
+    en: { title: 'Roads today', closed: 'closed road sections', works: 'roadworks', planned: 'planned roadworks', poor: 'spots with poor road condition', incident: 'traffic incidents',
+      icy: 'weather stations with the road near 0 °C', noIce: 'no signs of ice', cold: 'coldest road surface', avg: 'average road t°', stations: 'weather stations', head: 'On Latvia\u2019s roads right now', drive: 'Drive safely!', src: 'Source: transportdata.gov.lv' },
+  };
+  const MT = {
+    lv: { title: 'Karte skaitļos', sub: 'Viss autovadītājam vienā kartē', fuel: 'degvielas stacijas', car_wash: 'auto mazgātavas', ev_charger: 'uzlādes stacijas', car_repair: 'autoservisi', car_parts: 'rezerves daļu veikali', tyres: 'riepu servisi', priced: 'stacijas ar svaigu cenu', cheap: 'lētākā 95 šobrīd', all: 'vietas kartē' },
+    ru: { title: 'Карта в цифрах', sub: 'Всё для водителя на одной карте', fuel: 'заправок', car_wash: 'автомоек', ev_charger: 'зарядных станций', car_repair: 'автосервисов', car_parts: 'магазинов запчастей', tyres: 'шиномонтажей', priced: 'заправок со свежей ценой', cheap: 'самый дешёвый 95 сейчас', all: 'мест на карте' },
+    en: { title: 'The map in numbers', sub: 'Everything a driver needs on one map', fuel: 'fuel stations', car_wash: 'car washes', ev_charger: 'EV chargers', car_repair: 'repair shops', car_parts: 'parts shops', tyres: 'tyre shops', priced: 'stations with a fresh price', cheap: 'cheapest 95 right now', all: 'places on the map' },
+  };
+  const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  const nfl = (n) => new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[postLang] || 'en-GB').format(n);
+  const tC = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + String(Math.abs(v).toFixed(1)).replace('.', postLang === 'en' ? '.' : ',') + '°';
+  const todayText = () => new Date().toLocaleDateString({ lv: 'lv-LV', ru: 'ru-RU' }[postLang] || 'en-GB', { day: 'numeric', month: 'long', timeZone: TZ });
+  // a fact chooser (2–4) shared by the road and map pictures
+  function factPicture(facts, pick, opts) {
+    const avail = () => facts().filter((f) => f.ok !== false);
+    return {
+      extra: `<label>Facts on the picture (pick 2–4)</label><div class="chips" id="pfFacts"></div>`,
+      bind(redraw) {
+        const sync = () => {
+          $('pfFacts').innerHTML = avail().map((f) => `<button data-k="${f.k}" class="${pick.includes(f.k) ? 'on' : ''}">${esc(f.num)} ${esc(f.label)}</button>`).join('');
+        };
+        $('pfFacts').onclick = (e) => {
+          const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+          if (pick.includes(k)) { if (pick.length > 2) pick.splice(pick.indexOf(k), 1); else toast('Keep at least 2'); }
+          else if (pick.length < 4) pick.push(k); else toast('4 at most: untick one first');
+          sync(); redraw();
+        };
+        sync();
+        $('ptLang').addEventListener('click', () => setTimeout(sync, 0));
+      },
+      draw: (cv) => { const f = avail(); drawCard(cv, null, { url: 'app-mykarr.github.io/map', title: opts.title(), sub: opts.sub(), items: pick.map((k) => f.find((x) => x.k === k)).filter(Boolean) }); },
+      file: opts.file,
+      caption: () => opts.caption(avail().filter((f) => pick.includes(f.k))),
+    };
+  }
+
+  let roadPick = ['closed', 'works', 'icy', 'cold'];
+  async function roadsData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">What the 🚧 Ceļi layer shows right now (transportdata.gov.lv, updated every 30 min). Good for a morning post on icy or snowy days. "Near 0 °C" = road surface 0.5 °C or colder.</p><div id="prBody"></div>`;
+    const body = $('prBody'); loading(body);
+    let rows;
+    try { rows = await MK.rpc('road_features'); } catch (e) {
+      if (String(e.message || e).includes('road_features')) body.innerHTML = '<div class="none">Run <b>supabase/road_data.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    const by = (k) => rows.filter((r) => r.kind === k);
+    const ws = by('weather').filter((r) => r.props && r.props.road_c != null);
+    const icy = ws.filter((r) => r.props.road_c <= 0.5);
+    const coldest = ws.slice().sort((a, b) => a.props.road_c - b.props.road_c)[0];
+    const avg = ws.length ? ws.reduce((a, r) => a + r.props.road_c, 0) / ws.length : null;
+    const notable = [...by('closed'), ...by('winter'), ...by('incident')].slice(0, 8);
+    body.innerHTML = `<div class="card"><div class="tiles">
+      ${tile(by('closed').length, 'Closed sections')}${tile(by('works').length, 'Roadworks', by('planned').length + ' planned')}
+      ${tile(by('winter').length, 'Poor road condition')}${tile(by('incident').length, 'Incidents')}
+      ${tile(icy.length + ' / ' + ws.length, 'Stations near 0 °C')}${tile(coldest ? coldest.props.road_c + '°' : '—', 'Coldest road', coldest ? esc(coldest.title) : '')}</div>
+      ${notable.length ? `<table class="mini" style="margin-top:12px"><tbody>${notable.map((r) => `<tr><td>${{ closed: '⛔', winter: '❄', incident: '⚠' }[r.kind]}</td><td>${esc(r.title || '')}</td><td class="muted">${esc((r.props && (r.props.road || r.props.place)) || '')}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
+    const facts = () => {
+      const t = RT[postLang];
+      return [
+        { k: 'closed', num: nfl(by('closed').length), label: t.closed, line: `⛔ ${cap1(t.closed)}: ${by('closed').length}` },
+        { k: 'works', num: nfl(by('works').length), label: t.works, line: `🚧 ${cap1(t.works)}: ${by('works').length}` },
+        { k: 'planned', num: nfl(by('planned').length), label: t.planned, line: `📅 ${cap1(t.planned)}: ${by('planned').length}`, ok: by('planned').length > 0 },
+        { k: 'poor', num: nfl(by('winter').length), label: t.poor, line: `❄ ${cap1(t.poor)}: ${by('winter').length}` },
+        { k: 'incident', num: nfl(by('incident').length), label: t.incident, line: `⚠ ${cap1(t.incident)}: ${by('incident').length}` },
+        { k: 'icy', num: icy.length ? icy.length + ' / ' + ws.length : '0', label: icy.length ? t.icy : t.noIce, line: icy.length ? `🧊 ${cap1(t.icy)}: ${icy.length} / ${ws.length}` : `✅ ${cap1(t.noIce)} (${t.stations}: ${ws.length})`, ok: ws.length > 0 },
+        { k: 'cold', num: coldest ? tC(coldest.props.road_c) : '—', label: coldest ? `${t.cold} · ${coldest.title}` : t.cold, line: coldest ? `🌡 ${cap1(t.cold)}: ${tC(coldest.props.road_c)} (${coldest.title})` : '', ok: !!coldest },
+        { k: 'avg', num: avg == null ? '—' : tC(avg), label: t.avg, line: avg == null ? '' : `🌡 ${cap1(t.avg)}: ${tC(avg)}`, ok: avg != null },
+      ];
+    };
+    setPic(factPicture(facts, roadPick, {
+      title: () => RT[postLang].title,
+      sub: () => RT[postLang].head + ' · ' + todayText(),
+      file: () => 'mykarr-roads-' + todayIso(),
+      caption: (fs) => {
+        const t = RT[postLang], link = 'app-mykarr.github.io/map?ref=roads' + todayIso().slice(5).replace('-', '');
+        const more = { lv: 'Visi slēgtie posmi, ceļa darbi un meteostacijas kartē:', ru: 'Все закрытые участки, работы и метеостанции на карте:', en: 'Every closure, roadworks and weather station on the map:' }[postLang];
+        return `${t.head} (${todayText()}):\n\n${fs.map((f) => f.line).filter(Boolean).join('\n')}\n\n${(icy.length || by('winter').length) ? t.drive + ' ' : ''}${more}\n${link}\n\n${t.src}`;
+      },
+    }));
+  }
+
+  let mapPick = ['fuel', 'car_wash', 'ev_charger', 'priced'];
+  async function mapData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">What's on the MYKARR map: places by kind (closed ones left out, approved suggestions counted) and today's prices. "Fresh price" = confirmed by drivers or published by the chain, no guesses.</p><div id="pmBody"></div>`;
+    const body = $('pmBody'); loading(body);
+    let prices = [];
+    try { prices = await MK.rpc('latest_fuel_prices'); } catch (e) { prices = []; }
+    const open = [...nm.all.values()].filter((p) => !p._closed);
+    const count = (k) => open.filter((p) => p.kind === k).length;
+    const good = prices.filter((p) => !MK.isGuess(p) && p.source !== 'unconfirmed');
+    const priced = new Set(good.map((p) => p.station_id)).size;
+    const c95 = good.filter((p) => p.grade === '95').sort((a, b) => a.price - b.price)[0];
+    body.innerHTML = `<div class="card"><div class="tiles">${KINDS.map((k) => tile(count(k), KIND[k] + 's')).join('')}
+      ${tile(priced, 'Stations with a fresh price')}${tile(c95 ? Number(c95.price).toFixed(3) : '—', 'Cheapest 95 now', c95 ? esc(nm.station(c95.station_id)) : '')}</div></div>`;
+    const facts = () => {
+      const t = MT[postLang];
+      const out = KINDS.map((k) => ({ k, num: nfl(count(k)), label: t[k], line: `• ${cap1(t[k])}: ${nfl(count(k))}`, ok: count(k) > 0 }));
+      out.push({ k: 'all', num: nfl(open.length), label: t.all, line: `• ${cap1(t.all)}: ${nfl(open.length)}` });
+      out.push({ k: 'priced', num: nfl(priced), label: t.priced, line: `• ${cap1(t.priced)}: ${nfl(priced)}`, ok: priced > 0 });
+      if (c95) { const st = nm.get('fuel', c95.station_id) || {}; const where = [st.brand || st.name, (st.address || '').split(',').pop().trim()].filter(Boolean).join(', ');
+        out.push({ k: 'cheap', num: eur(c95.price, postLang) + ' €', label: `${t.cheap}${where ? ' · ' + where : ''}`, line: `⛽ ${cap1(t.cheap)}: ${eur(c95.price, postLang)} €${where ? ' (' + where + ')' : ''}` }); }
+      return out;
+    };
+    setPic(factPicture(facts, mapPick, {
+      title: () => MT[postLang].title,
+      sub: () => MT[postLang].sub + ' · ' + todayText(),
+      file: () => 'mykarr-map-' + todayIso(),
+      caption: (fs) => {
+        const link = 'app-mykarr.github.io/map?ref=map' + todayIso().slice(5).replace('-', '');
+        const head = { lv: 'Kas ir MYKARR kartē:', ru: 'Что есть на карте MYKARR:', en: 'What\u2019s on the MYKARR map:' }[postLang];
+        const tail = { lv: 'Degvielas cenas, mazgātavas, uzlāde, servisi un ceļu situācija vienuviet. Bez maksas:', ru: 'Цены на топливо, мойки, зарядки, сервисы и ситуация на дорогах в одном месте. Бесплатно:', en: 'Fuel prices, car washes, charging, services and road conditions in one place. Free:' }[postLang];
+        return `${head}\n\n${fs.map((f) => f.line).join('\n')}\n\n${tail}\n${link}`;
+      },
+    }));
   }
 
   // ---- 🚗 app numbers (admin_app_stats, same period and switch as the Car data tab)
@@ -1589,7 +1728,13 @@
 
   function linksSection(el) {
     const box = document.createElement('div');
-    box.innerHTML = `<h2 class="sec-h" style="margin-top:34px">🔗 Links with ?ref=</h2>
+    box.innerHTML = `      <h2 class="sec-h" style="margin-top:34px">✍ Post templates</h2>
+      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Ready texts with the link below put in. Edit freely before posting.</p>
+      <div class="card"><div class="row" style="gap:14px;flex-wrap:wrap"><div class="chips" id="tpKind">${Object.entries(TEMPLATES).map(([k, t]) => `<button data-k="${k}">${t.name}</button>`).join('')}</div>
+        <div class="chips" id="tpLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div></div>
+        <textarea id="tpText" rows="10" style="width:100%;margin-top:12px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn1 btnsm" id="tpCopy">Copy text</button><span class="muted" style="font-size:13px" id="tpNote"></span></div></div>
+      <h2 class="sec-h" style="margin-top:34px">🔗 Links with ?ref=</h2>
       <p class="muted" style="margin:-4px 0 12px;font-size:14px">Give every post its own link. Stats → Website visitors → "Your ?ref= links" and 🚀 Growth then show what each one brought (visits and sign-ups).</p>
       <div class="card"><div class="lm-grid">
         <div><label>Page</label><div class="chips" id="lmPage">${PAGES.map(([k, l]) => `<button data-p="${k}">${l}</button>`).join('')}</div></div>
@@ -1599,12 +1744,7 @@
       <div class="lm-out"><code id="lmLink"></code><button class="btn1 btnsm" id="lmCopy">Copy link</button><button class="btn2 btnsm" id="lmQr">QR code</button><button class="btn2 btnsm" id="lmSave">☆ Save</button></div>
       <div id="lmQrBox"></div></div>
       <div class="card" style="margin-top:14px"><h3>Saved links</h3><div id="lmSaved"></div></div>
-      <h2 class="sec-h" style="margin-top:34px">✍ Post templates</h2>
-      <p class="muted" style="margin:-4px 0 12px;font-size:14px">Ready texts with the link above put in. Edit freely before posting.</p>
-      <div class="card"><div class="row" style="gap:14px;flex-wrap:wrap"><div class="chips" id="tpKind">${Object.entries(TEMPLATES).map(([k, t]) => `<button data-k="${k}">${t.name}</button>`).join('')}</div>
-        <div class="chips" id="tpLang"><button data-l="lv">LV</button><button data-l="ru">RU</button><button data-l="en">EN</button></div></div>
-        <textarea id="tpText" rows="10" style="width:100%;margin-top:12px"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn1 btnsm" id="tpCopy">Copy text</button><span class="muted" style="font-size:13px" id="tpNote"></span></div></div>`;
+`;
     el.appendChild(box);
     let page = 'join', where = 'threads';
     const link = () => {
