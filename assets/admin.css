@@ -143,3 +143,17 @@ td.ch{font-variant-numeric:tabular-nums}td.ch small{color:var(--muted)}
 #tab-posts textarea:focus,#tab-posts input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .pt-sel td{background:rgba(13,216,191,.08)}
 .pt-looks summary{cursor:pointer;font-size:13px;margin-top:6px}
+
+/* Messages centre (News tab) */
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.tpl{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card,var(--bg));cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.tpl:hover{border-color:var(--accent)}
+.tpl .t{font-weight:700}
+.tpl .s{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpl .m{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+#mPushOpts .chips{margin-top:6px}
+.aud{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:14px}
+.pushprev{margin-top:8px;border:1px solid var(--line);border-radius:16px;padding:10px 14px;max-width:360px;background:var(--bg)}
+.pushprev .ph{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.pushprev .ic{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#14B8A6;color:#fff;font-size:11px;font-weight:800}
+.pushprev p{margin:2px 0 0;font-size:14px}

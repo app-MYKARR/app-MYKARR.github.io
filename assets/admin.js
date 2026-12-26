@@ -360,21 +360,25 @@
     return box;
   }
 
-  // ==================================================================== NEWS
+  // ================================================== NEWS = Messages centre
+  // One editor for a Home banner, a push, or both; ready-made and saved templates; audience + schedule;
+  // tap results. supabase/admin.sql (banners) + push.sql + push_more.sql (pushes).
   const LANGS = ['lv', 'en', 'ru'];
   const annLang = (a, l) => [l, 'en', 'lv'].find((x) => (a['title_' + x] || '').trim()) || 'lv';
   const showingNow = (a) => !a.ended && (!a.starts_at || new Date(a.starts_at) <= new Date()) && (!a.ends_at || new Date(a.ends_at) > new Date());
   loaders.news = async function () {
     const el = $('tab-news');
-    el.innerHTML = `<div class="row"><button class="btn1" id="annNew">+ New announcement</button><button class="btn2" id="pushNew">📲 Send a push only</button>
-      <span class="muted" style="font-size:14px">Shown on the app's Home screen, even without an account. Up to 3 at a time. Latvian is required; an empty language falls back to English, then Latvian.</span></div><div id="annList"></div><div id="pushBox"></div>`;
-    $('annNew').onclick = () => editAnnouncement(null);
-    $('pushNew').onclick = () => editAnnouncement(null, true);
+    el.innerHTML = `<div class="row"><button class="btn1" id="msgNew">+ New message</button>
+      <span class="muted" style="font-size:14px">A message can be a Home banner (shown in the app, even without an account, up to 3 at a time), a push notification, or both. Latvian is required; an empty language falls back to English, then Latvian.</span></div>
+      <h2 class="sec-h" style="margin-top:18px">🧩 Start from a template</h2><div id="tplBox"></div>
+      <h2 class="sec-h" style="margin-top:22px">📰 Home banners</h2><div id="annList"></div><div id="pushBox"></div>`;
+    $('msgNew').onclick = () => editMessage({ mode: 'banner' });
+    templatesBox($('tplBox'));
     pushOverview($('pushBox'));
     const list = $('annList'); loading(list);
     let rows;
     try { rows = await rpc('admin_announcements'); } catch (e) { failed(list, e); return; }
-    if (!rows.length) { list.innerHTML = '<div class="none">No announcements yet.</div>'; return; }
+    if (!rows.length) { list.innerHTML = '<div class="none">No banners yet.</div>'; return; }
     list.innerHTML = '<div class="list">' + rows.map((a, i) => {
       const live = showingNow(a), l = annLang(a, 'lv');
       const status = live ? (a.ends_at ? 'Showing until ' + day(a.ends_at) : 'Showing, until ended') : 'Ended';
@@ -388,102 +392,251 @@
       e.stopPropagation();
       if (await act(() => rpc('admin_end_announcement', { p_id: +b.dataset.end }), 'Ended')) loaders.news();
     });
-    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editAnnouncement(rows[+it.dataset.i]));
+    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i] }));
   };
 
-  // ---- 📲 Push notifications (supabase/push.sql + Edge Function send-push)
-  const AUD = [['', 'Everyone'], ['lv', 'LV only'], ['ru', 'RU only'], ['en', 'EN only']];
-  async function pushOverview(box) {
-    box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2><div class="loading">Loading…</div>';
-    let v;
-    try { v = await rpc('admin_push_overview'); }
-    catch (e) { box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2><div class="none">Not set up yet. Run <b>supabase/push.sql</b> in Supabase → SQL Editor.</div>'; return; }
-    const by = v.by_lang || {};
-    const kindName = { news: '📰 News', car_invite: '🚗 Car invitation', place_approved: '📍 Place approved', level_up: '🏅 Level up', price_drop: '📉 Price drop', icy_roads: '❄ Icy roads' };
-    box.innerHTML = `<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2>
-      <div class="tiles">
-        <div class="tile"><b>${v.devices}</b><span>Phones that can get pushes</span><em>LV ${by.lv || 0} · RU ${by.ru || 0} · EN ${by.en || 0}</em></div>
-        <div class="tile"><b>${v.news_on}</b><span>With News on</span><em>${v.with_account} signed in</em></div>
-        <div class="tile"><b>${v.price_alerts}</b><span>With price alerts</span><em>♥ stations, price alerts on</em></div>
-      </div>
-      <div class="card" style="margin-top:12px"><h3>Last pushes</h3>${v.recent.length ? `<table class="mini"><thead><tr><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Failed</th></tr></thead><tbody>${v.recent.map((r) => `<tr>
-        <td>${when(r.created_at)}</td><td>${esc(kindName[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
-        <td>${r.personal ? 'one person' : r.audience_lang ? r.audience_lang.toUpperCase() + ' phones' : 'everyone'}</td>
-        <td class="r">${r.sent_at == null ? '<span class="muted">waiting…</span>' : r.sent_count ?? '…'}</td><td class="r">${r.failed_count || 0}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes yet.</div>'}
-        <p class="muted" style="font-size:13px;margin:10px 0 0">"Waiting…" for more than a minute: check the Database Webhook (push_outbox → send-push) and the FCM_SERVICE_ACCOUNT secret. Failed = phones where the app was removed (they are cleaned up).</p></div>`;
+  // Ready-made templates. Facts only where they are safe (winter tyres are required in Latvia from 1 December).
+  const BUILT_IN = [
+    { name: '❄ Winter tyres', mode: 'both', kind: 'warning', open: 'garage', when: 'Late November',
+      title: { lv: 'Ziemas riepas: no 1. decembra obligāti', en: 'Winter tyres: required from 1 December', ru: 'Зимние шины: обязательны с 1 декабря' },
+      body: { lv: 'Vēl nav mainītas? Pēc maiņas pieraksti to MYKARR, lai pavasarī zinātu, kad tās likt atpakaļ.', en: 'Not changed yet? Log the change in MYKARR so you know when to swap back in spring.', ru: 'Ещё не поменяли? Запишите смену в MYKARR, чтобы весной знать, когда менять обратно.' } },
+    { name: '☀ Summer tyres', mode: 'push', kind: 'info', open: 'garage', when: 'April',
+      title: { lv: 'Laiks vasaras riepām', en: 'Time for summer tyres', ru: 'Пора на летние шины' },
+      body: { lv: 'Ja jau nomainīji, pieraksti to MYKARR: būs redzams, cik riepas nobraukušas.', en: 'Already changed? Log it in MYKARR to see how far each set has gone.', ru: 'Уже поменяли? Запишите в MYKARR, чтобы видеть пробег каждого комплекта.' } },
+    { name: '🆕 New version', mode: 'both', kind: 'update', open: 'home', when: 'After a Play update',
+      title: { lv: 'Jauna MYKARR versija', en: 'New MYKARR version', ru: 'Новая версия MYKARR' },
+      body: { lv: 'Atjauno lietotni Google Play, lai redzētu jaunumus.', en: 'Update the app in Google Play to see what\'s new.', ru: 'Обновите приложение в Google Play, чтобы увидеть новое.' } },
+    { name: '⛽ Prices this week', mode: 'push', kind: 'info', open: 'map', when: 'Any week',
+      title: { lv: 'Kur šonedēļ lētākā degviela?', en: 'Where is fuel cheapest this week?', ru: 'Где дешевле топливо на этой неделе?' },
+      body: { lv: 'Paskaties kartē un palīdzi citiem: pievieno cenu, kad uzpildi.', en: 'Check the map, and help others: add the price when you fill up.', ru: 'Посмотрите карту и помогите другим: добавьте цену при заправке.' } },
+    { name: '🌿 Jāņi', mode: 'both', kind: 'info', open: 'map', when: '20–23 June',
+      title: { lv: 'Līgo! Brauc droši', en: 'Happy Midsummer! Drive safe', ru: 'С Лиго! Езжайте осторожно' },
+      body: { lv: 'Pirms ceļa paskaties degvielas cenas un ceļus kartē. Uzpilde 23.–24. jūnijā atver slepenu nozīmīti.', en: 'Check fuel prices and roads on the map before you go. A fill-up on 23–24 June unlocks a secret badge.', ru: 'Перед дорогой посмотрите цены и дороги на карте. Заправка 23–24 июня открывает секретный значок.' } },
+  ];
+
+  async function templatesBox(box) {
+    let saved = [];
+    try { saved = await rpc('admin_push_templates'); } catch (e) { /* push_more.sql not run yet */ }
+    const card = (t, i, own) => `<div class="tpl click" data-${own ? 's' : 'b'}="${i}">
+      <div class="t">${esc(t.name)}</div><div class="s">${esc(t.title.lv || t.title.en || '')}</div>
+      <div class="m">${own ? 'Saved' + (t.banner_kind ? ' · banner + push' : ' · push') : esc(t.when) + ' · ' + (t.mode === 'both' ? 'banner + push' : t.mode)}${own ? ` <button class="btn2 btnsm" data-del="${t.id}" title="Delete">🗑</button>` : ''}</div></div>`;
+    box.innerHTML = `<div class="tpls">${BUILT_IN.map((t, i) => card(t, i, false)).join('')}${saved.map((t, i) => card(t, i, true)).join('')}</div>
+      <div class="muted" style="font-size:13px;margin-top:6px">A template only fills the editor: you check it, choose who gets it and when, then send. "Save as template" in the editor adds your own here.</div>`;
+    box.querySelectorAll('[data-b]').forEach((c) => c.onclick = () => { const t = BUILT_IN[+c.dataset.b]; editMessage({ mode: t.mode, tpl: t }); });
+    box.querySelectorAll('[data-s]').forEach((c) => c.onclick = (e) => {
+      if (e.target.closest('[data-del]')) return;
+      const t = saved[+c.dataset.s];
+      editMessage({ mode: t.banner_kind ? 'both' : 'push', tpl: { ...t, kind: t.banner_kind || 'info', open: (t.link || '').startsWith('open:') ? t.link.slice(5) : 'home', link: (t.link || '').startsWith('open:') ? '' : t.link, savedId: t.id } });
+    });
+    box.querySelectorAll('[data-del]').forEach((b) => b.onclick = async (e) => {
+      e.stopPropagation();
+      if (!confirm('Delete this template?')) return;
+      if (await act(() => rpc('admin_delete_push_template', { p_id: +b.dataset.del }), 'Deleted')) templatesBox(box);
+    });
   }
 
-  function editAnnouncement(a, pushOnly) {
+  // ---- 📲 Push overview: scheduled, results per kind, last pushes
+  const KIND_NAME = { news: '📰 News', car_invite: '🚗 Car invitation', place_approved: '📍 Place approved', level_up: '🏅 Level up',
+    price_drop: '📉 Price drop', icy_roads: '❄ Icy roads', price_confirmed: '👍 Price confirmed', be_first: '🥇 Be first',
+    shared_activity: '👥 Shared car', weekly: '📅 Weekly summary' };
+  const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '–');
+  function audText(r) {
+    if (r.personal) return 'one person';
+    const a = r.audience || {}, bits = [];
+    if (r.audience_lang) bits.push(r.audience_lang.toUpperCase());
+    if (a.fuel) bits.push(a.fuel); if (a.region) bits.push(a.region);
+    if (a.inactive_days) bits.push('away ' + a.inactive_days + '+ d'); if (a.below_build) bits.push('build < ' + a.below_build);
+    if (a.signed_in != null) bits.push(a.signed_in ? 'signed in' : 'no account');
+    return bits.length ? bits.join(' · ') : 'everyone';
+  }
+  async function pushOverview(box) {
+    const h = '<h2 class="sec-h" style="margin-top:22px">📲 Push notifications</h2>';
+    box.innerHTML = h + '<div class="loading">Loading…</div>';
+    let v;
+    try { v = await rpc('admin_push_overview'); }
+    catch (e) { box.innerHTML = h + '<div class="none">Not set up yet. Run <b>supabase/push.sql</b> and <b>supabase/push_more.sql</b> in Supabase → SQL Editor.</div>'; return; }
+    const by = v.by_lang || {}, kinds = v.kinds || {}, now = Date.now();
+    const waiting = v.recent.filter((r) => r.sent_at == null && r.deliver_after && new Date(r.deliver_after) > now);
+    const done = v.recent.filter((r) => !waiting.includes(r));
+    const ks = Object.entries(kinds).sort((a, b) => b[1].sent - a[1].sent);
+    box.innerHTML = h + `<div class="tiles">
+        <div class="tile"><b>${v.devices}</b><span>Phones that can get pushes</span><em>LV ${by.lv || 0} · RU ${by.ru || 0} · EN ${by.en || 0}</em></div>
+        <div class="tile"><b>${v.news_on}</b><span>With News on</span><em>${v.with_account} signed in</em></div>
+        <div class="tile"><b>${v.price_alerts}</b><span>With price alerts</span><em>Have "your stations"</em></div>
+        ${v.build ? `<div class="tile"><b>${v.build}</b><span>Newest app build</span><em>for "older than" targeting</em></div>` : ''}
+      </div>
+      ${waiting.length ? `<div class="card" style="margin-top:12px"><h3>🕒 Scheduled</h3><table class="mini"><thead><tr><th>Goes out</th><th>What</th><th>To</th><th></th></tr></thead><tbody>${waiting.map((r) => `<tr>
+        <td>${when(r.deliver_after)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}</div></td><td>${esc(audText(r))}</td>
+        <td class="r"><button class="btn2 btnsm" data-cancel="${r.id}">Cancel</button></td></tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="card" style="margin-top:12px"><h3>Taps in the last 30 days</h3>${ks.length ? `<table class="mini"><thead><tr><th>Kind</th><th class="r">Pushes</th><th class="r">Phones reached</th><th class="r">Opened</th><th class="r">Open rate</th></tr></thead><tbody>${ks.map(([k, x]) => `<tr>
+        <td>${esc(KIND_NAME[k] || k)}</td><td class="r">${x.pushes}</td><td class="r">${x.sent}</td><td class="r">${x.opened}</td><td class="r"><b>${pct(x.opened, x.sent)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes in the last 30 days.</div>'}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Opened = someone tapped it (counted from app version 1.1.2+6). Automatic pushes (everything except News) never arrive 22:00–08:00 and at most 2 a day per person; yours go out when you say.</p></div>
+      <div class="card" style="margin-top:12px"><h3>Last pushes</h3>${done.length ? `<table class="mini"><thead><tr><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Opened</th><th class="r">Failed</th></tr></thead><tbody>${done.map((r) => `<tr>
+        <td>${when(r.sent_at || r.created_at)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
+        <td>${esc(audText(r))}</td>
+        <td class="r">${r.sent_at == null ? '<span class="muted">' + (r.deliver_after ? 'at ' + when(r.deliver_after) : 'waiting…') + '</span>' : r.sent_count ?? '…'}</td>
+        <td class="r">${r.sent_at ? (r.opened || 0) + (r.sent_count ? ' <span class="muted">(' + pct(r.opened || 0, r.sent_count) + ')</span>' : '') : ''}</td><td class="r">${r.failed_count || 0}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes yet.</div>'}
+        <p class="muted" style="font-size:13px;margin:10px 0 0">"Waiting…" for more than a minute: check the Database Webhook (push_outbox → send-push) and the FCM_SERVICE_ACCOUNT secret. Night-time automatic ones show the time they will go out. Failed = phones where the app was removed (they are cleaned up).</p></div>`;
+    box.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = async () => {
+      if (!confirm('Cancel this scheduled push? Nobody gets it.')) return;
+      if (await act(() => rpc('admin_cancel_push', { p_id: +b.dataset.cancel }), 'Cancelled')) pushOverview(box);
+    });
+  }
+
+  // ---- The one editor: banner / push / both
+  const AUD_LANG = [['', 'All'], ['lv', 'LV'], ['ru', 'RU'], ['en', 'EN']];
+  const AUD_FUEL = [['', 'Any fuel'], ['petrol', 'Petrol'], ['diesel', 'Diesel'], ['lpg', 'LPG']];
+  const AUD_REGION = [['', 'All Latvia'], ['riga', 'Rīga'], ['vidzeme', 'Vidzeme'], ['kurzeme', 'Kurzeme'], ['zemgale', 'Zemgale'], ['latgale', 'Latgale']];
+  const AUD_AWAY = [['', 'Anyone'], ['7', 'Not opened 7+ days'], ['14', '14+ days'], ['30', '30+ days']];
+  const AUD_ACC = [['', 'With or without account'], ['1', 'Signed in'], ['0', 'No account']];
+  const OPENS = [['home', 'Home'], ['map', 'Map'], ['garage', 'Garage'], ['profile', 'Profile']];
+  function editMessage(o) {
+    const a = o.banner || null, tpl = o.tpl || null;
     const choices = [3, 7, 14, 30, 0];
     let days = 7;
     if (a) {
       if (!a.ends_at) days = 0;
       else { const left = Math.ceil((new Date(a.ends_at) - Date.now()) / 864e5); days = choices.find((d) => d && d >= left) || 30; }
     }
-    let kind = a ? a.kind : 'info', lang = 'lv', push = !!pushOnly, aud = '';
-    const t = {}; LANGS.forEach((l) => { t['title_' + l] = a ? a['title_' + l] || '' : ''; t['body_' + l] = a ? a['body_' + l] || '' : ''; });
-    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${pushOnly ? '📲 Send a push' : a ? 'Edit announcement' : 'New announcement'}</h2>
-      <div${pushOnly ? ' hidden' : ''}><label>Kind</label><div class="chips" id="anKind">${[['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']].map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('')}</div>
-      </div><label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
+    let mode = o.mode || 'banner', kind = a ? a.kind : tpl ? tpl.kind || 'info' : 'info', lang = 'lv', open = tpl ? tpl.open || 'home' : 'home';
+    const aud = { lang: '', fuel: '', region: '', away: '', acc: '', build: '' };
+    let later = false;
+    const t = {};
+    LANGS.forEach((l) => {
+      t['title_' + l] = a ? a['title_' + l] || '' : tpl ? (tpl.title || {})[l] || '' : '';
+      t['body_' + l] = a ? a['body_' + l] || '' : tpl ? (tpl.body || {})[l] || '' : '';
+    });
+    const link0 = a ? a.link_url || '' : tpl ? tpl.link || '' : '';
+    const chips = (id, list, attr) => `<div class="chips" id="${id}">${list.map(([k, l]) => `<button data-${attr}="${k}">${l}</button>`).join('')}</div>`;
+    const soon = new Date(Date.now() + 36e5); soon.setMinutes(0, 0, 0);
+    const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit banner' : tpl ? esc(tpl.name) : 'New message'}</h2>
+      <label>What is it</label><div class="seg" id="mMode" style="display:inline-flex"><button data-m="banner">📰 Home banner</button><button data-m="push">📲 Push</button><button data-m="both">📰 + 📲 Both</button></div>
+      <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', [['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']], 'k')}</div>
+      <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
       <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
       <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>
-      <label for="anLink">Link (optional, https://…)</label><input type="text" id="anLink" maxlength="300" value="${esc(a ? a.link_url || '' : '')}">
-      <div${pushOnly ? ' hidden' : ''}><label>Show for</label><div class="chips" id="anDays">${choices.map((d) => `<button data-d="${d}">${d ? d + ' days' : 'Until I end it'}</button>`).join('')}</div></div>
-      <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:12px${pushOnly ? ';display:none' : ''}"><input type="checkbox" id="anPush"> 📲 Also send it as a push notification</label>
-      <div id="anPushOpts"><label>Push goes to</label><div class="chips" id="anAud">${AUD.map(([k, l]) => `<button data-a="${k}">${l}</button>`).join('')}</div>
-        <div class="muted" style="font-size:13px;margin-top:4px">Phones with News switched on. Each phone gets its own language (empty ones fall back to English, then Latvian). Tapping it opens the app${'' /* and the link */} and the link, if there is one. Once sent, it can't be taken back.</div></div>
+      <label for="anLink">Link (optional, https://…)</label><input type="text" id="anLink" maxlength="300" value="${esc(link0)}">
+      <div id="mBannerDays"><label>Show the banner for</label>${chips('anDays', choices.map((d) => [d, d ? d + ' days' : 'Until I end it']), 'd')}</div>
+      <div id="mPushOpts">
+        <label>Tapping the push opens</label>${chips('mOpen', OPENS, 'o')}
+        <label>Who gets the push</label>
+        ${chips('mLang', AUD_LANG, 'v')}${chips('mFuel', AUD_FUEL, 'v')}${chips('mRegion', AUD_REGION, 'v')}${chips('mAway', AUD_AWAY, 'v')}${chips('mAcc', AUD_ACC, 'v')}
+        <div class="row" style="gap:8px;align-items:center;margin-top:6px"><label for="mBuild" style="margin:0">Only app builds older than</label><input type="number" id="mBuild" min="1" max="999" style="width:90px" placeholder="any"></div>
+        <div class="aud" id="mCount">…</div>
+        <div class="muted" style="font-size:12px">Region and fuel come from each phone's stations and chosen car; phones without them are left out of those filters. "Not opened" = the app wasn't started for that long.</div>
+        <label>When</label><div class="seg" id="mWhen" style="display:inline-flex"><button data-w="0">Now</button><button data-w="1">Later</button></div>
+        <input type="datetime-local" id="mAt" value="${local(soon)}" style="margin-top:6px">
+      </div>
       <label>Preview</label><div id="anPrev"></div>
       <div class="msg" id="anMsg"></div>
-      <div class="row" style="margin-top:14px"><button class="btn1" id="anSave">${a ? 'Save' : 'Publish'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      <div class="row" style="margin-top:14px"><button class="btn1" id="anSave"></button><button class="btn2" id="mTpl">💾 Save as template</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
       const q = (s) => c.querySelector(s);
+      const hasPush = () => mode !== 'banner', hasBanner = () => mode !== 'push';
+      const audience = () => {
+        const x = {};
+        if (aud.fuel) x.fuel = aud.fuel; if (aud.region) x.region = aud.region;
+        if (aud.away) x.inactive_days = +aud.away; if (aud.acc) x.signed_in = aud.acc === '1';
+        const b = parseInt(q('#mBuild').value, 10); if (b > 0) x.below_build = b;
+        return x;
+      };
+      let countTimer = 0, countSeq = 0, count = null;
+      const recount = () => {
+        clearTimeout(countTimer); q('#mCount').textContent = 'Counting…';
+        countTimer = setTimeout(async () => {
+          const my = ++countSeq;
+          try {
+            const n = await rpc('admin_push_audience_count', { p_lang: aud.lang || null, p_audience: audience() });
+            if (my !== countSeq) return; count = n;
+            q('#mCount').innerHTML = `📱 <b>${n}</b> phone${n === 1 ? '' : 's'} would get it <span class="muted">(with News switched on)</span>`;
+          } catch (e) { if (my === countSeq) { count = null; q('#mCount').textContent = 'Could not count: run supabase/push_more.sql first.'; } }
+        }, 300);
+      };
       const mark = () => {
+        c.querySelectorAll('#mMode button').forEach((b) => b.classList.toggle('on', b.dataset.m === mode));
         c.querySelectorAll('#anKind button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
         c.querySelectorAll('#anLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === lang));
         c.querySelectorAll('#anDays button').forEach((b) => b.classList.toggle('on', +b.dataset.d === days));
-        c.querySelectorAll('#anAud button').forEach((b) => b.classList.toggle('on', b.dataset.a === aud));
-        q('#anPush').checked = push; q('#anPushOpts').hidden = !push;
-        q('#anSave').textContent = pushOnly ? '📲 Send push' : (a ? 'Save' : 'Publish') + (push ? ' + 📲 push' : '');
+        c.querySelectorAll('#mOpen button').forEach((b) => b.classList.toggle('on', b.dataset.o === open));
+        [['#mLang', 'lang'], ['#mFuel', 'fuel'], ['#mRegion', 'region'], ['#mAway', 'away'], ['#mAcc', 'acc']].forEach(([id, k]) =>
+          c.querySelectorAll(id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === aud[k])));
+        c.querySelectorAll('#mWhen button').forEach((b) => b.classList.toggle('on', (b.dataset.w === '1') === later));
+        q('#mAt').hidden = !later;
+        q('#mBannerOpts').hidden = q('#mBannerDays').hidden = !hasBanner();
+        q('#mPushOpts').hidden = !hasPush();
+        const verb = mode === 'push' ? (later ? '🕒 Schedule push' : '📲 Send push') : (a ? 'Save banner' : 'Publish banner') + (mode === 'both' ? (later ? ' + 🕒 push' : ' + 📲 push') : '');
+        q('#anSave').textContent = verb;
         q('#anTitle').value = t['title_' + lang]; q('#anBody').value = t['body_' + lang];
         prev();
       };
       const prev = () => {
         const l = [lang, 'en', 'lv'].find((x) => (t['title_' + x] || '').trim()) || lang;
         const link = q('#anLink').value.trim();
-        q('#anPrev').innerHTML = `<div class="ann ${kind}"><b>${{ info: 'ℹ️', update: '🆕', warning: '⚠️' }[kind]} ${esc(t['title_' + l] || 'Title')}</b>${t['body_' + l] ? '<p>' + esc(t['body_' + l]) + '</p>' : ''}${link ? '<p style="color:var(--accent-ink);font-weight:700">' + esc(link) + ' ›</p>' : ''}</div>
-          <div class="muted" style="font-size:13px;margin-top:4px">${l !== lang ? 'No ' + lang.toUpperCase() + ' text yet: people with that language see ' + l.toUpperCase() + '.' : 'As shown in ' + l.toUpperCase() + '.'}</div>`;
+        const banner = `<div class="ann ${kind}"><b>${{ info: 'ℹ️', update: '🆕', warning: '⚠️' }[kind]} ${esc(t['title_' + l] || 'Title')}</b>${t['body_' + l] ? '<p>' + esc(t['body_' + l]) + '</p>' : ''}${link ? '<p style="color:var(--accent-ink);font-weight:700">' + esc(link) + ' ›</p>' : ''}</div>`;
+        const push = `<div class="pushprev"><div class="ph"><span class="ic">M</span> MYKARR · now</div><b>${esc(t['title_' + l] || 'Title')}</b><p>${esc(t['body_' + l] || '')}</p></div>`;
+        q('#anPrev').innerHTML = (hasBanner() ? banner : '') + (hasPush() ? push : '') +
+          `<div class="muted" style="font-size:13px;margin-top:4px">${l !== lang ? 'No ' + lang.toUpperCase() + ' text yet: people with that language see ' + l.toUpperCase() + '.' : 'As shown in ' + l.toUpperCase() + '.'}</div>`;
       };
-      q('#anKind').onclick = (e) => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; mark(); } };
-      q('#anLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { lang = b.dataset.l; mark(); } };
-      q('#anDays').onclick = (e) => { const b = e.target.closest('button'); if (b) { days = +b.dataset.d; mark(); } };
-      q('#anAud').onclick = (e) => { const b = e.target.closest('button'); if (b) { aud = b.dataset.a; mark(); } };
-      q('#anPush').onchange = () => { push = q('#anPush').checked; mark(); };
+      const pick = (id, fn) => { q(id).onclick = (e) => { const b = e.target.closest('button'); if (b) { fn(b); mark(); } }; };
+      pick('#mMode', (b) => { mode = b.dataset.m; if (hasPush()) recount(); });
+      pick('#anKind', (b) => { kind = b.dataset.k; });
+      pick('#anLang', (b) => { lang = b.dataset.l; });
+      pick('#anDays', (b) => { days = +b.dataset.d; });
+      pick('#mOpen', (b) => { open = b.dataset.o; });
+      [['#mLang', 'lang'], ['#mFuel', 'fuel'], ['#mRegion', 'region'], ['#mAway', 'away'], ['#mAcc', 'acc']].forEach(([id, k]) => pick(id, (b) => { aud[k] = b.dataset.v; recount(); }));
+      pick('#mWhen', (b) => { later = b.dataset.w === '1'; });
+      q('#mBuild').oninput = recount;
       q('#anTitle').oninput = () => { t['title_' + lang] = q('#anTitle').value; prev(); };
       q('#anBody').oninput = () => { t['body_' + lang] = q('#anBody').value; prev(); };
       q('#anLink').oninput = prev;
-      q('#anSave').onclick = async () => {
-        const msg = q('#anMsg'); msg.className = 'msg';
-        if (!t.title_lv.trim()) { msg.className = 'msg err'; msg.textContent = 'The Latvian title is required.'; lang = 'lv'; mark(); return; }
+      const texts = () => {
+        const title = {}, body = {};
+        LANGS.forEach((l) => { if (t['title_' + l].trim()) title[l] = t['title_' + l].trim(); if (t['body_' + l].trim()) body[l] = t['body_' + l].trim(); });
+        return { title, body };
+      };
+      const err = (s) => { const m = q('#anMsg'); m.className = 'msg err'; m.textContent = s; };
+      q('#mTpl').onclick = async () => {
+        if (!t.title_lv.trim()) { err('The Latvian title is required.'); lang = 'lv'; mark(); return; }
+        const name = prompt('Template name', tpl && tpl.savedId ? tpl.name : (t.title_lv || '').slice(0, 40));
+        if (!name || !name.trim()) return;
         const link = q('#anLink').value.trim();
-        if (link && !/^https:\/\//.test(link)) { msg.className = 'msg err'; msg.textContent = 'The link must start with https://'; return; }
-        if (push) {
-          const who = aud ? aud.toUpperCase() + ' phones' : 'every phone';
-          if (!confirm('Send this push to ' + who + ' now? It can\'t be taken back.')) return;
+        const { title, body } = texts();
+        const id = await act(() => rpc('admin_save_push_template', { p_id: tpl && tpl.savedId && name.trim() === tpl.name ? tpl.savedId : null, p_name: name.trim(),
+          p_title: title, p_body: body, p_link: link || (open !== 'home' ? 'open:' + open : null), p_banner_kind: hasBanner() ? kind : null }), 'Template saved');
+        if (id) templatesBox($('tplBox'));
+      };
+      q('#anSave').onclick = async () => {
+        q('#anMsg').className = 'msg';
+        if (!t.title_lv.trim()) { err('The Latvian title is required.'); lang = 'lv'; mark(); return; }
+        const link = q('#anLink').value.trim();
+        if (link && !/^https:\/\//.test(link)) { err('The link must start with https://'); return; }
+        let at = null;
+        if (hasPush() && later) {
+          at = new Date(q('#mAt').value);
+          if (isNaN(at) || at < Date.now() + 6e4) { err('Pick a time in the future.'); return; }
+        }
+        if (hasPush()) {
+          if (count === 0) { err('Nobody matches this audience.'); return; }
+          const who = (count != null ? count + ' phone' + (count === 1 ? '' : 's') : 'these phones') + ' (' + audText({ audience_lang: aud.lang, audience: audience() }) + ')';
+          if (!confirm((at ? 'Schedule this push for ' + at.toLocaleString() + ' to ' : 'Send this push now to ') + who + '?' + (at ? ' You can cancel it until then.' : ' It can\'t be taken back.'))) return;
         }
         q('#anSave').disabled = true;
-        if (!pushOnly) {
+        if (hasBanner()) {
           const params = { p_id: a ? a.id : null, p_kind: kind, p_link_url: link, p_days: days };
           LANGS.forEach((l) => { params['p_title_' + l] = t['title_' + l]; params['p_body_' + l] = t['body_' + l]; });
           if (!(await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published'))) { q('#anSave').disabled = false; return; }
         }
-        if (push) {
-          const title = {}, body = {};
-          LANGS.forEach((l) => { if (t['title_' + l].trim()) title[l] = t['title_' + l].trim(); if (t['body_' + l].trim()) body[l] = t['body_' + l].trim(); });
-          const data = { open: 'home' }; if (link) data.link = link;
-          await act(() => rpc('admin_queue_push', { p_title: title, p_body: body, p_lang: aud || null, p_data: data, p_kind: 'news' }), '📲 Push queued: it goes out within a minute');
+        if (hasPush()) {
+          const { title, body } = texts();
+          const data = { open }; if (link) data.link = link;
+          const ok = await act(() => rpc('admin_queue_push', { p_title: title, p_body: body, p_lang: aud.lang || null, p_data: data, p_kind: 'news', p_audience: audience(), p_at: at ? at.toISOString() : null }),
+            at ? '🕒 Push scheduled' : '📲 Push queued: it goes out within a minute');
+          if (!ok) { q('#anSave').disabled = false; return; }
         }
         closeModal(); loaders.news();
       };
       mark();
+      if (hasPush()) recount();
     });
   }
 
