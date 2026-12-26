@@ -437,9 +437,22 @@
 
   // ---- 📲 Push overview: scheduled, results per kind, last pushes
   const KIND_NAME = { news: '📰 News', car_invite: '🚗 Car invitation', place_approved: '📍 Place approved', level_up: '🏅 Level up',
-    price_drop: '📉 Price drop', icy_roads: '❄ Icy roads', price_confirmed: '👍 Price confirmed', be_first: '🥇 Be first',
+    price_drop: '📉 Price drop', fillup_nudge: '📝 Forgotten fill-up', icy_roads: '❄ Icy roads', price_confirmed: '👍 Price confirmed', be_first: '🥇 Be first',
     shared_activity: '👥 Shared car', weekly: '📅 Weekly summary' };
   const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '–');
+  // Every automatic push: what starts it and its limits (supabase/push.sql + push_more.sql; fillup_nudge is made on the phone).
+  const AUTO = [
+    ['price_drop', 'Today\'s confirmed price at one of your stations is 2+ c below its previous priced day.', 'Checked every 15 min', 'Once per station, fuel and day'],
+    ['icy_roads', 'A road weather station within 25 km of your home station shows 0 °C or less.', '06:00–10:00', 'Once a day · safety: ignores quiet hours and the daily cap'],
+    ['be_first', 'One of your stations has no confirmed price today (+25 points text when none in 14 days).', '15:00', 'Once a week · signed in only'],
+    ['price_confirmed', 'Another driver gave your price a 👍.', 'At once', 'Once per report'],
+    ['level_up', 'Your scout points reached a new level.', 'Checked every 15 min', 'Once per level'],
+    ['place_approved', 'You suggested a place and it was approved.', 'At once', 'Once per suggestion'],
+    ['car_invite', 'Someone invited you to share or take over a car.', 'At once', 'Only when the email has an account'],
+    ['shared_activity', 'Someone else added a fill-up, service, ticket or mod to a car you share.', 'At once', 'Once per car and day'],
+    ['weekly', 'Your week: fill-ups, money, km.', 'Sunday 18:00', 'Off unless switched on'],
+    ['fillup_nudge', 'Much longer than usual since your last fill-up (4+ fill-ups in 180 days).', 'Your reminder time', 'Made on the phone, so not counted here'],
+  ];
   function audText(r) {
     if (r.personal) return 'one person';
     const a = r.audience || {}, bits = [];
@@ -465,12 +478,18 @@
         <div class="tile"><b>${v.price_alerts}</b><span>With price alerts</span><em>Have "your stations"</em></div>
         ${v.build ? `<div class="tile"><b>${v.build}</b><span>Newest app build</span><em>for "older than" targeting</em></div>` : ''}
       </div>
+      <div class="card" style="margin-top:12px"><h3>🤖 Automatic notifications</h3><div style="overflow-x:auto"><table class="mini"><thead><tr><th>Kind</th><th>When it comes</th><th>Checked</th><th>Limit</th><th class="r">Switched on</th><th class="r">Sent 30 d</th><th class="r">Opened</th></tr></thead><tbody>${AUTO.map(([k, what, when, lim]) => {
+        const x = kinds[k] || { sent: 0, opened: 0 }, on = (v.kinds_on || {})[k];
+        return `<tr><td><b>${esc(KIND_NAME[k] || k)}</b></td><td>${esc(what)}</td><td>${esc(when)}</td><td class="muted">${esc(lim)}</td>
+          <td class="r">${on == null ? '–' : on + ' / ' + v.devices}</td><td class="r">${k === 'fillup_nudge' ? '–' : x.sent}</td><td class="r">${k === 'fillup_nudge' ? '–' : x.opened + ' <span class="muted">(' + pct(x.opened, x.sent) + ')</span>'}</td></tr>`;
+      }).join('')}</tbody></table></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">"Your stations" = ♥ on the map + 3+ fill-ups in 90 days. Home station = most fill-ups (${v.with_home ?? 0} of ${v.devices} phones have one; region filters use it). Everything automatic except icy roads waits for 08:00 at night, and each person gets at most 2 automatic pushes a day.</p></div>
       ${waiting.length ? `<div class="card" style="margin-top:12px"><h3>🕒 Scheduled</h3><table class="mini"><thead><tr><th>Goes out</th><th>What</th><th>To</th><th></th></tr></thead><tbody>${waiting.map((r) => `<tr>
         <td>${when(r.deliver_after)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}</div></td><td>${esc(audText(r))}</td>
         <td class="r"><button class="btn2 btnsm" data-cancel="${r.id}">Cancel</button></td></tr>`).join('')}</tbody></table></div>` : ''}
       <div class="card" style="margin-top:12px"><h3>Taps in the last 30 days</h3>${ks.length ? `<table class="mini"><thead><tr><th>Kind</th><th class="r">Pushes</th><th class="r">Phones reached</th><th class="r">Opened</th><th class="r">Open rate</th></tr></thead><tbody>${ks.map(([k, x]) => `<tr>
         <td>${esc(KIND_NAME[k] || k)}</td><td class="r">${x.pushes}</td><td class="r">${x.sent}</td><td class="r">${x.opened}</td><td class="r"><b>${pct(x.opened, x.sent)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes in the last 30 days.</div>'}
-        <p class="muted" style="font-size:13px;margin:10px 0 0">Opened = someone tapped it (counted from app version 1.1.2+6). Automatic pushes (everything except News) never arrive 22:00–08:00 and at most 2 a day per person; yours go out when you say.</p></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Opened = someone tapped it (counted from app version 1.1.2+6). Automatic pushes never arrive 22:00–08:00 (except icy roads) and at most 2 a day per person; yours go out when you say.</p></div>
       <div class="card" style="margin-top:12px"><h3>Last pushes</h3>${done.length ? `<table class="mini"><thead><tr><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Opened</th><th class="r">Failed</th></tr></thead><tbody>${done.map((r) => `<tr>
         <td>${when(r.sent_at || r.created_at)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
         <td>${esc(audText(r))}</td>
