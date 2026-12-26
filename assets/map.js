@@ -336,6 +336,7 @@
       <div class="addr">${esc(s.address || '')}${s.brand && s.name && s.brand !== s.name ? ' · ' + esc(s.brand) : ''}</div>
       ${s.hours ? `<div class="hrs">🕒 ${esc(s.hours)}</div>` : ''}
       <div class="prices">${prices}</div>
+      <div class="hist" id="hist"></div>
       <div class="acts"><a class="btn small" href="${navUrl(s.lat, s.lon)}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
       ${ratingBlock('fuel', s.id)}
     </div>${promo()}`;
@@ -343,6 +344,53 @@
     history.replaceState(null, '', '?s=' + encodeURIComponent(s.id));
     draw();
     expand(true);
+    loadHistory(s);
+  }
+
+  // ------------------------------------------------- price history (station_price_days in price_history.sql)
+  const histCache = new Map();
+  let histGrade = null;
+  async function loadHistory(s) {
+    let rows = histCache.get(s.id);
+    if (!rows) {
+      try { rows = await MK.rpc('station_price_days', { p_station: s.id, p_days: 30 }); } catch (e) { rows = []; }
+      histCache.set(s.id, rows || []);
+      rows = rows || [];
+    }
+    if (state.sel !== s) return;
+    const el = document.getElementById('hist'); if (!el) return;
+    const by = new Map();
+    rows.forEach((r) => { if (!by.has(r.grade)) by.set(r.grade, []); by.get(r.grade).push({ day: r.day, price: Number(r.price) }); });
+    const grades = MK.grades.filter((g) => by.has(g));
+    if (!grades.length) { el.innerHTML = ''; return; }
+    if (!grades.includes(histGrade)) histGrade = grades.includes(state.grade) ? state.grade : grades[0];
+    const pts = by.get(histGrade);
+    const loc = { en: 'en-GB', ru: 'ru-RU' }[MK.lang()] || 'lv-LV';
+    const dd = (d) => new Date(d + 'T12:00:00').toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+    const tabs = grades.length > 1 ? `<div class="htabs">${grades.map((g) => `<button data-hg="${g}" class="${g === histGrade ? 'on' : ''}" style="--gc:${MK.gradeColor(g)}">${MK.gradeLabel(g)}</button>`).join('')}</div>` : '';
+    let chart;
+    if (pts.length < 2) {
+      chart = `<div class="hone">${fill('histOne', { price: fmt(pts[0].price) + ' €', day: dd(pts[0].day) })}</div>`;
+    } else {
+      const W = 320, H = 110, L = 6, R = 6, T = 12, B = 20;
+      const t0 = new Date(pts[0].day).getTime(), t1 = Math.max(new Date(pts[pts.length - 1].day).getTime(), t0 + 864e5);
+      const lo = Math.min(...pts.map((p) => p.price)), hi = Math.max(...pts.map((p) => p.price));
+      const pad = Math.max((hi - lo) * 0.2, 0.01);
+      const x = (d) => L + (new Date(d).getTime() - t0) / (t1 - t0) * (W - L - R);
+      const y = (v) => T + (hi + pad - v) / (hi - lo + pad * 2) * (H - T - B);
+      const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p.day).toFixed(1) + ' ' + y(p.price).toFixed(1)).join(' ');
+      const col = MK.gradeColor(histGrade);
+      const minP = pts.reduce((a, b) => (b.price < a.price ? b : a)), maxP = pts.reduce((a, b) => (b.price > a.price ? b : a));
+      chart = `<svg viewBox="0 0 ${W} ${H}" class="hsvg" role="img" aria-label="${MK.t('histH')}">
+        <line x1="${L}" x2="${W - R}" y1="${y(lo)}" y2="${y(lo)}" class="hgrid"/><line x1="${L}" x2="${W - R}" y1="${y(hi)}" y2="${y(hi)}" class="hgrid"/>
+        <path d="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+        ${pts.map((p) => `<circle cx="${x(p.day).toFixed(1)}" cy="${y(p.price).toFixed(1)}" r="4" fill="${col}" stroke="var(--card)" stroke-width="2"><title>${dd(p.day)}: ${fmt(p.price)} €</title></circle>`).join('')}
+        <text x="${L}" y="${H - 4}" class="hlab">${dd(pts[0].day)}</text><text x="${W - R}" y="${H - 4}" class="hlab" text-anchor="end">${dd(pts[pts.length - 1].day)}</text>
+      </svg>
+      <div class="hstats"><span>${MK.t('histLow')} <b>${fmt(minP.price)}</b> <small>${dd(minP.day)}</small></span><span>${MK.t('histHigh')} <b>${fmt(maxP.price)}</b> <small>${dd(maxP.day)}</small></span><span>${MK.t('histNow')} <b>${fmt(pts[pts.length - 1].price)}</b></span></div>`;
+    }
+    el.innerHTML = `<div class="hh">${MK.t('histH')}</div>${tabs}${chart}<div class="hnote">${MK.t('histNote')}</div>`;
+    el.onclick = (e) => { const b = e.target.closest('[data-hg]'); if (b) { histGrade = b.dataset.hg; loadHistory(s); } };
   }
 
   function openPlace(p, fromMap) {

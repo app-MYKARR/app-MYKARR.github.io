@@ -136,3 +136,18 @@ body.mapbody{display:flex;flex-direction:column}
 .aim.hidden{display:none}
 .row2{flex-wrap:wrap;row-gap:8px}
 .row2 .switch b{white-space:nowrap}
+
+/* price history on the station card */
+.hist:empty{display:none}
+.hist{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}
+.hist .hh{font-weight:800;font-size:14px;margin-bottom:6px}
+.htabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.htabs button{border:1.5px solid var(--line);background:none;color:inherit;font:inherit;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;cursor:pointer}
+.htabs button.on{background:var(--gc);border-color:var(--gc);color:#fff}
+.hsvg{width:100%;height:auto;display:block}
+.hsvg .hgrid{stroke:var(--line);stroke-dasharray:3 4}
+.hsvg .hlab{font-size:10px;fill:var(--muted)}
+.hstats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
+.hstats b{color:var(--fg)}.hstats small{font-size:11px}
+.hone{font-size:13px;color:var(--muted)}
+.hnote{font-size:11px;color:var(--muted);margin-top:6px}
