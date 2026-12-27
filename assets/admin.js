@@ -382,7 +382,7 @@
     const kinds = Object.entries(v.kinds || {}).sort((a, b) => b[1].points - a[1].points);
     const live = v.events.filter((e) => gStatus(e) !== 'ended'), past = v.events.filter((e) => gStatus(e) === 'ended');
     const evRow = (e) => { const st = gStatus(e); return `<div class="item"><div style="font-size:22px">${st === 'live' ? '🔥' : st === 'soon' ? '🕒' : '✔️'}</div><div class="main">
-        <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span></div>
+        <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span>${e.notify ? ' <span class="pill" title="Push when it starts">📲</span>' : ''}</div>
         <div class="s">${st === 'live' ? 'Running until ' + when(e.ends_at) : st === 'soon' ? 'Starts ' + when(e.starts_at) + ' · until ' + when(e.ends_at) : day(e.starts_at) + ' – ' + day(e.ends_at)}
           · ${e.kinds.map((k) => esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))).join(', ')}${e.region ? ' · ' + esc((G_REGIONS.find((r) => r[0] === e.region) || [, e.region])[1]) : ''}</div></div>
         <div class="acts">${st !== 'ended' ? `<button class="btn2 btnsm" data-gann="${e.id}">📣 Announce</button><button class="btn2 btnsm" data-gedit="${e.id}">Edit</button><button class="btn2 btnsm" data-gend="${e.id}">${st === 'soon' ? 'Delete' : 'End now'}</button>` : ''}</div></div>`; };
@@ -739,6 +739,8 @@
       <label>Where</label><div class="chips" id="geReg">${G_REGIONS.map(([k, l]) => `<button data-r="${k}">${esc(l)}</button>`).join('')}</div>
       <div class="muted" style="font-size:12px">A region counts only station actions (prices, 👍). Ratings and places count everywhere.</div>
       <label>When</label><div class="row" style="gap:8px"><input type="datetime-local" id="geFrom" value="${st.starts_at}"><span class="muted">to</span><input type="datetime-local" id="geTo" value="${st.ends_at}"></div>
+      <label style="margin-top:10px"><input type="checkbox" id="geNotify" ${st.notify ? 'checked' : ''}> 📲 Push when it starts
+        <span class="muted" style="font-size:12px">(to people who have scout points; quiet hours 22–8 apply; leave off if you'll use 📣 Announce)</span></label>
       <div class="aud" id="gePrev"></div>
       <div class="msg" id="geMsg"></div>
       <div class="row" style="margin-top:14px"><button class="btn1" id="geSave">${e ? 'Save' : 'Create event'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
@@ -769,8 +771,13 @@
         if (st.multiplier <= 1 && extra <= 0) { m.textContent = 'Choose a × or extra points.'; return; }
         if (isNaN(from) || isNaN(to) || to <= from) { m.textContent = 'The end must be after the start.'; return; }
         if (to <= Date.now()) { m.textContent = 'The end is in the past.'; return; }
-        if (await act(() => rpc('admin_save_game_event', { p_id: e ? e.id : null, p_name: name, p_title: title, p_kinds: st.kinds, p_multiplier: st.multiplier,
-          p_extra: extra, p_region: st.region || null, p_starts: from.toISOString(), p_ends: to.toISOString() }), e ? 'Saved' : 'Event created')) { closeModal(); loaders.game(); }
+        const notify = q('#geNotify').checked;
+        if (await act(async () => {
+          const id = await rpc('admin_save_game_event', { p_id: e ? e.id : null, p_name: name, p_title: title, p_kinds: st.kinds, p_multiplier: st.multiplier,
+            p_extra: extra, p_region: st.region || null, p_starts: from.toISOString(), p_ends: to.toISOString() });
+          // push when it starts (game_push.sql); quietly skipped before that file is run
+          if (id && (notify || (e && e.notify))) { try { await rpc('admin_set_game_event_notify', { p_id: +id, p_notify: notify }); } catch (x) { /* not run yet */ } }
+        }, e ? 'Saved' : 'Event created')) { closeModal(); loaders.game(); }
       };
     });
   }
@@ -860,7 +867,7 @@
   // ---- 📲 Push overview: scheduled, results per kind, last pushes
   const KIND_NAME = { news: '📰 News', car_invite: '🚗 Car invitation', place_approved: '📍 Place approved', level_up: '🏅 Level up',
     price_drop: '📉 Price drop', fillup_nudge: '📝 Forgotten fill-up', icy_roads: '❄ Icy roads', price_confirmed: '👍 Price confirmed', be_first: '🥇 Be first',
-    shared_activity: '👥 Shared car', weekly: '📅 Weekly summary' };
+    shared_activity: '👥 Shared car', weekly: '📅 Weekly summary', game_event: '🔥 Points event', game_badge: '⭐ Event badge', bonus_points: '🎁 Bonus points' };
   const pct = (a, b) => (b ? Math.round(a / b * 100) + '%' : '–');
   // Every automatic push: what starts it and its limits (supabase/push.sql + push_more.sql; fillup_nudge is made on the phone).
   const AUTO = [
@@ -868,7 +875,10 @@
     ['icy_roads', 'A road weather station within 25 km of your home station shows 0 °C or less.', '06:00–10:00', 'Once a day · safety: ignores quiet hours and the daily cap'],
     ['be_first', 'One of your stations has no confirmed price today (+25 points text when none in 14 days).', '15:00', 'Once a week · signed in only'],
     ['price_confirmed', 'Another driver gave your price a 👍.', 'At once', 'Once per report'],
-    ['level_up', 'Your scout points reached a new level.', 'Checked every 15 min', 'Once per level'],
+    ['level_up', 'Your scout points reached a new level (says the level\'s scan reward, if it has one).', 'Checked every 15 min', 'Once per level'],
+    ['game_event', 'A points event you ticked "📲 Push when it starts" begins (people with scout points; region events: home station there).', 'Checked every 15 min, within 3 h of the start', 'Once per event'],
+    ['game_badge', 'Someone earned an event badge.', 'Checked every 15 min', 'Once per badge'],
+    ['bonus_points', 'You gave someone bonus points (not minus points). The reason is the text.', 'At once', 'Once per bonus'],
     ['place_approved', 'You suggested a place and it was approved.', 'At once', 'Once per suggestion'],
     ['car_invite', 'Someone invited you to share or take over a car.', 'At once', 'Only when the email has an account'],
     ['shared_activity', 'Someone else added a fill-up, service, ticket or mod to a car you share.', 'At once', 'Once per car and day'],
