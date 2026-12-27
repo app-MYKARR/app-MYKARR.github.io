@@ -490,12 +490,22 @@
       <div class="card" style="margin-top:12px"><h3>Taps in the last 30 days</h3>${ks.length ? `<table class="mini"><thead><tr><th>Kind</th><th class="r">Pushes</th><th class="r">Phones reached</th><th class="r">Opened</th><th class="r">Open rate</th></tr></thead><tbody>${ks.map(([k, x]) => `<tr>
         <td>${esc(KIND_NAME[k] || k)}</td><td class="r">${x.pushes}</td><td class="r">${x.sent}</td><td class="r">${x.opened}</td><td class="r"><b>${pct(x.opened, x.sent)}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes in the last 30 days.</div>'}
         <p class="muted" style="font-size:13px;margin:10px 0 0">Opened = someone tapped it (counted from app version 1.1.2+6). Automatic pushes never arrive 22:00–08:00 (except icy roads) and at most 2 a day per person; yours go out when you say.</p></div>
-      <div class="card" style="margin-top:12px"><h3>Last pushes</h3>${done.length ? `<table class="mini"><thead><tr><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Opened</th><th class="r">Failed</th></tr></thead><tbody>${done.map((r) => `<tr>
-        <td>${when(r.sent_at || r.created_at)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
+      <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Last pushes</h3>${done.length ? `<button class="btn2 btnsm" id="pushDel" disabled>🗑 Remove selected</button>` : ''}</div>${done.length ? `<table class="mini"><thead><tr><th style="width:28px"><input type="checkbox" id="pushAll" title="Select all"></th><th>When</th><th>What</th><th>To</th><th class="r">Sent</th><th class="r">Opened</th><th class="r">Failed</th></tr></thead><tbody>${done.map((r) => `<tr>
+        <td><input type="checkbox" class="pushSel" value="${r.id}"></td><td>${when(r.sent_at || r.created_at)}</td><td>${esc(KIND_NAME[r.kind] || r.kind)}<div class="muted" style="font-size:12px">${esc(r.title || '')}${r.error ? ' · <span style="color:var(--danger,#e5484d)">' + esc(r.error) + '</span>' : ''}</div></td>
         <td>${esc(audText(r))}</td>
         <td class="r">${r.sent_at == null ? '<span class="muted">' + (r.deliver_after ? 'at ' + when(r.deliver_after) : 'waiting…') + '</span>' : r.sent_count ?? '…'}</td>
         <td class="r">${r.sent_at ? (r.opened || 0) + (r.sent_count ? ' <span class="muted">(' + pct(r.opened || 0, r.sent_count) + ')</span>' : '') : ''}</td><td class="r">${r.failed_count || 0}</td></tr>`).join('')}</tbody></table>` : '<div class="none" style="padding:14px">No pushes yet.</div>'}
         <p class="muted" style="font-size:13px;margin:10px 0 0">"Waiting…" for more than a minute: check the Database Webhook (push_outbox → send-push) and the FCM_SERVICE_ACCOUNT secret. Night-time automatic ones show the time they will go out. Failed = phones where the app was removed (they are cleaned up).</p></div>`;
+    // Tick pushes and remove them from this list (kept on the server, so nothing repeats and the numbers stay right).
+    const sel = () => [...box.querySelectorAll('.pushSel:checked')].map((c) => +c.value);
+    const syncDel = () => { const n = sel().length; const b = $('pushDel'); if (b) { b.disabled = !n; b.textContent = n ? `🗑 Remove selected (${n})` : '🗑 Remove selected'; } };
+    box.querySelectorAll('.pushSel').forEach((c) => c.onchange = syncDel);
+    if ($('pushAll')) $('pushAll').onchange = (e) => { box.querySelectorAll('.pushSel').forEach((c) => (c.checked = e.target.checked)); syncDel(); };
+    if ($('pushDel')) $('pushDel').onclick = async () => {
+      const ids = sel(); if (!ids.length) return;
+      if (!confirm(`Remove ${ids.length} push${ids.length === 1 ? '' : 'es'} from this list? They were already sent; the 30-day numbers stay.`)) return;
+      if (await act(() => rpc('admin_hide_pushes', { p_ids: ids }), 'Removed')) pushOverview(box);
+    };
     box.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = async () => {
       if (!confirm('Cancel this scheduled push? Nobody gets it.')) return;
       if (await act(() => rpc('admin_cancel_push', { p_id: +b.dataset.cancel }), 'Cancelled')) pushOverview(box);
