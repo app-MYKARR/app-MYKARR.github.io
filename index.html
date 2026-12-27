@@ -70,6 +70,7 @@
 .card h3{margin:12px 0 4px;font-size:17px}
 .card p{margin:0;color:var(--muted);font-size:15px}
 .new{display:inline-block;margin-left:8px;vertical-align:middle;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:99px;text-transform:uppercase}
+.new.soon{background:color-mix(in srgb,var(--orange) 25%,transparent);color:var(--orange)}
 
 /* map teaser */
 .teaser{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(135deg,#0f1a1e,#121722);min-height:300px;display:flex;align-items:center}
@@ -180,11 +181,14 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   </div>
 
   <div class="grid">
+    <div class="card rv"><div class="ic">🎮</div><h3><span data-t="f14h">Skauta punkti</span><span class="new" data-t="nw3">Jauns</span></h3><p data-t="f14p">Punkti par cenām un 👍, līmeņi un akcijas ar ×2 punktiem. <a href="profile">Tavi punkti</a></p></div>
+    <div class="card rv"><div class="ic">🚧</div><h3><span data-t="f15h">Ceļi un laikapstākļi</span><span class="new" data-t="nw4">Jauns</span></h3><p data-t="f15p">Slēgti posmi, ceļa darbi un ceļa temperatūra kartē.</p></div>
+    <div class="card rv"><div class="ic">🔔</div><h3><span data-t="f16h">Paziņojumi</span><span class="new soon" data-t="nw5">Drīzumā</span></h3><p data-t="f16p">Kad tavā DUS kļūst lētāk vai ceļi pie mājām ir slideni.</p></div>
     <div class="card rv"><div class="ic">👨‍👩‍👧</div><h3 data-t="f9h">Brauciet kopā</h3><p data-t="f9p">Kopīgo auto ar ģimeni.</p></div>
     <div class="card rv"><div class="ic">💶</div><h3 data-t="f5h">Izdevumi</h3><p data-t="f5p">Redzi, kur aiziet nauda.</p></div>
     <div class="card rv"><div class="ic">🔧</div><h3 data-t="f6h">Tūnings</h3><p data-t="f6p">Detaļas, bildes un izmaksas.</p></div>
     <div class="card rv"><div class="ic">🚓</div><h3 data-t="f11h">Sodi</h3><p data-t="f11p">Nofočē, termiņi aizpildās paši.</p></div>
-    <div class="card rv"><div class="ic">💻</div><h3><span data-t="f13h">Garāža datorā</span><span class="new" data-t="nw2">Jauns</span></h3><p data-t="f13p">Tavi auto un profils arī pārlūkā. <a href="garage">Atvērt</a></p></div>
+    <div class="card rv"><div class="ic">💻</div><h3><span data-t="f13h">Garāža datorā</span></h3><p data-t="f13p">Tavi auto un profils arī pārlūkā. <a href="garage">Atvērt</a></p></div>
     <div class="card rv"><div class="ic">🖼️</div><h3 data-t="f12h">Profila vāki</h3><p data-t="f12p">30 vāki, daži slepeni.</p></div>
   </div>
 </div></section>
@@ -223,6 +227,8 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   <div class="road rv">
     <div class="row"><span class="tag done" data-t="tDone">Gatavs</span><div><b data-t="r7h">Cenu karte un auto kopīgošana</b></div></div>
     <div class="row"><span class="tag done" data-t="tDone2">Gatavs</span><div><b data-t="r8h">Profils un garāža tīmeklī</b></div></div>
+    <div class="row"><span class="tag done" data-t="tDone3">Gatavs</span><div><b data-t="r10h">Ceļi, cenu vēsture un skauta punkti</b></div></div>
+    <div class="row"><span class="tag soon" data-t="tSoon3">Nākamais atjauninājums</span><div><b data-t="r11h">Push paziņojumi un akcijas lietotnē</b></div></div>
     <div class="row"><span class="tag now" data-t="tNow">Tagad</span><div><b data-t="r1h">Slēgtais tests Google Play</b></div></div>
     <div class="row"><span class="tag soon" data-t="tSoon">Nākamais</span><div><b data-t="r2h">Visiem Google Play</b></div></div>
     <div class="row"><span class="tag soon" data-t="tSoon2">Drīzumā</span><div><b data-t="r3h">iPhone (App Store)</b></div></div>
@@ -324,6 +330,10 @@ Object.assign(MK.texts.en, {
   f9p: "Share a car with your family.", f5p: "See where the money goes.", f6h: "Builds", f6p: "Parts, photos and costs.",
   f11p: "Snap it, the deadlines fill in.", f13h: "Garage on a computer", f13p: "Your cars and profile in the browser too. <a href=\"garage\">Open</a>",
   f12p: "30 covers, some of them secret.",
+  f14h: "Scout points", nw3: "New", f14p: "Points for prices and 👍, levels and events with ×2 points. <a href=\"profile\">Your points</a>",
+  f15h: "Roads and weather", nw4: "New", f15p: "Closed sections, roadworks and road temperatures on the map.",
+  f16h: "Notifications", nw5: "Soon", f16p: "When your station gets cheaper or the roads near home are icy.",
+  tDone3: "Done", r10h: "Roads, price history and scout points", tSoon3: "Next update", r11h: "Push notifications and events in the app",
   mapK: "Map on the web", mapH: "Fuel prices in your browser", mapP: "Every station in Latvia, plus car washes and chargers.",
   s1: "Leave <a href=\"join\">your <b>Google account</b> email</a>.", s2: "Get an email with the link.", s3: "Install MYKARR from Google Play.",
   note: "Got an iPhone? Sign up anyway, we'll tell you when it's ready.",
@@ -337,6 +347,10 @@ Object.assign(MK.texts.ru, {
   f9p: "Делись машиной с семьёй.", f5p: "Смотри, куда уходят деньги.", f6h: "Тюнинг", f6p: "Детали, фото и затраты.",
   f11p: "Сфоткай, сроки заполнятся сами.", f13h: "Гараж на компьютере", f13p: "Твои машины и профиль и в браузере. <a href=\"garage\">Открыть</a>",
   f12p: "30 обложек, некоторые секретные.",
+  f14h: "Очки скаута", nw3: "Новое", f14p: "Очки за цены и 👍, уровни и акции с ×2 очками. <a href=\"profile\">Твои очки</a>",
+  f15h: "Дороги и погода", nw4: "Новое", f15p: "Закрытые участки, дорожные работы и температура дороги на карте.",
+  f16h: "Уведомления", nw5: "Скоро", f16p: "Когда на твоей заправке дешевеет или дороги у дома скользкие.",
+  tDone3: "Готово", r10h: "Дороги, история цен и очки скаута", tSoon3: "Следующее обновление", r11h: "Push-уведомления и акции в приложении",
   mapK: "Карта в браузере", mapH: "Цены на топливо в браузере", mapP: "Все заправки Латвии, мойки и зарядки.",
   s1: "Оставь <a href=\"join\">e-mail <b>аккаунта Google</b></a>.", s2: "Получи письмо со ссылкой.", s3: "Установи MYKARR из Google Play.",
   note: "У тебя iPhone? Всё равно записывайся, сообщим, когда будет готово.",

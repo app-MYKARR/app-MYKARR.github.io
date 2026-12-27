@@ -292,16 +292,24 @@ h1 em{font-style:normal;color:var(--accent)}
       ['Ceļi, laikapstākļi un cenu vēsture', 'Kartē slēgtie posmi, ceļa darbi, slikts ceļa stāvoklis un 69 meteostacijas ar ceļa temperatūru (avots: transportdata.gov.lv). 30 dienu cenu grafiks katrai stacijai un lētāko rajonu karte.'],
       ['Roads, weather and price history', 'Closed sections, roadworks, poor road conditions and 69 weather stations with road temperatures on the map (source: transportdata.gov.lv). A 30-day price chart for every station and a cheapest-areas map.'],
       ['Дороги, погода и история цен', 'На карте закрытые участки, дорожные работы, плохое состояние дорог и 69 метеостанций с температурой дороги (источник: transportdata.gov.lv). График цен за 30 дней для каждой заправки и карта дешёвых районов.']],
+    ['2026-12-26', '📲', false,
+      ['Paziņojumi telefonā', 'Ziņa, kad tavā DUS degviela kļūst lētāka, kad ceļi pie mājām ir slideni, kad kāds apstiprina tavu cenu vai sasniedz jaunu līmeni. Katram veidam savs slēdzis, naktī klusums.'],
+      ['Notifications on your phone', 'A message when fuel gets cheaper at your station, when roads near home are icy, when someone confirms your price or you reach a new level. A switch for each kind, quiet at night.'],
+      ['Уведомления на телефоне', 'Сообщение, когда на твоей заправке дешевеет топливо, когда дороги у дома скользкие, когда кто-то подтвердил твою цену или ты достиг нового уровня. Отдельный переключатель для каждого вида, ночью тишина.']],
+    ['2026-12-27', '🎮', true,
+      ['Skauta punkti un akcijas', 'Punkti par cenām, 👍 un vietu vērtējumiem. Seši līmeņi no Iesācēja līdz Leģendai, akcijas ar ×2 punktiem, akciju nozīmītes un balvas par līmeņiem. Kartē zilais punkts tagad seko tev.'],
+      ['Scout points and events', 'Points for prices, 👍 and place ratings. Six levels from Rookie to Legend, events with ×2 points, event badges and rewards for levels. On the map the blue dot now follows you.'],
+      ['Очки скаута и акции', 'Очки за цены, 👍 и оценки мест. Шесть уровней от Новичка до Легенды, акции с ×2 очками, значки акций и награды за уровни. На карте синяя точка теперь следует за тобой.']],
   ];
   const NEXT = [
     ['now', '🧪', ['Slēgtais tests', 'Testētāji lieto MYKARR katru dienu, un es laboju to, ko viņi atrod.'], ['The closed test', 'Testers use MYKARR every day and I fix what they find.'], ['Закрытый тест', 'Тестировщики пользуются MYKARR каждый день, а я исправляю то, что они находят.']],
     ['soon', '📲', ['Visiem Google Play', 'MYKARR pieejams ikvienam Android lietotājam.'], ['Google Play for everyone', 'MYKARR open to every Android user.'], ['Google Play для всех', 'MYKARR доступен каждому пользователю Android.']],
-    ['soon', '🔔', ['Cenu brīdinājumi', 'Ziņa telefonā, kad tavā stacijā degviela kļūst lētāka.'], ['Price alerts', 'A phone notification when fuel gets cheaper at your station.'], ['Оповещения о ценах', 'Уведомление, когда топливо на твоей заправке дешевеет.']],
+    ['soon', '🔔', ['Paziņojumi un akcijas lietotnē', 'Nākamais atjauninājums: push paziņojumi, skauta punkti un akcijas telefonā.'], ['Notifications and events in the app', 'The next update: push notifications, scout points and events on your phone.'], ['Уведомления и акции в приложении', 'Следующее обновление: push-уведомления, очки скаута и акции на телефоне.']],
     ['later', '🍎', ['iPhone (App Store)', 'Viss, kas ir Android, arī iPhone.'], ['iPhone (App Store)', 'Everything Android has, on iPhone too.'], ['iPhone (App Store)', 'Всё, что есть на Android, и на iPhone.']],
     ['later', '🤝', ['Kopiena un tirgus', 'Jautājumi un atbildes, sludinājumi, auto saieti kartē.'], ['Community and marketplace', 'Questions and answers, listings, car meets on the map.'], ['Сообщество и рынок', 'Вопросы и ответы, объявления, встречи автолюбителей на карте.']],
   ];
-  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map'];
-  const S = { saves: 213, lines: 58700, texts: 1331, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 26 Dec 2026 (app + website code, saved changes since 19 Nov)
+  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map','app','people'];
+  const S = { saves: 276, lines: 68500, texts: 1684, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 27 Dec 2026 (app + website + server code, saved changes in both repos since 19 Nov)
   let places = null, filter = 'all', counted = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
