@@ -104,3 +104,27 @@ main#app{max-width:880px;margin:0 auto;padding:26px 18px 70px}
 .pf-plist i{font-style:normal;color:var(--muted);font-size:13px}
 .pf-how{margin-top:12px}.pf-how summary{cursor:pointer;font-weight:600}.pf-how ul{margin:8px 0;padding-left:0;list-style:none}.pf-how li{padding:3px 0}.pf-how li b{display:inline-block;min-width:40px;color:var(--accent)}
 @media (max-width:620px){.pf-pgrid{grid-template-columns:1fr}}
+
+/* scout points, compact (2026-12-27, like the app) */
+.pf-points{cursor:pointer}
+.pf-ptop2{display:flex;align-items:center;gap:14px}
+.pf-ring{position:relative;width:62px;height:62px;flex:none}
+.pf-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pf-ring circle{fill:none;stroke-width:5}.pf-ring .bg{stroke:var(--line)}.pf-ring .fg{stroke:var(--accent);stroke-linecap:round}
+.pf-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:26px}
+.pf-ptotal{font-size:32px;font-weight:800;color:var(--accent);line-height:1.1}
+.pf-ibtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer;flex:none}
+.pf-pills{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 6px}
+.pf-pills span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.pf-plist b{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:99px;padding:2px 8px;text-align:center;font-size:13px}
+.pf-link{background:none;border:0;color:var(--accent-ink);font-weight:700;padding:6px 0;cursor:pointer;font-size:14px}
+.pf-ladder>div{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}
+.pf-ladder .ic{font-size:24px}.pf-ladder .next .ic{opacity:.45}.pf-ladder .next b{color:var(--muted)}
+.pf-ladder .here{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pf-ladder .st{font-size:13px;white-space:nowrap;color:var(--muted)}.pf-ladder .here .st,.pf-ladder .done .st{color:var(--accent-ink);font-weight:700}
+.pf-h3{font-size:16px;margin:18px 0 6px}
+.pf-rules{list-style:none;margin:0 0 8px;padding:0}.pf-rules li{padding:3px 0}.pf-rules b{display:inline-block;min-width:40px;color:var(--accent)}
+.pf-statsbox summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.pf-statsbox summary::-webkit-details-marker{display:none}
+.pf-statsbox .ic{font-size:22px}.pf-statsbox .chev{color:var(--muted);font-size:20px;transition:transform .2s}
+.pf-statsbox[open] .chev{transform:rotate(180deg)}

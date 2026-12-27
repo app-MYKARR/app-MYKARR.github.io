@@ -465,40 +465,86 @@
       kinds: { price: 'Apstiprinātas cenas', pioneer: 'Pirmā cena stacijā', confirm: 'Tavi 👍', thanked: '👍 tavām cenām', rating: 'Novērtētas vietas', place: 'Pievienotas vietas', fix: 'Labojumi kartē' },
       recent: 'Pēdējie punkti', byKind: 'Par ko', how: 'Kā nopelnīt', none: 'Vēl nav punktu. Ziņo vai apstiprini degvielas cenu MYKARR lietotnē, vai novērtē vietu kartē.',
       rules: [['+10', 'cena, ko apstiprina cits braucējs, 👍 vai ķēdes cena'], ['+15', 'papildus, ja tā ir pirmā cena stacijā 14 dienās'], ['+5', 'tavs 👍 cita braucēja cenai'], ['+2', '👍, ko citi dod tavai cenai'], ['+2', 'novērtēta vieta'], ['+25', 'apstiprināta jauna vieta'], ['+10', 'apstiprināts labojums']],
-      note: 'Neapstiprinātas un apstrīdētas cenas punktus nedod. Viena cena dienā par staciju un degvielu. Punkti drīz būs arī lietotnē.', map: 'Uz karti' },
+      note: 'Neapstiprinātas un apstrīdētas cenas punktus nedod. Viena cena dienā par staciju un degvielu.', map: 'Uz karti', levelsT: 'Līmeņi', from: 'no {n} punktiem', here: 'Tu esi šeit', toGo: 'vēl {n}', all: 'Visi pēdējie punkti', info: 'Līmeņi un kā nopelnīt', fills: ['uzpilde', 'uzpildes'] },
     en: { title: 'Scout points', week: 'this week', month: 'this month', total: 'total', toNext: '{n} more points to “{lvl}”', max: 'Top level!',
       levels: ['Rookie', 'Scout', 'Pathfinder', 'Navigator', 'Road captain', 'Legend'],
       kinds: { price: 'Confirmed prices', pioneer: 'First price at a station', confirm: 'Your 👍', thanked: '👍 on your prices', rating: 'Places rated', place: 'Places added', fix: 'Map fixes' },
       recent: 'Latest points', byKind: 'Where they came from', how: 'How to earn', none: 'No points yet. Report or confirm a fuel price in the MYKARR app, or rate a place on the map.',
       rules: [['+10', 'a price backed by another driver, a 👍 or the chain\'s price'], ['+15', 'extra when it\'s the first price at a station in 14 days'], ['+5', 'your 👍 on someone\'s price'], ['+2', 'a 👍 others give your price'], ['+2', 'a place rated'], ['+25', 'a new place approved'], ['+10', 'a fix approved']],
-      note: 'Unconfirmed and contradicted prices give no points. One price a day per station and fuel. Points are coming to the app soon.', map: 'Open map' },
+      note: 'Unconfirmed and contradicted prices give no points. One price a day per station and fuel.', map: 'Open map', levelsT: 'Levels', from: 'from {n} points', here: 'You are here', toGo: '{n} to go', all: 'All recent points', info: 'Levels and how to earn', fills: ['fill-up', 'fill-ups'] },
     ru: { title: 'Очки скаута', week: 'на этой неделе', month: 'в этом месяце', total: 'всего', toNext: 'Ещё {n} очков до уровня «{lvl}»', max: 'Высший уровень!',
       levels: ['Новичок', 'Скаут', 'Следопыт', 'Штурман', 'Капитан дороги', 'Легенда'],
       kinds: { price: 'Подтверждённые цены', pioneer: 'Первая цена на станции', confirm: 'Ваши 👍', thanked: '👍 вашим ценам', rating: 'Оценённые места', place: 'Добавленные места', fix: 'Исправления карты' },
       recent: 'Последние очки', byKind: 'За что', how: 'Как заработать', none: 'Очков пока нет. Сообщите или подтвердите цену топлива в приложении MYKARR или оцените место на карте.',
       rules: [['+10', 'цена, подтверждённая другим водителем, 👍 или ценой сети'], ['+15', 'сверху, если это первая цена на станции за 14 дней'], ['+5', 'ваш 👍 чужой цене'], ['+2', '👍 от других вашей цене'], ['+2', 'оценённое место'], ['+25', 'одобренное новое место'], ['+10', 'одобренное исправление']],
-      note: 'Неподтверждённые и оспоренные цены очков не дают. Одна цена в день на станцию и топливо. Скоро очки будут и в приложении.', map: 'К карте' },
+      note: 'Неподтверждённые и оспоренные цены очков не дают. Одна цена в день на станцию и топливо.', map: 'К карте', levelsT: 'Уровни', from: 'от {n} очков', here: 'Вы здесь', toGo: 'ещё {n}', all: 'Все последние очки', info: 'Уровни и как заработать', fills: ['заправка', 'заправки', 'заправок'] },
   };
   const LVL_ICON = ['🌱', '🧭', '🥾', '🗺️', '🚩', '👑'];
+  // Points needed for each level (mykarr_point_level in supabase/scout_points.sql).
+  const LVL_STEPS = [0, 50, 150, 400, 1000, 2500];
+  const ptPlace = (ref) => { const st = P.stations.get(ref); return st ? (st.brand || st.name || '') + (st.address ? ' · ' + st.address : '') : ''; };
+  // The same thing at the same place on the same day becomes one line ("+40 ×4"), like the app.
+  function ptGroups(recent) {
+    const out = [];
+    for (const e of recent || []) {
+      const day = new Date(e.at); day.setHours(0, 0, 0, 0);
+      let g = out.find((x) => x.kind === e.kind && x.ref === e.ref && +x.day === +day);
+      if (!g) out.push(g = { kind: e.kind, ref: e.ref, day, pts: 0, n: 0 });
+      g.pts += e.pts; g.n++;
+    }
+    return out;
+  }
+  const ptRow = (t, g) => `<li><b>+${num(g.pts)}</b><span>${esc(t.kinds[g.kind] || g.kind)}${g.n > 1 ? ` <small class="pf-muted">×${g.n}</small>` : ''}${ptPlace(g.ref) ? `<em>${esc(ptPlace(g.ref))}</em>` : ''}</span><i>${esc(g.day.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }))}</i></li>`;
   function pointsCard() {
     const D = P.points; if (!D) return '';
     const t = PT[lang] || PT.en, L = D.level || { level: 0, from: 0, next: 50 };
     const frac = L.next ? Math.min(1, (D.total - L.from) / (L.next - L.from)) : 1;
-    const placeName = (ref) => { const st = P.stations.get(ref); return st ? (st.brand || st.name || '') + (st.address ? ' · ' + st.address : '') : ''; };
-    const kinds = Object.entries(D.kinds || {}).sort((a, b) => b[1].points - a[1].points);
-    const recent = (D.recent || []).slice(0, 5);
+    const groups = ptGroups(D.recent);
+    const r = 25, c = 2 * Math.PI * r;
     return `<div class="pf-card pf-pad pf-points" id="points">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="pf-h">${esc(t.title)}</h2>
-        <span class="pf-chip teal">${LVL_ICON[L.level] || ''} ${esc(t.levels[L.level] || '')}</span></div>
-      <div class="pf-ptop"><div><b>${num(D.total)}</b><span>${esc(t.total)}</span></div><div><b>${num(D.week)}</b><span>${esc(t.week)}</span></div><div><b>${num(D.month)}</b><span>${esc(t.month)}</span></div></div>
-      <div class="pf-bar"><i style="width:${frac * 100}%"></i></div>
-      <div class="pf-muted pf-small">${esc(L.next ? t.toNext.replace('{n}', num(L.next - D.total)).replace('{lvl}', t.levels[L.level + 1]) : t.max)}</div>
-      ${D.total ? `<div class="pf-pgrid"><div><h3>${esc(t.recent)}</h3><ul class="pf-plist">${recent.map((e) => `<li><b>+${e.pts}</b><span>${esc(t.kinds[e.kind] || e.kind)}${placeName(e.ref) ? `<em>${esc(placeName(e.ref))}</em>` : ''}</span><i>${esc(new Date(e.at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }))}</i></li>`).join('')}</ul></div>
-        <div><h3>${esc(t.byKind)}</h3><ul class="pf-plist">${kinds.map(([k, v]) => `<li><b>${num(v.points)}</b><span>${esc(t.kinds[k] || k)}</span><i>×${num(v.n)}</i></li>`).join('')}</ul></div></div>`
-        : `<div class="pf-muted" style="margin:12px 0">${esc(t.none)}</div>`}
-      <details class="pf-how"><summary>${esc(t.how)}</summary><ul>${t.rules.map(([p, x]) => `<li><b>${esc(p)}</b> ${esc(x)}</li>`).join('')}</ul><div class="pf-muted pf-small">${esc(t.note)}</div></details>
-      <a class="pf-btn2" href="map" style="margin-top:10px;display:inline-block">🗺 ${esc(t.map)}</a>
+      <div class="pf-ptop2">
+        <div class="pf-ring" title="${esc(t.info)}"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="${r}" class="bg"/><circle cx="30" cy="30" r="${r}" class="fg" stroke-dasharray="${(frac * c).toFixed(1)} ${c.toFixed(1)}"/></svg><span>${LVL_ICON[L.level] || ''}</span></div>
+        <div style="flex:1;min-width:0"><div class="pf-muted pf-small">${esc(t.title)} · ${esc(t.levels[L.level] || '')}</div>
+          <div class="pf-ptotal">${num(D.total)}</div>
+          <div class="pf-muted pf-small">${esc(L.next ? t.toNext.replace('{n}', num(L.next - D.total)).replace('{lvl}', t.levels[L.level + 1]) : t.max)}</div></div>
+        <button class="pf-ibtn" id="ptInfo" title="${esc(t.info)}" aria-label="${esc(t.info)}">ⓘ</button></div>
+      <div class="pf-pills"><span>+${num(D.week)} ${esc(t.week)}</span><span>+${num(D.month)} ${esc(t.month)}</span></div>
+      ${D.total ? `<ul class="pf-plist">${groups.slice(0, 3).map((g) => ptRow(t, g)).join('')}</ul>
+        ${groups.length > 3 ? `<button class="pf-link" id="ptAll">${esc(t.all)}</button>` : ''}`
+        : `<div class="pf-muted" style="margin:10px 0 0">${esc(t.none)}</div>`}
     </div>`;
+  }
+  function openPointsAll() {
+    const t = PT[lang] || PT.en;
+    openSheet(`<h2>${esc(t.recent)}</h2><ul class="pf-plist">${ptGroups(P.points.recent).map((g) => ptRow(t, g)).join('')}</ul>
+      <div class="pf-row" style="justify-content:flex-end;margin-top:10px"><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
+    $('sClose').onclick = closeSheet;
+  }
+  function openPointsInfo() {
+    const D = P.points, t = PT[lang] || PT.en, lv = (D.level || {}).level || 0;
+    const kinds = Object.entries(D.kinds || {}).filter(([, v]) => v.points > 0).sort((a, b) => b[1].points - a[1].points);
+    openSheet(`<h2>${esc(t.levelsT)}</h2><div class="pf-ladder">${LVL_STEPS.map((n, i) => `<div class="${i === lv ? 'here' : i < lv ? 'done' : 'next'}">
+        <span class="ic">${LVL_ICON[i]}</span><div style="flex:1"><b>${esc(t.levels[i])}</b><div class="pf-muted pf-small">${esc(t.from.replace('{n}', num(n)))}</div></div>
+        <span class="st">${i === lv ? esc(t.here) : i < lv ? '✓' : esc(t.toGo.replace('{n}', num(n - D.total)))}</span></div>`).join('')}</div>
+      ${kinds.length ? `<h3 class="pf-h3">${esc(t.byKind)}</h3><ul class="pf-plist">${kinds.map(([k, v]) => `<li><b>+${num(v.points)}</b><span>${esc(t.kinds[k] || k)}</span><i>×${num(v.n)}</i></li>`).join('')}</ul>` : ''}
+      <h3 class="pf-h3">${esc(t.how)}</h3><ul class="pf-rules">${t.rules.map(([p, x]) => `<li><b>${esc(p)}</b> ${esc(x)}</li>`).join('')}</ul>
+      <div class="pf-muted pf-small">${esc(t.note)}</div>
+      <div class="pf-row" style="justify-content:space-between;margin-top:14px"><a class="pf-btn2" href="map">🗺 ${esc(t.map)}</a><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
+    $('sClose').onclick = closeSheet;
+  }
+  // Lifetime stats: folded to one line (km · fill-ups · €) until opened, like the app; remembered here.
+  function statsCard(A, days) {
+    const t = PT[lang] || PT.en, f = t.fills;
+    const plural = (n) => (lang === 'ru' ? f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]
+      : lang === 'lv' ? f[(n % 10 === 1 && n % 100 !== 11) ? 0 : 1] : f[n === 1 ? 0 : 1]);
+    let open = false; try { open = localStorage.getItem('pf_stats_open') === '1'; } catch (e) { /* private mode */ }
+    return `<details class="pf-card pf-pad pf-statsbox" id="statsBox"${open ? ' open' : ''}><summary>
+        <span class="ic">📊</span><div style="flex:1"><h2 class="pf-h" style="margin:0">${esc(T('statsLifetime'))}</h2>
+        <div class="pf-muted pf-small">${esc(num(A.stats.km))} km · ${esc(A.stats.fillUps + ' ' + plural(A.stats.fillUps))} · €${esc(num(Math.round(A.stats.spent)))}</div></div><span class="chev">⌄</span></summary>
+      <div class="pf-stats" style="margin-top:14px">
+        ${[[num(A.stats.km), 'statKmTracked'], [A.stats.fillUps, 'statFillUps'], [A.stats.services, 'statServices'], ['€' + Math.round(A.stats.spent), 'statSpent'], [A.stats.cars, 'statCars'], days != null ? [num(days), 'statDays'] : null]
+          .filter(Boolean).map(([v, k]) => `<div class="pf-stat"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
+      <div class="pf-muted pf-small" style="margin-top:12px">${esc(w('appNote'))}</div></details>`;
   }
 
   function renderProfile() {
@@ -529,11 +575,8 @@
         <div class="pf-bar"><i style="width:${questDone / 6 * 100}%"></i></div>
         <ul>${QUEST.map(([k, t, e]) => `<li class="${A.quest[k] ? 'done' : ''}"><span>${A.quest[k] ? '✅' : e}</span>${esc(T(t))}</li>`).join('')}</ul>
         ${!A.quest.firstCar || !A.quest.carPhoto ? `<div class="pf-muted pf-small">${esc(w('appNote'))}</div>` : ''}</div>` : ''}
+      ${statsCard(A, days)}
       ${pointsCard()}
-      <div class="pf-card pf-pad"><h2 class="pf-h">${esc(T('statsLifetime'))}</h2><div class="pf-stats">
-        ${[[num(A.stats.km), 'statKmTracked'], [A.stats.fillUps, 'statFillUps'], [A.stats.services, 'statServices'], ['€' + Math.round(A.stats.spent), 'statSpent'], [A.stats.cars, 'statCars'], days != null ? [num(days), 'statDays'] : null]
-          .filter(Boolean).map(([v, k]) => `<div class="pf-stat"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
-        <div class="pf-muted pf-small" style="margin-top:12px">${esc(w('appNote'))}</div></div>
       <div class="pf-card pf-pad"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="pf-h">${esc(T('badgesTitle'))}</h2>
         <span class="pf-muted pf-small">${esc(T('bLevelsEarned', { earned: levelsEarned, total: levelsTotal }))}</span></div>
         ${A.showcase.length ? `<div class="pf-muted pf-small" style="margin-bottom:8px">${esc(T('bShowcase'))}</div><div class="pf-show">${A.showcase.map((b) => `<div class="pf-badge" data-b="${b.id}">${medal(b)}<div class="nm">${esc(badgeTitle(b))}</div></div>`).join('')}</div>` : ''}
@@ -547,6 +590,10 @@
         }).join('')}
       </div>`;
     $('btnEdit').onclick = openEdit;
+    if ($('statsBox')) $('statsBox').addEventListener('toggle', (e) => { try { localStorage.setItem('pf_stats_open', e.target.open ? '1' : '0'); } catch (x) { /* private mode */ } });
+    if ($('points')) {
+      $('points').onclick = (e) => { if (e.target.closest('#ptAll')) openPointsAll(); else if (!e.target.closest('a')) openPointsInfo(); };
+    }
     $('btnOut').onclick = async () => { await sb.auth.signOut(); };
     if ($('chipTeam')) $('chipTeam').onclick = () => info('⭐ ' + T('roleTeam'), T('roleTeamText'));
     if ($('chipTrusted')) $('chipTrusted').onclick = () => info('✅ ' + T('bTrusted'), T('bTrustedText'));
