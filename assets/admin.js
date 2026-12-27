@@ -19,6 +19,8 @@
     if (t.includes('own_report')) return 'That\'s your own price: it\'s confirmed already.';
     if (t.includes('already_confirmed')) return 'You\'ve confirmed it already.';
     if (t.includes('admin_game_overview') || t.includes('admin_save_game_event')) return 'Run supabase/game.sql in Supabase first.';
+    if (t.includes('rules_from_past')) return 'Rules can only start now or later.';
+    if (t.includes('bad_levels')) return 'Each level needs more points than the one before.';
     if (t.includes('too_old')) return 'Too old to confirm: only prices from the last 24 hours. Use “Set a price” for today\'s price.';
     if (t.includes('admin_confirm_report') || t.includes('admin_my_confirmations')) return 'Run supabase/admin_confirm_price.sql in Supabase first.';
     return 'Error: ' + t;
@@ -413,10 +415,10 @@
           <td class="r"><b style="color:${b.points < 0 ? 'var(--danger,#e5484d)' : 'inherit'}">${b.points > 0 ? '+' : ''}${b.points}</b></td><td>${esc(b.reason)}</td>
           <td class="r"><button class="btn2 btnsm" data-gdel="${b.id}">Undo</button></td></tr>`).join('')}</tbody></table>` : '<div class="none">None yet.</div>'}
         <p class="muted" style="font-size:13px;margin:8px 0 0">The person sees them as "Bonus" in their points. Use them for contests, big map fixes, or to take back points that were gamed.</p></div>
-      <div id="gTop"></div>`;
+      <div id="gRules"></div><div id="gFlags"></div><div id="gTop"></div>`;
     const ch = $('gCharts');
     if (v.weeks.length) { ch.appendChild(chart('Points per week', v.weeks, 'points')); ch.appendChild(chart('People earning points per week', v.weeks, 'people')); }
-    scoutTop($('gTop'));
+    rulesSection($('gRules')); flagsSection($('gFlags')); scoutTop($('gTop'));
     el.querySelectorAll('[data-gend]').forEach((b) => b.onclick = async () => {
       if (!confirm(b.textContent === 'Delete' ? 'Delete this event? It hasn\'t started.' : 'End this event now? Points already earned stay boosted.')) return;
       if (await act(() => rpc('admin_end_game_event', { p_id: +b.dataset.gend }), 'Done')) loaders.game();
@@ -439,6 +441,130 @@
     };
     $('gFindGo').onclick = find; $('gFind').onkeydown = (e) => { if (e.key === 'Enter') find(); };
   };
+
+  // ---- ⚖ Point rules (game.sql: admin_game_rules / admin_save_game_rules). Points + daily limits count from a time on;
+  // level steps apply at once.
+  const R_KINDS = ['price', 'pioneer', 'confirm', 'thanked', 'rating', 'place', 'fix'];
+  async function rulesSection(box) {
+    box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">⚖ Point rules</h2><div class="loading">Loading…</div>';
+    let r; try { r = await rpc('admin_game_rules'); } catch (e) { box.innerHTML = '<h2 class="sec-h" style="margin-top:22px">⚖ Point rules</h2><div class="none">Run the newest <b>supabase/game.sql</b>.</div>'; return; }
+    const now = r.points_now, lv = r.levels_now, latest = r.versions.find((v) => new Date(v.effective_from) <= Date.now());
+    const caps = (latest && latest.caps) || {};
+    const future = r.versions.filter((v) => new Date(v.effective_from) > Date.now());
+    const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    box.innerHTML = `<h2 class="sec-h" style="margin-top:22px">⚖ Point rules</h2>
+      <div class="card"><table class="mini rtab"><thead><tr><th>Action</th><th class="r">Points</th><th class="r">Built-in</th><th class="r">Max per day</th></tr></thead><tbody>${R_KINDS.map((k) => `<tr>
+          <td>${esc(G_KINDS[k].replace(/ \(.*\)/, ''))}</td>
+          <td class="r"><input type="number" min="0" max="200" data-rp="${k}" value="${now[k]}" style="width:80px"></td>
+          <td class="r muted">${r.defaults.points[k]}</td>
+          <td class="r"><input type="number" min="1" max="200" data-rc="${k}" value="${caps[k] ?? ''}" placeholder="no limit" style="width:100px"></td></tr>`).join('')}</tbody></table><div class="f">
+        <label style="margin-top:12px">Level steps (points needed)</label>
+        <div class="row" style="gap:8px">${G_LEVELS.map((n, i) => `<div style="text-align:center"><div class="muted" style="font-size:12px">${n}</div><input type="number" data-rl="${i}" value="${lv[i]}" ${i === 0 ? 'disabled' : ''} style="width:92px"></div>`).join('')}</div>
+        <label>Counts from</label><div class="row" style="gap:8px;align-items:center"><div class="seg" id="rWhen"><button data-w="0" class="on">Now</button><button data-w="1">Later</button></div>
+          <input type="datetime-local" id="rAt" value="${local(new Date(Date.now() + 864e5))}" hidden></div>
+        <label for="rNote">Note (only you see it)</label><input type="text" id="rNote" maxlength="120" placeholder="e.g. More for 👍 to get prices confirmed faster">
+        <div class="aud" id="rPrev"></div>
+        <div class="row" style="margin-top:12px"><button class="btn1" id="rSave">Save rules</button><button class="btn2" id="rReset">Back to built-in</button></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">Points and daily limits only change what people earn <b>from that time on</b>; past points stay as they were.
+          Level steps work at once and can move someone to another level (higher steps can take a level away). Events (×2 …) work on top of these numbers.</p></div></div>
+      ${future.length ? `<div class="card" style="margin-top:10px"><h3>Coming changes</h3><div class="list">${future.map((v) => `<div class="item"><div class="main"><div class="t">From ${when(v.effective_from)}</div>
+          <div class="s">${esc(Object.entries(v.points).map(([k, p]) => k + ' ' + p).join(', ') || 'same points')}${v.note ? ' · ' + esc(v.note) : ''}</div></div>
+          <div class="acts"><button class="btn2 btnsm" data-rdel="${v.id}">Delete</button></div></div>`).join('')}</div></div>` : ''}
+      ${r.versions.length ? `<details style="margin-top:8px"><summary class="muted">History (${r.versions.length})</summary><table class="mini"><tbody>${r.versions.map((v) => `<tr><td>${when(v.effective_from)}</td>
+          <td>${esc(R_KINDS.map((k) => (v.points[k] ?? r.defaults.points[k])).join(' / '))}</td><td>${esc((v.levels || []).join(' / '))}</td><td class="muted">${esc(v.note || '')}</td></tr>`).join('')}</tbody></table>
+          <p class="muted" style="font-size:12px">Points in the order: ${R_KINDS.join(' / ')}</p></details>` : ''}`;
+    const q = (s) => box.querySelector(s);
+    let later = false;
+    const read = () => {
+      const points = {}, capsOut = {}; R_KINDS.forEach((k) => {
+        const p = parseInt(q(`[data-rp="${k}"]`).value, 10); if (!isNaN(p) && p !== r.defaults.points[k]) points[k] = p;
+        const c = parseInt(q(`[data-rc="${k}"]`).value, 10); if (!isNaN(c) && c > 0) capsOut[k] = c; });
+      const levels = [...box.querySelectorAll('[data-rl]')].map((i) => parseInt(i.value, 10) || 0);
+      return { points, caps: capsOut, levels };
+    };
+    const prev = () => {
+      const x = read(), ch = R_KINDS.filter((k) => (x.points[k] ?? r.defaults.points[k]) !== now[k]);
+      const lvCh = x.levels.some((v, i) => v !== lv[i]);
+      q('#rPrev').innerHTML = !ch.length && !lvCh && JSON.stringify(x.caps) === JSON.stringify(caps) ? 'No changes yet.'
+        : [ch.length ? 'Points: ' + ch.map((k) => `${esc(G_KINDS[k].replace(/ \(.*\)/, ''))} ${now[k]} → <b>${x.points[k] ?? r.defaults.points[k]}</b>`).join(', ') : '',
+          lvCh ? 'Levels: ' + x.levels.map((v, i) => (v !== lv[i] ? `<b>${v}</b>` : v)).join(' / ') : ''].filter(Boolean).join('<br>') || 'Daily limits change.';
+    };
+    box.querySelectorAll('input').forEach((i) => (i.oninput = prev)); prev();
+    q('#rWhen').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; later = b.dataset.w === '1'; q('#rWhen').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); q('#rAt').hidden = !later; };
+    q('#rReset').onclick = () => { R_KINDS.forEach((k) => { q(`[data-rp="${k}"]`).value = r.defaults.points[k]; q(`[data-rc="${k}"]`).value = ''; });
+      box.querySelectorAll('[data-rl]').forEach((i, n) => (i.value = r.defaults.levels[n])); prev(); };
+    q('#rSave').onclick = async () => {
+      const x = read();
+      for (let i = 1; i < 6; i++) if (x.levels[i] <= x.levels[i - 1]) { toast('Each level needs more points than the one before.'); return; }
+      const from = later ? new Date(q('#rAt').value) : new Date();
+      if (later && (isNaN(from) || from < Date.now())) { toast('Pick a time in the future.'); return; }
+      const lvDown = x.levels.some((v, i) => v > lv[i]);
+      if (!confirm(`Save these rules${later ? ' from ' + from.toLocaleString() : ' now'}?${lvDown ? '\n\nHigher level steps: some people may drop a level.' : ''}`)) return;
+      if (await act(() => rpc('admin_save_game_rules', { p_points: x.points, p_caps: x.caps, p_levels: x.levels, p_from: from.toISOString(), p_note: q('#rNote').value.trim() || null }), 'Rules saved')) loaders.game();
+    };
+    box.querySelectorAll('[data-rdel]').forEach((b) => (b.onclick = async () => {
+      if (await act(() => rpc('admin_delete_game_rules', { p_id: +b.dataset.rdel }), 'Deleted')) loaders.game();
+    }));
+  }
+
+  // ---- 🚩 Fair play (game.sql: admin_game_flags). Nothing changes until you press "Don't count".
+  let flagDays = 30;
+  async function flagsSection(box) {
+    const H = '<h2 class="sec-h" style="margin-top:22px">🚩 Fair play</h2>';
+    box.innerHTML = H + '<div class="loading">Loading…</div>';
+    let f; try { f = await rpc('admin_game_flags', { p_days: flagDays }); } catch (e) { box.innerHTML = H + '<div class="none">Run the newest <b>supabase/game.sql</b>.</div>'; return; }
+    const ex = (x) => (x.excluded ? ' <span class="pill">already excluded</span>' : '');
+    const btn = (users, kinds, why) => `<button class="btn2 btnsm" data-fx='${esc(JSON.stringify({ users, kinds, why }))}'>Don't count…</button>`;
+    const sec = (title, hint, rows) => `<div class="card" style="margin-top:10px"><h3>${title}</h3><p class="muted" style="font-size:13px;margin:0 0 6px">${hint}</p>${rows || '<div class="none">Nothing found.</div>'}</div>`;
+    const table = (head, list, row) => list.length ? `<table class="mini"><thead><tr>${head.map((h) => `<th${h.r ? ' class="r"' : ''}>${h.t}</th>`).join('')}<th></th></tr></thead><tbody>${list.map(row).join('')}</tbody></table>` : '';
+    box.innerHTML = H + `<div class="row"><div class="seg" id="fxDays">${[7, 30, 90].map((d) => `<button data-d="${d}" class="${d === flagDays ? 'on' : ''}">${d} days</button>`).join('')}</div>
+        <span class="muted" style="font-size:13px">Possible point farming. Look before acting: friends often 👍 each other honestly.</span></div>`
+      + sec('🤝 👍 each other', 'Two people giving each other 3+ 👍 each.', table([{ t: 'People' }, { t: 'A → B', r: 1 }, { t: 'B → A', r: 1 }], f.mutual, (x) => `<tr><td>${esc(x.a_name)} ↔ ${esc(x.b_name)}${ex(x)}</td><td class="r">${x.a_to_b}</td><td class="r">${x.b_to_a}</td>
+          <td class="r">${btn([[x.a, x.a_name], [x.b, x.b_name]], ['confirm', 'thanked'], '👍 each other')}</td></tr>`))
+      + sec('🎯 👍 for one person', '5+ 👍, and 70% or more of them to the same person.', table([{ t: 'Who' }, { t: 'To' }, { t: '👍', r: 1 }, { t: 'Share', r: 1 }], f.one_target, (x) => `<tr><td>${esc(x.name)}${ex(x)}</td><td>${esc(x.target_name)}</td><td class="r">${x.n} of ${x.all_n}</td><td class="r">${x.share}%</td>
+          <td class="r">${btn([[x.user_id, x.name]], ['confirm'], '👍 mostly for ' + x.target_name)}</td></tr>`))
+      + sec('⚡ Very busy days', '3+ days with 20+ 👍 or 15+ price reports.', table([{ t: 'Who' }, { t: 'Days', r: 1 }, { t: 'Most 👍 a day', r: 1 }, { t: 'Most reports', r: 1 }], f.busy, (x) => `<tr><td>${esc(x.name)}${ex(x)}</td><td class="r">${x.days}</td><td class="r">${x.max_conf}</td><td class="r">${x.max_reports}</td>
+          <td class="r">${btn([[x.user_id, x.name]], ['confirm', 'price', 'pioneer'], 'Very busy days')}</td></tr>`))
+      + sec('❌ Often contradicted', '5+ prices and 30% or more contradicted by other drivers.', table([{ t: 'Who' }, { t: 'Prices', r: 1 }, { t: 'Contradicted', r: 1 }], f.contradicted, (x) => `<tr><td>${esc(x.name)}${ex(x)}</td><td class="r">${x.reports}</td><td class="r">${x.bad} (${x.share}%)</td>
+          <td class="r">${btn([[x.user_id, x.name]], ['price', 'pioneer'], 'Often contradicted')}</td></tr>`))
+      + `<div class="card" style="margin-top:10px"><h3>Not counted</h3>${f.exclusions.length ? `<table class="mini"><tbody>${f.exclusions.map((e) => `<tr><td>${esc(e.name)}</td>
+          <td>${esc(e.kinds.map((k) => (G_KINDS[k] || k).replace(/ \(.*\)/, '')).join(', '))}</td><td>${day(e.from_at)} – ${day(e.to_at)}</td><td class="muted">${esc(e.reason)}</td>
+          <td class="r"><button class="btn2 btnsm" data-fxdel="${e.id}">Undo</button></td></tr>`).join('')}</tbody></table>` : '<div class="none">Nothing excluded.</div>'}
+        <p class="muted" style="font-size:13px;margin:8px 0 0">Excluded points give 0 (the person's total goes down; their prices and 👍 still work on the map). To stop someone completely, block them in 👥 People.</p></div>`;
+    box.querySelectorAll('#fxDays button').forEach((b) => (b.onclick = () => { flagDays = +b.dataset.d; flagsSection(box); }));
+    box.querySelectorAll('[data-fx]').forEach((b) => (b.onclick = () => excludeDialog(JSON.parse(b.dataset.fx), () => flagsSection(box))));
+    box.querySelectorAll('[data-fxdel]').forEach((b) => (b.onclick = async () => {
+      if (!confirm('Count these points again?')) return;
+      if (await act(() => rpc('admin_delete_exclusion', { p_id: +b.dataset.fxdel }), 'Counted again')) loaders.game();
+    }));
+  }
+
+  function excludeDialog(o, done) {
+    const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    const kinds = new Set(o.kinds), users = new Set(o.users.map((u) => u[0]));
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">Don't count these points</h2>
+      <label>Whose</label><div class="chips" id="xU">${o.users.map(([id, n]) => `<button data-u="${id}">${esc(n)}</button>`).join('')}</div>
+      <label>Which actions</label><div class="chips" id="xK">${R_KINDS.map((k) => `<button data-k="${k}">${esc(G_KINDS[k].replace(/ \(.*\)/, ''))}</button>`).join('')}</div>
+      <label>From – to</label><div class="row" style="gap:8px"><input type="datetime-local" id="xF" value="${local(new Date(Date.now() - flagDays * 864e5))}"><span class="muted">to</span><input type="datetime-local" id="xT" value="${local(new Date())}"></div>
+      <label for="xW">Why (only you see it)</label><input type="text" id="xW" maxlength="120" value="${esc(o.why)}">
+      <div class="row" style="margin-top:14px"><button class="btn1" id="xGo">Don't count</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const mark = () => { c.querySelectorAll('#xU button').forEach((b) => b.classList.toggle('on', users.has(b.dataset.u))); c.querySelectorAll('#xK button').forEach((b) => b.classList.toggle('on', kinds.has(b.dataset.k))); };
+      q('#xU').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; users.has(b.dataset.u) ? users.delete(b.dataset.u) : users.add(b.dataset.u); mark(); };
+      q('#xK').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kinds.has(b.dataset.k) ? kinds.delete(b.dataset.k) : kinds.add(b.dataset.k); mark(); };
+      mark();
+      q('#xGo').onclick = async () => {
+        const from = new Date(q('#xF').value), to = new Date(q('#xT').value), why = q('#xW').value.trim();
+        if (!users.size || !kinds.size) { toast('Pick a person and at least one action.'); return; }
+        if (isNaN(from) || isNaN(to) || to <= from) { toast('The end must be after the start.'); return; }
+        if (!why) { toast('Write why.'); return; }
+        for (const u of users) {
+          if (!(await act(() => rpc('admin_exclude_points', { p_user: u, p_kinds: [...kinds], p_from: from.toISOString(), p_to: to.toISOString(), p_reason: why })))) return;
+        }
+        toast('Not counted any more'); closeModal(); loaders.game();
+      };
+    });
+  }
 
   function giveBonus(userId, name) {
     let pts = 25;

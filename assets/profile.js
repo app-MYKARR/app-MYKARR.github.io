@@ -529,11 +529,15 @@
   function openPointsInfo() {
     const D = P.points, t = PT[lang] || PT.en, lv = (D.level || {}).level || 0;
     const kinds = Object.entries(D.kinds || {}).filter(([, v]) => v.points > 0).sort((a, b) => b[1].points - a[1].points);
-    openSheet(`<h2>${esc(t.levelsT)}</h2><div class="pf-ladder">${LVL_STEPS.map((n, i) => `<div class="${i === lv ? 'here' : i < lv ? 'done' : 'next'}">
+    // Level steps and points per action come from the server when it has them (🎮 Game → Point rules).
+    const steps = Array.isArray(D.levels) && D.levels.length === 6 ? D.levels : LVL_STEPS;
+    const RULE_KINDS = ['price', 'pioneer', 'confirm', 'thanked', 'rating', 'place', 'fix'];
+    const rules = t.rules.map(([p, x], i) => [D.rules && D.rules[RULE_KINDS[i]] != null ? '+' + D.rules[RULE_KINDS[i]] : p, x]);
+    openSheet(`<h2>${esc(t.levelsT)}</h2><div class="pf-ladder">${steps.map((n, i) => `<div class="${i === lv ? 'here' : i < lv ? 'done' : 'next'}">
         <span class="ic">${LVL_ICON[i]}</span><div style="flex:1"><b>${esc(t.levels[i])}</b><div class="pf-muted pf-small">${esc(t.from.replace('{n}', num(n)))}</div></div>
         <span class="st">${i === lv ? esc(t.here) : i < lv ? '✓' : esc(t.toGo.replace('{n}', num(n - D.total)))}</span></div>`).join('')}</div>
       ${kinds.length ? `<h3 class="pf-h3">${esc(t.byKind)}</h3><ul class="pf-plist">${kinds.map(([k, v]) => `<li><b>+${num(v.points)}</b><span>${esc(t.kinds[k] || k)}</span><i>×${num(v.n)}</i></li>`).join('')}</ul>` : ''}
-      <h3 class="pf-h3">${esc(t.how)}</h3><ul class="pf-rules">${t.rules.map(([p, x]) => `<li><b>${esc(p)}</b> ${esc(x)}</li>`).join('')}</ul>
+      <h3 class="pf-h3">${esc(t.how)}</h3><ul class="pf-rules">${rules.map(([p, x]) => `<li><b>${esc(p)}</b> ${esc(x)}</li>`).join('')}</ul>
       <div class="pf-muted pf-small">${esc(t.note)}</div>
       <div class="pf-row" style="justify-content:space-between;margin-top:14px"><a class="pf-btn2" href="map">🗺 ${esc(t.map)}</a><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
     $('sClose').onclick = closeSheet;
