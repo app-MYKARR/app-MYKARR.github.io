@@ -155,6 +155,198 @@
   const loading = (el) => { el.innerHTML = '<div class="loading">Loading…</div>'; };
   const failed = (el, e) => { el.innerHTML = '<div class="none err">' + esc(errText(e)) + '</div>'; };
 
+  // =================================================================== ✉ EMAILS (supabase/email_campaigns.sql + Edge Function send-campaign)
+  // Campaigns to the tester sign-up list. Every email has its own unsubscribe link; unsubscribed people are never mailed.
+  // Consent: sign-ups agreed to emails about the test → 'play' / 'iphone' / 'all_testers' may only get test news.
+  // Anything else (general news, offers) only to 'newsletter' (ticked the separate box on the join page).
+  const EM_STORE = 'https://play.google.com/store/apps/details?id=com.mykarr.app';
+  const EM_MAP = 'https://app-mykarr.github.io/map';
+  const EM_FEED = 'https://app-mykarr.github.io/feedback';
+  const EM_AUD = {
+    play: ['🤖 Android testers in Play', 'Everyone added in Play Console. Test news only.'],
+    iphone: ['🍎 iPhone waiting list', 'People waiting for the iPhone version. News about the iPhone test only.'],
+    all_testers: ['🧪 Everyone who signed up', 'Android + iPhone. Test news only.'],
+    newsletter: ['📰 Newsletter', 'Only people who ticked "send me MYKARR news" on the join page. Any news.'],
+  };
+  const EM_FOOT = {
+    lv: { h: 'Tu saņem šo e-pastu, jo pieteicies MYKARR testam vietnē app-mykarr.github.io.', u: 'Atrakstīties no e-pastiem' },
+    en: { h: 'You\'re getting this because you signed up to test MYKARR at app-mykarr.github.io.', u: 'Unsubscribe' },
+    ru: { h: 'Ты получил это письмо, потому что записался в тест MYKARR на app-mykarr.github.io.', u: 'Отписаться от писем' },
+  };
+  const EM_TPL = {
+    update: { name: '📰 New version', aud: 'play', mails: {
+      lv: { su: 'MYKARR 1.1.2: skauta punkti, ceļi un vēl 🚗', body:
+'Jauna versija!\n\nSveiki! MYKARR Google Play tikko saņēma lielu atjauninājumu. Lūk, kas jauns:\n\n' +
+'🎮 Skauta punkti: par katru apstiprinātu cenu, 👍 un novērtētu vietu krāj punktus un kāp līmeņos. Pasākumu laikā punkti ir dubulti!\n' +
+'🗺 Lētākie rajoni: attālinot karti, redzi, kur degviela ir lētāka\n' +
+'🚧 Ceļi un laikapstākļi: slēgti ceļi, remonti un apledojums kartē\n' +
+'📈 Cenu vēsture: katrai DUS 30 dienu grafiks\n' +
+'📍 Zilais punkts kartē seko tev braucot\n' +
+'🔔 Paziņojumi: cenu kritumi tavās DUS, apledojuši ceļi, auto ielūgumi (katru var ieslēgt vai izslēgt)\n' +
+'🏅 Katra nozīmīte tagad atnāk ar skaistu paziņojumu\n\n' +
+'1. Atjauno MYKARR Google Play:\n' + EM_STORE + '\n\n' +
+'! Viens lūgums: neizdzēs lietotni vēl dažas dienas. Google prasa, lai testētāji paliek 14 dienas, pirms MYKARR drīkst iznākt visiem.\n\n' +
+'Kas strādā, kas ne? Raksti man: ' + EM_FEED + '\n\nPaldies, ka testē!\nRalfs, MYKARR' },
+      en: { su: 'MYKARR 1.1.2: scout points, roads and more 🚗', body:
+'A new version!\n\nHi! MYKARR on Google Play just got a big update. Here\'s what\'s new:\n\n' +
+'🎮 Scout points: every confirmed price, 👍 and rated place earns points and levels. During events the points are doubled!\n' +
+'🗺 Cheapest areas: zoom the map out to see where fuel is cheaper\n' +
+'🚧 Roads and weather: closed roads, roadworks and icy roads on the map\n' +
+'📈 Price history: a 30-day chart for every station\n' +
+'📍 The blue dot on the map now follows you as you drive\n' +
+'🔔 Notifications: price drops at your stations, icy roads, car invites (each one can be switched on or off)\n' +
+'🏅 Every badge now arrives with a proper celebration\n\n' +
+'1. Update MYKARR on Google Play:\n' + EM_STORE + '\n\n' +
+'! One favour: please keep the app a few more days. Google needs testers to stay for 14 days before MYKARR can be released to everyone.\n\n' +
+'What works, what doesn\'t? Tell me: ' + EM_FEED + '\n\nThanks for testing!\nRalfs, MYKARR' },
+      ru: { su: 'MYKARR 1.1.2: очки скаута, дороги и не только 🚗', body:
+'Новая версия!\n\nПривет! MYKARR в Google Play только что получил большое обновление. Что нового:\n\n' +
+'🎮 Очки скаута: за каждую подтверждённую цену, 👍 и оценённое место копишь очки и уровни. Во время событий очки удваиваются!\n' +
+'🗺 Дешёвые районы: отдали карту и увидишь, где топливо дешевле\n' +
+'🚧 Дороги и погода: закрытые дороги, ремонты и гололёд на карте\n' +
+'📈 История цен: график за 30 дней для каждой заправки\n' +
+'📍 Синяя точка на карте теперь следует за тобой в пути\n' +
+'🔔 Уведомления: падение цен на твоих заправках, гололёд, приглашения в машину (каждое можно включить или выключить)\n' +
+'🏅 Каждый значок теперь приходит с красивым поздравлением\n\n' +
+'1. Обнови MYKARR в Google Play:\n' + EM_STORE + '\n\n' +
+'! Одна просьба: не удаляй приложение ещё несколько дней. Google требует, чтобы тестировщики оставались 14 дней, прежде чем MYKARR выйдет для всех.\n\n' +
+'Что работает, а что нет? Пиши мне: ' + EM_FEED + '\n\nСпасибо, что тестируешь!\nРалфс, MYKARR' },
+    } },
+    iphone: { name: '🍎 iPhone news', aud: 'iphone', mails: {
+      lv: { su: 'MYKARR iPhone versija: kā mums iet 🍎', body:
+'iPhone ziņas\n\nSveiki! Tu pieteicies MYKARR iPhone versijai. Īss stāsts, kā mums iet:\n\n' +
+'MYKARR jau darbojas uz iPhone mūsu testos. Lai to ieliktu App Store, vēl jāpabeidz Apple izstrādātāja konts un TestFlight. Tiklīdz tas būs gatavs, tu būsi starp pirmajiem, kas saņems ielūgumu.\n\n' +
+'Kamēr gaidi, degvielas cenu karti vari skatīt arī pārlūkā:\n' + EM_MAP + '\n\n' +
+'Paldies par pacietību!\nRalfs, MYKARR' },
+      en: { su: 'MYKARR for iPhone: how it\'s going 🍎', body:
+'iPhone news\n\nHi! You signed up for the iPhone version of MYKARR. A quick update on where we are:\n\n' +
+'MYKARR already runs on iPhone in our own tests. To get it into the App Store, the Apple developer account and TestFlight still need to be finished. As soon as that\'s ready, you\'ll be among the first to get an invite.\n\n' +
+'While you wait, the fuel price map works in your browser too:\n' + EM_MAP + '\n\n' +
+'Thanks for your patience!\nRalfs, MYKARR' },
+      ru: { su: 'MYKARR для iPhone: как продвигаемся 🍎', body:
+'Новости iPhone\n\nПривет! Ты записался на версию MYKARR для iPhone. Коротко о том, где мы сейчас:\n\n' +
+'MYKARR уже работает на iPhone в наших тестах. Чтобы попасть в App Store, нужно ещё доделать аккаунт разработчика Apple и TestFlight. Как только будет готово, ты одним из первых получишь приглашение.\n\n' +
+'Пока ждёшь, карта цен на топливо работает и в браузере:\n' + EM_MAP + '\n\n' +
+'Спасибо за терпение!\nРалфс, MYKARR' },
+    } },
+    feedback: { name: '💬 Ask for feedback', aud: 'play', mails: {
+      lv: { su: 'Ko tu labotu MYKARR? 2 minūtes 🙏', body:
+'Tava doma\n\nSveiki! Tu jau kādu laiku testē MYKARR. Paldies! Man ļoti noderētu tavs viedoklis: kas patīk, kas kaitina, kā pietrūkst?\n\n' +
+EM_FEED + '\n\nPat viens teikums palīdz. Katru atsauksmi izlasu pats.\n\nRalfs, MYKARR' },
+      en: { su: 'What would you change in MYKARR? 2 minutes 🙏', body:
+'Your opinion\n\nHi! You\'ve been testing MYKARR for a while now. Thank you! Your opinion would really help: what do you like, what annoys you, what\'s missing?\n\n' +
+EM_FEED + '\n\nEven one sentence helps. I read every reply myself.\n\nRalfs, MYKARR' },
+      ru: { su: 'Что бы ты изменил в MYKARR? 2 минуты 🙏', body:
+'Твоё мнение\n\nПривет! Ты уже какое-то время тестируешь MYKARR. Спасибо! Мне очень поможет твоё мнение: что нравится, что раздражает, чего не хватает?\n\n' +
+EM_FEED + '\n\nДаже одно предложение помогает. Каждый отзыв читаю сам.\n\nРалфс, MYKARR' },
+    } },
+    blank: { name: '✍ Blank', aud: 'play', mails: { lv: { su: '', body: 'Virsraksts\n\nSveiki!\n\n\n\nRalfs, MYKARR' }, en: { su: '', body: 'Title\n\nHi!\n\n\n\nRalfs, MYKARR' }, ru: { su: '', body: 'Заголовок\n\nПривет!\n\n\n\nРалфс, MYKARR' } } },
+  };
+  const EM_CAP = 400;
+  let em = null;
+  const emRender = (l) => {
+    const f = EM_FOOT[l];
+    return ADM.renderEmail(em.mails[l].body, l, {
+      footHtml: esc(f.h) + ' <a href="{{UNSUB}}" style="color:#7a8893;text-decoration:underline">' + esc(f.u) + '</a>',
+      footText: f.h + ' ' + f.u + ': {{UNSUB}}',
+    });
+  };
+  const emMails = () => { const out = {}; ['lv', 'en', 'ru'].forEach((l) => { const r = emRender(l); out[l] = { subject: em.mails[l].su.trim(), text: r.plain, html: r.html }; }); return out; };
+  async function emInvoke(body) {
+    const { data, error } = await ADM.sb.functions.invoke('send-campaign', { body });
+    if (error) {
+      let msg = error.message;
+      if (error.context && error.context.json) { try { msg = (await error.context.json()).error || msg; } catch (_) {} }
+      if (/not found|404|Failed to send/i.test(msg)) msg += ' (deploy the send-campaign Edge Function first)';
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  loaders.emails = async function () {
+    const el = $('tab-emails'); loading(el);
+    let aud, camps;
+    try { [aud, camps] = await Promise.all([rpc('admin_campaign_audiences'), rpc('admin_campaigns')]); }
+    catch (e) { el.innerHTML = `<div class="none">Run <b>supabase/email_campaigns.sql</b> in Supabase → SQL Editor first. (${esc(errText(e))})</div>`; return; }
+    if (!em) em = { tpl: 'update', aud: EM_TPL.update.aud, lang: 'lv', name: '', mails: JSON.parse(JSON.stringify(EM_TPL.update.mails)) };
+    const n = (a) => (aud[a] && aud[a].total) || 0;
+    el.innerHTML = `
+      <div class="card"><h3>✉ Email campaigns</h3>
+        <p class="muted" style="font-size:13px;margin:0">Each person gets their own email in their language, with an unsubscribe link. Unsubscribed people are never mailed.
+          Gmail allows about 500 a day, so this stops at ${EM_CAP} in 24 h (sent now: <b>${aud.sent_today}</b>); the rest waits on the list and <b>Continue</b> sends it the next day.
+          Unsubscribed so far: <b>${aud.unsubscribed}</b>.</p></div>
+      <div class="card" style="margin-top:12px"><h3>1. Template</h3><div class="row" id="emTpl" style="gap:6px;flex-wrap:wrap">
+        ${Object.entries(EM_TPL).map(([k, t]) => `<button class="btn2 ${em.tpl === k ? 'on' : ''}" data-t="${k}">${t.name}</button>`).join('')}</div></div>
+      <div class="card" style="margin-top:12px"><h3>2. Who gets it</h3><div class="list" id="emAud">
+        ${Object.entries(EM_AUD).map(([k, [t, d]]) => `<label class="item" style="cursor:pointer"><input type="radio" name="emAud" value="${k}" ${em.aud === k ? 'checked' : ''}>
+          <div class="main"><div class="t">${t} · <b>${n(k)}</b></div><div class="s">${esc(d)} LV ${aud[k] ? aud[k].lv : 0} · EN ${aud[k] ? aud[k].en : 0} · RU ${aud[k] ? aud[k].ru : 0}</div></div></label>`).join('')}</div></div>
+      <div class="card" style="margin-top:12px"><h3>3. Text</h3>
+        <div class="seg" id="emLang">${['lv', 'en', 'ru'].map((l) => `<button data-l="${l}" class="${em.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
+        <div class="f"><label for="emSu">Subject</label><input type="text" id="emSu" maxlength="200">
+        <label for="emBody">Text <span class="muted" style="font-weight:400">(first short line = big title · "1. " = step · a line with only a link = button · "! " = orange note · the unsubscribe line is added by itself)</span></label>
+        <textarea id="emBody" rows="16" style="width:100%;font:14px/1.5 ui-monospace,monospace"></textarea></div>
+        <iframe id="emPrev" style="width:100%;height:620px;border:1px solid var(--line,#2a3640);border-radius:12px;background:#eef2f4;margin-top:10px"></iframe></div>
+      <div class="card" style="margin-top:12px"><h3>4. Send</h3><div class="f">
+        <label for="emName">Campaign name (only you see it)</label><input type="text" id="emName" maxlength="120" placeholder="e.g. 1.1.2 update">
+        <div class="row" style="gap:8px;margin-top:12px"><button class="btn2" id="emTest">🧪 Send a test to me (LV + EN + RU)</button>
+          <button class="btn1" id="emGo">✉ Send to <span id="emCount"></span></button></div>
+        <div class="msg" id="emMsg" style="margin-top:10px"></div></div></div>
+      <h2 class="sec-h" style="margin-top:22px">Past campaigns</h2>
+      <div class="card">${camps.length ? `<table class="mini"><thead><tr><th>When</th><th>Name</th><th>Who</th><th class="r">Sent</th><th class="r">Failed</th><th class="r">Left</th><th></th></tr></thead><tbody>
+        ${camps.map((c) => `<tr><td>${when(c.created_at)}</td><td>${esc(c.name)}</td><td>${esc((EM_AUD[c.audience] || [c.audience])[0])}</td><td class="r">${c.sent}</td><td class="r">${c.failed}</td><td class="r">${c.left}</td>
+          <td class="r">${c.left ? `<button class="btn2" data-cont="${c.id}">▶ Continue</button>` : '✅'}</td></tr>`).join('')}</tbody></table>` : '<div class="none">No campaigns yet.</div>'}</div>`;
+
+    const fill = () => {
+      $('emSu').value = em.mails[em.lang].su; $('emBody').value = em.mails[em.lang].body; $('emName').value = em.name;
+      document.querySelectorAll('#emLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === em.lang));
+      $('emCount').textContent = n(em.aud) + (n(em.aud) === 1 ? ' person' : ' people');
+      $('emGo').disabled = !n(em.aud); draw();
+    };
+    const draw = () => { $('emPrev').srcdoc = emRender(em.lang).html.replaceAll('{{UNSUB}}', '#'); };
+    $('emTpl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return;
+      const t = EM_TPL[b.dataset.t]; em.tpl = b.dataset.t; em.aud = t.aud; em.mails = JSON.parse(JSON.stringify(t.mails)); loaders.emails(); };
+    $('emAud').onchange = (e) => { em.aud = e.target.value; fill(); };
+    $('emLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { em.lang = b.dataset.l; fill(); } };
+    $('emSu').oninput = () => { em.mails[em.lang].su = $('emSu').value; };
+    $('emBody').oninput = () => { em.mails[em.lang].body = $('emBody').value; clearTimeout(draw._t); draw._t = setTimeout(draw, 250); };
+    $('emName').oninput = () => { em.name = $('emName').value; };
+    const check = () => { const bad = ['lv', 'en', 'ru'].find((l) => !em.mails[l].su.trim() || !em.mails[l].body.trim()); if (bad) { toast(bad.toUpperCase() + ': subject or text is empty'); return false; } return true; };
+    const say = (cls, t) => { const m = $('emMsg'); m.className = 'msg ' + cls; m.textContent = t; };
+
+    $('emTest').onclick = async () => {
+      if (!check()) return; const b = $('emTest'); b.disabled = true;
+      try { const r = await emInvoke({ test: true, mails: emMails() }); say(r.failed.length ? 'err' : 'ok', `Sent ${r.sent} test email${r.sent === 1 ? '' : 's'} to ${r.to}` + (r.failed.length ? ' · failed: ' + r.failed[0].error : '. Check your inbox (and the spam folder).')); }
+      catch (e) { say('err', 'Not sent: ' + e.message); }
+      b.disabled = false;
+    };
+    const run = async (id, mails) => {
+      let total = 0, fails = [];
+      for (;;) {
+        say('', `Sending… ${total} sent`);
+        let r; try { r = await emInvoke({ campaign: id, mails }); } catch (e) { say('err', `${total} sent, then stopped: ${e.message}`); return; }
+        total += r.sent; fails = fails.concat(r.failed || []);
+        if (r.error) { say('err', r.error); return; }
+        if (!r.left || (!r.sent && (r.failed || []).length)) break;
+      }
+      say(fails.length ? 'err' : 'ok', `✅ Sent ${total}.` + (fails.length ? ` ${fails.length} failed (e.g. ${fails[0].email}: ${fails[0].error})` : ''));
+      setTimeout(() => loaders.emails(), 2500);
+    };
+    $('emGo').onclick = async () => {
+      if (!check()) return;
+      const name = em.name.trim() || EM_TPL[em.tpl].name.replace(/^\S+\s/, '') + ' ' + new Date().toLocaleDateString('lv-LV');
+      if (!confirm(`Send "${name}" to ${n(em.aud)} people (${EM_AUD[em.aud][0]})?\n\nDid you send yourself a test first?`)) return;
+      $('emGo').disabled = true;
+      const mails = emMails();
+      try { const id = await rpc('admin_create_campaign', { p_name: name, p_audience: em.aud, p_mails: mails }); await run(id, mails); }
+      catch (e) { say('err', errText(e)); $('emGo').disabled = false; }
+    };
+    el.querySelectorAll('[data-cont]').forEach((b) => b.onclick = async () => {
+      const c = camps.find((x) => String(x.id) === b.dataset.cont); b.disabled = true;
+      window.scrollTo({ top: $('emMsg').offsetTop - 200, behavior: 'smooth' }); await run(c.id, c.mails);
+    });
+    fill();
+  };
+
   // =================================================================== STATS
   let statDays = 30;
   loaders.stats = async function () {

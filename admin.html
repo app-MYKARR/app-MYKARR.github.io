@@ -105,7 +105,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <nav class="tabs" id="tabs">
       <button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button><button data-tab="posts">📣 Posts</button><button data-tab="news">📣 News</button><button data-tab="game">🎮 Game</button><button data-tab="people">👥 People</button>
       <button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button>
-      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
+      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button><button data-tab="emails">✉ Emails</button><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
     </nav>
     <section class="tab" id="tab-stats"></section>
     <section class="tab" id="tab-cardata"></section>
@@ -119,6 +119,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <section class="tab" id="tab-chains"></section>
     <section class="tab" id="tab-feedback"></section>
     <section class="tab" id="tab-safety"></section>
+    <section class="tab" id="tab-emails"></section>
     <section class="tab" id="tab-testers">
     <div class="who" style="margin-bottom:12px"><div><h2 style="margin:0;font-size:22px">Tester sign-ups</h2><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a></div></div>
       <button class="btn2" id="reload">↻ Refresh list</button></div>
@@ -512,7 +513,9 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   const SITE = 'https://app-mykarr.github.io';
   const BTN = {
     [OPTIN]: { lv: 'Kļūt par testētāju', en: 'Become a tester', ru: 'Стать тестировщиком' },
-    [STORE]: { lv: 'Instalēt no Google Play', en: 'Install from Google Play', ru: 'Установить из Google Play' },
+    [STORE]: { lv: 'Atvērt Google Play', en: 'Open Google Play', ru: 'Открыть Google Play' },
+    [SITE + '/map']: { lv: 'Atvērt karti', en: 'Open the map', ru: 'Открыть карту' },
+    [SITE + '/feedback']: { lv: 'Uzrakstīt atsauksmi', en: 'Leave feedback', ru: 'Оставить отзыв' },
   };
   const FOOT = {
     lv: 'Tu saņem šo e-pastu, jo pieteicies MYKARR testam vietnē app-mykarr.github.io. Ja vairs negribi saņemt ziņas, vienkārši atbildi uz šo e-pastu.',
@@ -524,7 +527,8 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   const button = (u, l) => '<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 4px"><tr><td style="border-radius:12px;background:#0DD8BF">' +
     '<a href="' + u + '" style="display:inline-block;padding:13px 22px;font:700 16px/1.2 Arial,Helvetica,sans-serif;color:#04221e;text-decoration:none;border-radius:12px">' +
     esc((BTN[u] && BTN[u][l]) || 'Open') + ' &rarr;</a></td></tr></table>';
-  function renderEmail(text, l) {
+  function renderEmail(text, l, opt) {
+    opt = opt || {};
     const blocks = text.replace(/\r/g, '').trim().split(/\n\s*\n/);
     const P = 'margin:0 0 16px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#33414d';
     let body = '';
@@ -564,11 +568,12 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       '<td style="padding-right:8px"><a href="https://www.facebook.com/profile.php?id=61597390247213" style="display:inline-block;padding:9px 14px;border:1px solid #d6e0e4;border-radius:10px;font:600 14px Arial,Helvetica,sans-serif;color:#33414d;text-decoration:none">Facebook</a></td>' +
       '<td><a href="' + SITE + '" style="display:inline-block;padding:9px 14px;border:1px solid #d6e0e4;border-radius:10px;font:600 14px Arial,Helvetica,sans-serif;color:#33414d;text-decoration:none">' + ({ lv: 'Mājaslapa', en: 'Website', ru: 'Сайт' }[l] || 'Website') + '</a></td>' +
       '</tr></table></td></tr></table>' +
-      '<p style="max-width:560px;margin:16px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a8893">' + esc(FOOT[l] || FOOT.en) + '<br>MYKARR · Mārupe, Latvija</p>' +
+      '<p style="max-width:560px;margin:16px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a8893">' + (opt.footHtml || esc(FOOT[l] || FOOT.en)) + '<br>MYKARR · Mārupe, Latvija</p>' +
       '</td></tr></table></body></html>';
-    const plain = text.replace(/^! /gm, '');
+    const plain = text.replace(/^! /gm, '') + (opt.footText ? '\n\n--\n' + opt.footText : '');
     return { html, plain };
   }
+  window.ADM.renderEmail = renderEmail; window.ADM.BTN = BTN;
   let smLang = 'lv';
   const drawPreview = () => { $('smPreview').srcdoc = renderEmail($('smBody').value, smLang).html; };
 
@@ -718,6 +723,6 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
-<script src="assets/admin.js?v=20261227h"></script>
+<script src="assets/admin.js?v=20261227i"></script>
 </body>
 </html>
