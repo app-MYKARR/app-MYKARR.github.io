@@ -235,7 +235,7 @@
 
   async function load() {
     const user = session.user, uid = user.id;
-    const [profRes, role, carRows, scout, people, ratings, suggestions, stations, points, gameEvents] = await Promise.all([
+    const [profRes, role, carRows, scout, people, ratings, suggestions, stations, points, gameEvents, gs, special] = await Promise.all([
       sb.from('profiles').select('nickname,bio,country,city,avatar_file,header').eq('id', uid).maybeSingle(),
       safe(sb.rpc('my_role').then((r) => r.data || 'member'), 'member'),
       selectAll('cars', 'id,data'),
@@ -246,6 +246,9 @@
       safe(fetch('data/fuel_stations_lv.json').then((r) => r.json()), []),
       safe(sb.rpc('my_scout_points').then((r) => (r.error ? null : r.data)), null),
       safe(rpcRows('active_game_events'), []),
+      // badge numbers, covers and level rewards the owner set (supabase/game_rewards.sql); {} = built-in
+      safe(sb.rpc('game_settings').then((r) => (r.error ? {} : r.data || {})), {}),
+      safe(rpcRows('my_special_badges'), []),
     ]);
     if (profRes.error) throw profRes.error;
     const cars = carRows.map((r) => { const d = parse(r.data) || {}; return { ...d, id: String(d.id ?? r.id) }; });
@@ -260,7 +263,8 @@
       bio: (row && row.bio) || '', country: (row && row.country) || '', city: (row && row.city) || '',
       avatar_file: (row && row.avatar_file) || null, header: (row && row.header) || null,
     };
-    P = { user, profile, role, cars, items, scout, people, ratings, suggestions, points, gameEvents, stations: new Map(stations.map((s) => [s.id, s])) };
+    GS = gs || {};
+    P = { user, profile, role, cars, items, scout, people, ratings, suggestions, points, gameEvents, special, stations: new Map(stations.map((s) => [s.id, s])) };
     P.ach = compute(P);
     P.avatarUrl = await fileUrl(profile.avatar_file);
     P.coverUrl = coverUrl(profile.header) || await fileUrl(headerFile(profile.header));
@@ -312,6 +316,11 @@
   const SECRET_COVERS = ['compass', 'winter', 'christmas', 'new_year', 'jani', 'speed_demon'];
   const SEASONAL = ['winter', 'christmas', 'new_year', 'jani'];
   const COVER_COUNTS = { fuel_quarter: ['fillUps', 25] };
+  // The owner's settings (game_settings()) over the built-in rules, like Achievements.unlockFor / countFor in the app.
+  let GS = {};
+  const unlockFor = (c) => { const x = (GS.covers || {})[c]; if (x) return x.free || !x.badge || x.count != null || !B[x.badge] ? null : [x.badge, x.level || 1]; return COVER_UNLOCKS[c] || null; };
+  const countFor = (c) => { const x = (GS.covers || {})[c]; if (x) return !x.free && x.badge && B[x.badge] && x.count != null ? [x.badge, x.count] : null; return COVER_COUNTS[c] || null; };
+  const scansAt = (lv) => Math.max(0, ...Object.entries(GS.rewards || {}).filter(([k]) => +k <= lv).map(([, v]) => +v || 0));
 
   function region(lat, lon) {
     const R = 6371000, r = Math.PI / 180, dl = (56.9496 - lat) * r, dn = (24.1052 - lon) * r;
@@ -413,8 +422,9 @@
       janiFillUp: [jani ? 1 : 0, [1]], christmasRun: [christmas ? 1 : 0, [1]], newYearFillUp: [newYear ? 1 : 0, [1]], winterReady: [winter ? 1 : 0, [1]],
       acrossLatvia: [regions.size, [4]], speedDemon: [speeding, [3]],
     };
-    const badges = Object.keys(B).map((id) => {
-      const [progress, levels, dates] = prog[id];
+    const all = Object.keys(B).map((id) => {
+      const [progress, builtIn, dates] = prog[id];
+      const set = (GS.badges || {})[id], levels = set && Array.isArray(set.levels) && set.levels.length ? set.levels : builtIn;
       const level = levels.filter((n) => progress >= n).length;
       const b = { id, cat: B[id][0], icon: B[id][1], progress, levels, level, earned: level > 0, maxed: level === levels.length, single: levels.length === 1 };
       b.hidden = b.cat === 'secret' && !b.earned;
@@ -424,12 +434,13 @@
       if (b.earned && dates && dates.length >= levels[level - 1]) b.earnedOn = [...dates].sort((a, c) => a - c)[levels[level - 1] - 1];
       return b;
     });
-    const by = Object.fromEntries(badges.map((b) => [b.id, b]));
+    const by = Object.fromEntries(all.map((b) => [b.id, b]));
+    const badges = all.filter((b) => !((GS.badges || {})[b.id] || {}).off);
     const trusted = !!s.trusted;
     const coverUnlocked = (c) => {
       if (c === 'revs_high') return trusted;
-      if (COVER_COUNTS[c]) return by[COVER_COUNTS[c][0]].progress >= COVER_COUNTS[c][1];
-      const need = COVER_UNLOCKS[c]; if (!need) return true;
+      const cnt = countFor(c); if (cnt) return by[cnt[0]].progress >= cnt[1];
+      const need = unlockFor(c); if (!need) return true;
       if (SEASONAL.includes(c)) return live.has(need[0]);
       return by[need[0]].level >= need[1];
     };
@@ -446,8 +457,9 @@
     const A = P.ach;
     if (A.coverUnlocked(c)) return null;
     if (c === 'revs_high') return T('coverLockedTrusted');
-    if (COVER_COUNTS[c]) return T('coverLockedFillUps', { count: COVER_COUNTS[c][1] });
-    const need = COVER_UNLOCKS[c]; if (!need) return null;
+    const cnt = countFor(c);
+    if (cnt) return cnt[0] === 'fillUps' ? T('coverLockedFillUps', { count: cnt[1] }) : `🔒 ${T(B[cnt[0]][2])} · ${num(cnt[1])}`;
+    const need = unlockFor(c); if (!need) return null;
     if (SEASONAL.includes(c)) return A.by[need[0]].earned ? T('coverLockedLive') : T('coverLockedSecretLive');
     if (SECRET_COVERS.includes(c)) return T('coverLockedSecret');
     return T('coverLocked', { level: need[1], badge: T(B[need[0]][2]) });
@@ -520,6 +532,39 @@
         : `<div class="pf-muted" style="margin:10px 0 0">${esc(t.none)}</div>`}
     </div>`;
   }
+  // ---- event badges the owner made (game_rewards.sql: my_special_badges)
+  const SP = {
+    lv: { title: 'Akciju nozīmītes', until: 'līdz {d}', starts: 'sākas {d}', earned: 'Nopelnīta {d}', ended: 'Beigusies', secret: 'Slepena nozīmīte: palīdzi kartei, lai uzzinātu.', how: '{n} × {k} no {a} līdz {b}', scans: '+{n} čeku skenēšanas mēnesī' },
+    en: { title: 'Event badges', until: 'until {d}', starts: 'starts {d}', earned: 'Earned {d}', ended: 'Ended', secret: 'A secret badge: keep helping the map to find out.', how: '{n} × {k} between {a} and {b}', scans: '+{n} receipt scans a month' },
+    ru: { title: 'Значки акций', until: 'до {d}', starts: 'начнётся {d}', earned: 'Получен {d}', ended: 'Завершена', secret: 'Секретный значок: помогайте карте, чтобы узнать.', how: '{n} × {k} с {a} по {b}', scans: '+{n} сканов чеков в месяц' },
+  };
+  const spDay = (d) => new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  const spIn = (o) => (o || {})[lang] || (o || {}).en || (o || {}).lv || '';
+  function spStatus(b) {
+    const t = SP[lang] || SP.en, now = Date.now();
+    if (b.earned && b.earned_at) return t.earned.replace('{d}', spDay(b.earned_at));
+    if (new Date(b.starts_at) > now) return t.starts.replace('{d}', spDay(b.starts_at));
+    if (new Date(b.ends_at) > now) return `${b.progress}/${b.need} · ${t.until.replace('{d}', spDay(b.ends_at))}`;
+    return t.ended;
+  }
+  function specialCard() {
+    const list = P.special || []; if (!list.length) return '';
+    const t = SP[lang] || SP.en;
+    return `<div class="pf-card pf-pad"><h2 class="pf-h">⭐ ${esc(t.title)}</h2><div class="pf-grid">${list.map((b, i) => {
+      const hid = b.secret && !b.earned;
+      return `<div class="pf-badge" data-sp="${i}"><div class="pf-medal ${b.earned ? 'on' : 'off'}" style="--mc:${b.earned ? 'var(--accent)' : 'var(--line)'}">${hid ? '❔' : esc(b.emoji || '⭐')}</div>
+        <div class="nm">${esc(hid ? '???' : spIn(b.title))}</div><div class="pf-muted pf-small">${esc(spStatus(b))}</div></div>`; }).join('')}</div></div>`;
+  }
+  function openSpecial(b) {
+    const t = SP[lang] || SP.en, pt = PT[lang] || PT.en, hid = b.secret && !b.earned;
+    const how = hid ? t.secret : spIn(b.text) || t.how.replace('{n}', b.need).replace('{k}', (b.kinds || []).map((k) => pt.kinds[k] || k).join(' / '))
+      .replace('{a}', spDay(b.starts_at)).replace('{b}', spDay(b.ends_at));
+    openSheet(`<div style="text-align:center"><div class="pf-medal big ${b.earned ? 'on' : 'off'}" style="--mc:${b.earned ? 'var(--accent)' : 'var(--line)'}">${hid ? '❔' : esc(b.emoji || '⭐')}</div>
+      <h2 style="margin-top:12px">${esc(hid ? '???' : spIn(b.title))}</h2><p>${esc(how)}</p>
+      <div class="pf-bar"><i style="width:${Math.min(100, b.progress / b.need * 100)}%"></i></div><div class="pf-muted pf-small">${esc(spStatus(b))}</div>
+      <button class="pf-btn2" id="sClose" style="margin-top:10px">${esc(w('close'))}</button></div>`);
+    $('sClose').onclick = closeSheet;
+  }
   function openPointsAll() {
     const t = PT[lang] || PT.en;
     openSheet(`<h2>${esc(t.recent)}</h2><ul class="pf-plist">${ptGroups(P.points.recent).map((g) => ptRow(t, g)).join('')}</ul>
@@ -534,7 +579,7 @@
     const RULE_KINDS = ['price', 'pioneer', 'confirm', 'thanked', 'rating', 'place', 'fix'];
     const rules = t.rules.map(([p, x], i) => [D.rules && D.rules[RULE_KINDS[i]] != null ? '+' + D.rules[RULE_KINDS[i]] : p, x]);
     openSheet(`<h2>${esc(t.levelsT)}</h2><div class="pf-ladder">${steps.map((n, i) => `<div class="${i === lv ? 'here' : i < lv ? 'done' : 'next'}">
-        <span class="ic">${LVL_ICON[i]}</span><div style="flex:1"><b>${esc(t.levels[i])}</b><div class="pf-muted pf-small">${esc(t.from.replace('{n}', num(n)))}</div></div>
+        <span class="ic">${LVL_ICON[i]}</span><div style="flex:1"><b>${esc(t.levels[i])}</b><div class="pf-muted pf-small">${esc(t.from.replace('{n}', num(n)))}</div>${i > 0 && scansAt(i) > scansAt(i - 1) ? `<div class="pf-small" style="color:var(--accent)">🎁 ${esc(SP[lang].scans.replace('{n}', scansAt(i)))}</div>` : ''}</div>
         <span class="st">${i === lv ? esc(t.here) : i < lv ? '✓' : esc(t.toGo.replace('{n}', num(n - D.total)))}</span></div>`).join('')}</div>
       ${kinds.length ? `<h3 class="pf-h3">${esc(t.byKind)}</h3><ul class="pf-plist">${kinds.map(([k, v]) => `<li><b>+${num(v.points)}</b><span>${esc(t.kinds[k] || k)}</span><i>×${num(v.n)}</i></li>`).join('')}</ul>` : ''}
       <h3 class="pf-h3">${esc(t.how)}</h3><ul class="pf-rules">${rules.map(([p, x]) => `<li><b>${esc(p)}</b> ${esc(x)}</li>`).join('')}</ul>
@@ -587,6 +632,7 @@
         ${!A.quest.firstCar || !A.quest.carPhoto ? `<div class="pf-muted pf-small">${esc(w('appNote'))}</div>` : ''}</div>` : ''}
       ${statsCard(A, days)}
       ${pointsCard()}
+      ${specialCard()}
       <div class="pf-card pf-pad"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="pf-h">${esc(T('badgesTitle'))}</h2>
         <span class="pf-muted pf-small">${esc(T('bLevelsEarned', { earned: levelsEarned, total: levelsTotal }))}</span></div>
         ${A.showcase.length ? `<div class="pf-muted pf-small" style="margin-bottom:8px">${esc(T('bShowcase'))}</div><div class="pf-show">${A.showcase.map((b) => `<div class="pf-badge" data-b="${b.id}">${medal(b)}<div class="nm">${esc(badgeTitle(b))}</div></div>`).join('')}</div>` : ''}
@@ -608,13 +654,14 @@
     if ($('chipTeam')) $('chipTeam').onclick = () => info('⭐ ' + T('roleTeam'), T('roleTeamText'));
     if ($('chipTrusted')) $('chipTrusted').onclick = () => info('✅ ' + T('bTrusted'), T('bTrustedText'));
     app.querySelectorAll('[data-b]').forEach((el) => (el.onclick = () => openBadge(P.ach.by[el.dataset.b])));
+    app.querySelectorAll('[data-sp]').forEach((el) => (el.onclick = () => openSpecial(P.special[+el.dataset.sp])));
   }
   function info(title, text) {
     openSheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="pf-row" style="justify-content:flex-end"><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
     $('sClose').onclick = closeSheet;
   }
   function openBadge(b) {
-    const nextCover = Object.values(COVER_UNLOCKS).filter((n) => n[0] === b.id && n[1] > b.level).sort((x, y) => x[1] - y[1])[0];
+    const nextCover = [...new Set([...Object.keys(COVER_UNLOCKS), ...Object.keys(GS.covers || {})])].map(unlockFor).filter((n) => n && n[0] === b.id && n[1] > b.level).sort((x, y) => x[1] - y[1])[0];
     const cover = nextCover ? nextCover[1] : null;
     const dots = b.single || b.hidden ? '' : `<div class="pf-dots">${b.levels.map((n, i) => `<div><i style="${i < b.level ? `background:${LEVEL_COLORS[i]};border-color:${LEVEL_COLORS[i]}` : ''}"></i>${num(n)}</div>`).join('')}</div>`;
     openSheet(`<div style="text-align:center">${medal(b, true)}<h2 style="margin-top:12px">${esc(badgeTitle(b))}</h2>

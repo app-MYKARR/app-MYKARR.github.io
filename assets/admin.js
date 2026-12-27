@@ -415,10 +415,10 @@
           <td class="r"><b style="color:${b.points < 0 ? 'var(--danger,#e5484d)' : 'inherit'}">${b.points > 0 ? '+' : ''}${b.points}</b></td><td>${esc(b.reason)}</td>
           <td class="r"><button class="btn2 btnsm" data-gdel="${b.id}">Undo</button></td></tr>`).join('')}</tbody></table>` : '<div class="none">None yet.</div>'}
         <p class="muted" style="font-size:13px;margin:8px 0 0">The person sees them as "Bonus" in their points. Use them for contests, big map fixes, or to take back points that were gamed.</p></div>
-      <div id="gRules"></div><div id="gFlags"></div><div id="gTop"></div>`;
+      <div id="gRules"></div><div id="gRewards"></div><div id="gFlags"></div><div id="gTop"></div>`;
     const ch = $('gCharts');
     if (v.weeks.length) { ch.appendChild(chart('Points per week', v.weeks, 'points')); ch.appendChild(chart('People earning points per week', v.weeks, 'people')); }
-    rulesSection($('gRules')); flagsSection($('gFlags')); scoutTop($('gTop'));
+    rulesSection($('gRules')); rewardsSection($('gRewards')); flagsSection($('gFlags')); scoutTop($('gTop'));
     el.querySelectorAll('[data-gend]').forEach((b) => b.onclick = async () => {
       if (!confirm(b.textContent === 'Delete' ? 'Delete this event? It hasn\'t started.' : 'End this event now? Points already earned stay boosted.')) return;
       if (await act(() => rpc('admin_end_game_event', { p_id: +b.dataset.gend }), 'Done')) loaders.game();
@@ -505,6 +505,129 @@
     box.querySelectorAll('[data-rdel]').forEach((b) => (b.onclick = async () => {
       if (await act(() => rpc('admin_delete_game_rules', { p_id: +b.dataset.rdel }), 'Deleted')) loaders.game();
     }));
+  }
+
+  // ---- 🏅 Badges & rewards (game_rewards.sql). The app and the web profile read game_settings(); no row = built-in.
+  // Built-in badge numbers and cover rules: keep in step with lib/services/achievements.dart.
+  const W_BADGES = [['profileComplete', 'Profile complete', [6]], ['readyToRoll', 'Ready to roll', [6]], ['garage', 'Garage', [1, 3, 5]],
+    ['fillUps', 'Fill-ups', [1, 10, 50, 100, 250]], ['stations', 'Stations visited', [5, 15, 40, 100]], ['services', 'Services', [1, 10, 25, 50]],
+    ['onTime', 'On time', [3, 10, 25]], ['paperwork', 'Paperwork', [10, 50, 150]], ['km', 'Kilometres', [1000, 10000, 50000, 100000, 250000]],
+    ['cleanRecord', 'Clean record (days)', [365, 730, 1095]], ['mods', 'Mods installed', [1, 5, 15]], ['beforeAfter', 'Before & after', [1]],
+    ['stationsPriced', 'Stations priced', [1, 10, 50, 150]], ['pioneer', 'Pioneer', [1, 10, 25]], ['confirmsGiven', 'Fact checker (👍 given)', [10, 50, 200]],
+    ['confirmedByOthers', 'Trusted source (👍 received)', [10, 50, 200]], ['placesRated', 'Critic (places rated)', [10, 50, 150]],
+    ['activeDays', 'Regular (active days)', [7, 30, 100]], ['cartographer', 'Cartographer', [1, 5, 20]], ['coPilot', 'Co-pilot', [1]], ['handover', 'Handover', [1]],
+    ['ambassador', 'Ambassador', [1, 3, 10]], ['joinedWithFriend', 'Plus one', [1]], ['janiFillUp', '🤫 Jāņi fill-up', [1]], ['christmasRun', '🤫 Christmas run', [1]],
+    ['newYearFillUp', '🤫 Midnight run', [1]], ['winterReady', '🤫 Winter ready', [1]], ['acrossLatvia', '🤫 Across Latvia', [4]], ['speedDemon', '🤫 Speed demon', [3]]];
+  const W_BNAME = Object.fromEntries(W_BADGES.map(([id, n]) => [id, n]));
+  const W_COVERS = { speed_0: null, speed_50: null, speed_100: ['fillUps', 2], speed_200: ['km', 3], speed_250: ['km', 4], odometer: ['km', 5],
+    fuel_empty: null, fuel_quarter: ['fillUps', 25, 'count'], fuel_half: ['fillUps', 3], fuel_full: ['fillUps', 4], price: ['stationsPriced', 2],
+    revs_low: null, revs_high: 'trusted', coolant: ['services', 2], volts: ['activeDays', 2], boost: ['mods', 2], eco: ['cleanRecord', 1],
+    co_pilot: ['coPilot', 1], handover: ['handover', 1], plus_one: ['joinedWithFriend', 1], on_air: ['ambassador', 1], convoy: ['ambassador', 3],
+    on_time: ['onTime', 1], stars: ['placesRated', 1], compass: ['acrossLatvia', 1], winter: ['winterReady', 1], christmas: ['christmasRun', 1],
+    new_year: ['newYearFillUp', 1], jani: ['janiFillUp', 1], speed_demon: ['speedDemon', 1] };
+  const coverRule = (x) => (x === 'trusted' ? 'Trusted scout' : !x ? 'Free' : x[2] === 'count' || x.count != null
+    ? `${W_BNAME[x[0] || x.badge] || x[0] || x.badge} · ${x[1] ?? x.count}` : x.free ? 'Free' : `${W_BNAME[x[0] || x.badge] || x[0] || x.badge} · level ${x[1] ?? x.level}`);
+  async function rewardsSection(box) {
+    const H = '<h2 class="sec-h" style="margin-top:22px">🏅 Badges &amp; rewards</h2>';
+    box.innerHTML = H + '<div class="loading">Loading…</div>';
+    let g; try { g = await rpc('admin_game_settings'); } catch (e) { box.innerHTML = H + '<div class="none">Run <b>supabase/game_rewards.sql</b> (after game.sql).</div>'; return; }
+    const sp = g.special || [], nowT = Date.now();
+    const spState = (b) => (new Date(b.starts_at) > nowT ? '🕒 coming' : new Date(b.ends_at) > nowT ? '🔥 running' : '✔️ ended');
+    box.classList.add('gw'); box.innerHTML = H + `
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+        <div class="card"><h3>🎁 Level rewards</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Extra receipt scans every month at that scout level or higher
+          (added to the monthly limit, once an hour by the push scheduler). Added this month: <b>${g.granted_this_month || 0}</b>.</p>
+          <table class="mini"><tbody>${[1, 2, 3, 4, 5].map((l) => `<tr><td>${G_LEVELS[l]}</td><td class="r">+<input type="number" min="0" max="100" data-lr="${l}" value="${(g.all_rewards || {})[l] || 0}" style="width:70px"> scans / month</td></tr>`).join('')}</tbody></table>
+          <div class="row" style="margin-top:10px"><button class="btn1" id="lrSave">Save rewards</button></div></div>
+        <div class="card"><h3>⭐ Event badges</h3><p class="muted" style="font-size:13px;margin:0 0 8px">A badge for a while, e.g. "Christmas scout: 5 confirmed prices 20–27 Dec".
+          Only actions that gave scout points count, so point rules and fair play apply. Shown on the app and web profile.</p>
+          <div class="list">${sp.map((b) => `<div class="item"><div style="font-size:22px">${esc(b.emoji)}</div><div class="main"><div class="t">${esc(b.title.lv || b.title.en || '')}${b.secret ? ' 🤫' : ''} <span class="pill">${spState(b)}</span></div>
+            <div class="s">${b.need} × ${b.kinds.map((k) => esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))).join(' / ')} · ${day(b.starts_at)} – ${day(b.ends_at)} <span data-spn="${b.id}"></span></div></div>
+            <div class="acts"><button class="btn2 btnsm" data-spe="${b.id}">Edit</button><button class="btn2 btnsm" data-spd="${b.id}">Delete</button></div></div>`).join('') || '<div class="none">None yet.</div>'}</div>
+          <div class="row" style="margin-top:10px"><button class="btn1" id="spNew">+ New event badge</button>${sp.length ? '<button class="btn2" id="spCount">Count who earned them</button>' : ''}</div></div>
+      </div>
+      <details class="card" style="margin-top:12px"><summary><h3 style="display:inline">🏅 Badges</h3> <span class="muted">(${Object.keys(g.badges || {}).length} changed)</span></summary><p class="muted" style="font-size:13px;margin:0 0 8px">Turn a badge off, or set what each level needs (up to 5 numbers, each bigger).
+        Empty = built-in. Changes show in the app the next time Profile opens; people keep covers they already chose.</p>
+        <table class="mini"><thead><tr><th>Badge</th><th>On</th><th>Built-in</th><th>Levels</th><th></th></tr></thead><tbody>${W_BADGES.map(([id, name, lv]) => { const x = (g.badges || {})[id] || {};
+          return `<tr><td>${esc(name)}</td><td><input type="checkbox" data-bon="${id}" ${x.off ? '' : 'checked'}></td><td class="muted">${lv.join(' / ')}</td>
+            <td><input type="text" data-blv="${id}" value="${esc((x.levels || []).join(', '))}" placeholder="${lv.join(', ')}" style="width:190px;text-align:left"></td>
+            <td><button class="btn2 btnsm" data-bsave="${id}">Save</button></td></tr>`; }).join('')}</tbody></table></details>
+      <details class="card" style="margin-top:12px"><summary><h3 style="display:inline">🖼 Covers</h3> <span class="muted">(${Object.keys(g.covers || {}).length} changed)</span></summary><p class="muted" style="font-size:13px;margin:0 0 8px">Which badge level (or count) unlocks each profile cover. ✎ = changed here.</p>
+        <table class="mini"><thead><tr><th>Cover</th><th>Built-in</th><th>Now</th><th></th></tr></thead><tbody>${Object.entries(W_COVERS).map(([c, b]) => { const x = (g.covers || {})[c];
+          return `<tr><td>${esc(c)}${x ? ' ✎' : ''}</td><td class="muted">${esc(coverRule(b))}</td><td>${esc(x ? coverRule(x) : coverRule(b))}</td>
+            <td class="r">${b === 'trusted' ? '' : `<button class="btn2 btnsm" data-cv="${c}">Change</button>`}${x ? ` <button class="btn2 btnsm" data-cvr="${c}">Reset</button>` : ''}</td></tr>`; }).join('')}</tbody></table></details>`;
+    const q = (x) => box.querySelector(x), again = () => rewardsSection(box);
+    q('#lrSave').onclick = async () => {
+      for (const i of box.querySelectorAll('[data-lr]')) {
+        const n = parseInt(i.value, 10) || 0; if (n < 0 || n > 100) { toast('0–100 scans.'); return; }
+        if (n !== ((g.all_rewards || {})[i.dataset.lr] || 0)) await act(() => rpc('admin_save_level_reward', { p_level: +i.dataset.lr, p_scans: n }), 'Saved');
+      }
+      again();
+    };
+    box.querySelectorAll('[data-bsave]').forEach((b) => (b.onclick = async () => {
+      const id = b.dataset.bsave, txt = q(`[data-blv="${id}"]`).value.trim();
+      const lv = txt ? txt.split(/[,\s/]+/).map((x) => parseInt(x, 10)).filter((x) => !isNaN(x)) : null;
+      if (lv && (!lv.length || lv.length > 5 || lv[0] < 1 || lv.some((x, i) => i && x <= lv[i - 1]))) { toast('Up to 5 numbers, each bigger than the one before.'); return; }
+      if (await act(() => rpc('admin_save_badge_setting', { p_badge: id, p_off: !q(`[data-bon="${id}"]`).checked, p_levels: lv }), 'Saved')) again();
+    }));
+    box.querySelectorAll('[data-bon]').forEach((c) => (c.onchange = () => box.querySelector(`[data-bsave="${c.dataset.bon}"]`).click()));
+    box.querySelectorAll('[data-cvr]').forEach((b) => (b.onclick = async () => {
+      if (await act(() => rpc('admin_save_cover_setting', { p_cover: b.dataset.cvr, p_free: false, p_badge: null, p_level: null, p_count: null, p_reset: true }), 'Back to built-in')) again();
+    }));
+    box.querySelectorAll('[data-cv]').forEach((b) => (b.onclick = () => {
+      const c = b.dataset.cv, x = (g.covers || {})[c], bi = W_COVERS[c];
+      const cur = x ? { free: x.free, badge: x.badge, n: x.count ?? x.level, count: x.count != null } : bi ? { free: false, badge: bi[0], n: bi[1], count: bi[2] === 'count' } : { free: true, badge: 'fillUps', n: 1, count: false };
+      openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">Cover ${esc(c)}</h2>
+        <label><input type="checkbox" id="cvFree" ${cur.free ? 'checked' : ''}> Free for everyone</label>
+        <div id="cvRule"><label>Badge</label><select id="cvB">${W_BADGES.map(([id, n]) => `<option value="${id}" ${id === cur.badge ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+          <label>Unlocks at</label><div class="row" style="gap:8px"><select id="cvK"><option value="level">level</option><option value="count" ${cur.count ? 'selected' : ''}>count</option></select>
+          <input type="number" id="cvN" min="1" value="${cur.n || 1}" style="width:110px"></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn1" id="cvSave">Save</button><button class="btn2" data-close>Cancel</button></div></div>`, (m) => {
+        const free = m.querySelector('#cvFree'), rule = m.querySelector('#cvRule'); const sync = () => (rule.hidden = free.checked); free.onchange = sync; sync();
+        m.querySelector('#cvSave').onclick = async () => {
+          const n = parseInt(m.querySelector('#cvN').value, 10) || 1, byCount = m.querySelector('#cvK').value === 'count';
+          if (!byCount && (n < 1 || n > 5)) { toast('A level is 1–5.'); return; }
+          if (await act(() => rpc('admin_save_cover_setting', { p_cover: c, p_free: free.checked, p_badge: free.checked ? null : m.querySelector('#cvB').value,
+            p_level: free.checked || byCount ? null : n, p_count: free.checked || !byCount ? null : n, p_reset: false }), 'Saved')) { closeModal(); again(); }
+        };
+      });
+    }));
+    const editSp = (b) => {
+      const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      const st = b || { title: {}, text: {}, emoji: '⭐', kinds: ['price'], need: 5, starts_at: new Date(new Date().setHours(0, 0, 0, 0)), ends_at: new Date(Date.now() + 7 * 864e5), secret: false };
+      const kinds = new Set(st.kinds);
+      openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${b ? 'Edit' : 'New'} event badge</h2>
+        <div class="row" style="gap:8px"><input type="text" id="spE" value="${esc(st.emoji)}" maxlength="4" style="width:60px;font-size:22px;text-align:center">
+          <input type="text" class="grow" id="spT_lv" placeholder="Name LV (required)" value="${esc(st.title.lv || '')}"></div>
+        ${['en', 'ru'].map((l) => `<input type="text" id="spT_${l}" placeholder="Name ${l.toUpperCase()}" value="${esc(st.title[l] || '')}" style="margin-top:6px">`).join('')}
+        <label>How to earn it (optional; else made from the numbers)</label>
+        ${LANGS.map((l) => `<input type="text" id="spX_${l}" placeholder="${l.toUpperCase()}" value="${esc((st.text || {})[l] || '')}" style="margin-bottom:6px">`).join('')}
+        <label>Which actions</label><div class="chips" id="spK">${R_KINDS.map((k) => `<button data-k="${k}" class="${kinds.has(k) ? 'on' : ''}">${esc(G_KINDS[k].replace(/ \(.*\)/, ''))}</button>`).join('')}</div>
+        <label>How many</label><input type="number" id="spN" min="1" max="1000" value="${st.need}" style="width:100px">
+        <label>When</label><div class="row" style="gap:8px"><input type="datetime-local" id="spA" value="${local(new Date(st.starts_at))}"><span class="muted">to</span><input type="datetime-local" id="spB" value="${local(new Date(st.ends_at))}"></div>
+        <label><input type="checkbox" id="spS" ${st.secret ? 'checked' : ''}> Secret ("???" until earned)</label>
+        <div class="row" style="margin-top:14px"><button class="btn1" id="spSave">Save</button><button class="btn2" data-close>Cancel</button></div></div>`, (m) => {
+        m.querySelector('#spK').onclick = (e) => { const k = e.target.closest('button'); if (!k) return; kinds.has(k.dataset.k) ? kinds.delete(k.dataset.k) : kinds.add(k.dataset.k); k.classList.toggle('on'); };
+        m.querySelector('#spSave').onclick = async () => {
+          const v = (id) => m.querySelector(id).value.trim(), title = {}, text = {};
+          LANGS.forEach((l) => { if (v('#spT_' + l)) title[l] = v('#spT_' + l); if (v('#spX_' + l)) text[l] = v('#spX_' + l); });
+          const a = new Date(v('#spA')), z = new Date(v('#spB')), n = parseInt(v('#spN'), 10);
+          if (!title.lv || !kinds.size || !(n >= 1) || isNaN(a) || isNaN(z) || z <= a) { toast('Fill in the LV name, actions, a number and the days.'); return; }
+          if (await act(() => rpc('admin_save_special_badge', { p_id: b ? b.id : null, p_title: title, p_text: text, p_emoji: v('#spE') || '⭐', p_kinds: [...kinds], p_need: n,
+            p_starts: a.toISOString(), p_ends: z.toISOString(), p_secret: m.querySelector('#spS').checked }), 'Saved')) { closeModal(); again(); }
+        };
+      });
+    };
+    q('#spNew').onclick = () => editSp(null);
+    box.querySelectorAll('[data-spe]').forEach((b) => (b.onclick = () => editSp(sp.find((x) => x.id === +b.dataset.spe))));
+    box.querySelectorAll('[data-spd]').forEach((b) => (b.onclick = async () => {
+      if (!confirm('Delete this badge? People who earned it lose it.')) return;
+      if (await act(() => rpc('admin_delete_special_badge', { p_id: +b.dataset.spd }), 'Deleted')) again();
+    }));
+    if (q('#spCount')) q('#spCount').onclick = async () => {
+      let c; try { c = await rpc('admin_special_badge_counts'); } catch (e) { toast(errText(e)); return; }
+      box.querySelectorAll('[data-spn]').forEach((s) => (s.textContent = ` · ${c[s.dataset.spn] || 0} earned`));
+    };
   }
 
   // ---- 🚩 Fair play (game.sql: admin_game_flags). Nothing changes until you press "Don't count".
