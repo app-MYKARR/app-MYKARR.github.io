@@ -82,6 +82,14 @@
 .ann.info{background:rgba(59,142,234,.12);border-color:rgba(59,142,234,.4)}
 .ann.update{background:var(--glow);border-color:var(--accent)}
 .ann.warning{background:rgba(240,140,42,.14);border-color:rgba(240,140,42,.5)}
+.ann.hot{background:linear-gradient(90deg,rgba(255,122,24,.22),rgba(229,38,122,.18));border-color:rgba(255,122,24,.6)}
+.ann.event{background:rgba(156,39,176,.15);border-color:rgba(156,39,176,.5)}
+.ann.gift{background:rgba(233,30,99,.13);border-color:rgba(233,30,99,.45)}
+.ann.points{background:rgba(255,179,0,.15);border-color:rgba(255,179,0,.55)}
+.ann.fuel{background:rgba(67,160,71,.14);border-color:rgba(67,160,71,.5)}
+.ann.tip{background:rgba(0,150,136,.13);border-color:rgba(0,150,136,.5)}
+.ann.winter{background:rgba(3,169,244,.13);border-color:rgba(3,169,244,.5)}
+.ann.map{background:rgba(63,81,181,.15);border-color:rgba(63,81,181,.5)}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.f .two{grid-template-columns:1fr}}
 .tab h2{letter-spacing:0}
 

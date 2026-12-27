@@ -494,6 +494,31 @@
   };
   const LVL_ICON = ['🌱', '🧭', '🥾', '🗺️', '🚩', '👑'];
   const EV_T = { lv: 'līdz {d}', en: 'until {d}', ru: 'до {d}' }, EV_S = { lv: 'sākas {d}', en: 'starts {d}', ru: 'начнётся {d}' };
+  const EV_TAG = { lv: ['AKCIJA', 'DRĪZUMĀ'], en: ['EVENT', 'SOON'], ru: ['АКЦИЯ', 'СКОРО'] };
+  const EV_X = {
+    lv: { how: 'Kā darbojas šī akcija', where: 'Kur', all: 'Visa Latvija', reg: 'Cenas un 👍 skaitās tikai šī reģiona stacijās. Vērtējumi un vietas skaitās visur.',
+      note: 'Punkti nāk kā parasti, tikai vairāk. Skaitās tikai apstiprinātas cenas, viena dienā par staciju un degvielu. Akcijas laikā nopelnītie punkti paliek arī pēc tās beigām.' },
+    en: { how: 'How this event works', where: 'Where', all: 'All of Latvia', reg: 'Prices and 👍 count only at stations in this region. Ratings and places count everywhere.',
+      note: 'Points come as usual, just more of them. Only confirmed prices count, one per station and fuel a day. Points earned during the event stay after it ends.' },
+    ru: { how: 'Как работает эта акция', where: 'Где', all: 'Вся Латвия', reg: 'Цены и 👍 засчитываются только на станциях этого региона. Оценки и места — везде.',
+      note: 'Очки начисляются как обычно, только больше. Засчитываются только подтверждённые цены, одна в день на станцию и топливо. Заработанные очки остаются и после акции.' },
+  };
+  const evTitle = (g) => (((g.title || {})[lang] || (g.title || {}).en || (g.title || {}).lv || '')).replace(/^\s*🔥\s*/, '');
+  const evBoost = (g) => [g.multiplier > 1 ? '×' + (+g.multiplier) : '', g.extra > 0 ? '+' + g.extra : ''].filter(Boolean).join(' ');
+  function openEvent(g) {
+    const t = PT[lang] || PT.en, x = EV_X[lang] || EV_X.en, live = new Date(g.starts_at) <= Date.now();
+    const BASE = { price: 10, pioneer: 15, confirm: 5, thanked: 2, rating: 2, place: 25, fix: 10 }, R = { ...BASE, ...((P.points || {}).rules || {}) };
+    const fmt = (d) => new Date(d).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const reg = g.region ? (g.region === 'riga' ? 'Rīga' : g.region[0].toUpperCase() + g.region.slice(1)) : x.all;
+    openSheet(`<div class="pf-event${live ? ' live' : ''}" style="cursor:default"><span class="fi">🔥</span><span class="tx"><i>${esc((EV_TAG[lang] || EV_TAG.en)[live ? 0 : 1])}</i><b>${esc(evTitle(g))}</b>
+        <small>${esc((live ? EV_T[lang] || EV_T.en : EV_S[lang] || EV_S.en).replace('{d}', fmt(live ? g.ends_at : g.starts_at)))}</small></span>${evBoost(g) ? `<span class="bo">${esc(evBoost(g))}</span>` : ''}</div>
+      <h3 class="pf-h3">${esc(x.how)}</h3>
+      <ul class="pf-plist">${(g.kinds || []).map((k) => `<li><b>${Math.round((R[k] || 0) * g.multiplier) + (g.extra || 0)}</b><span>${esc(t.kinds[k] || k)}</span><i><s>${R[k] || 0}</s></i></li>`).join('')}</ul>
+      <p class="pf-small">🕒 ${esc(fmt(g.starts_at))} – ${esc(fmt(g.ends_at))}<br>📍 ${esc(x.where)}: ${esc(reg)}</p>
+      ${g.region ? `<p class="pf-muted pf-small">${esc(x.reg)}</p>` : ''}<p class="pf-muted pf-small">${esc(x.note)}</p>
+      <div class="pf-row" style="justify-content:space-between;margin-top:14px"><a class="pf-btn2" href="map">🗺 ${esc(t.map)}</a><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
+    $('sClose').onclick = closeSheet;
+  }
   // Points needed for each level (mykarr_point_level in supabase/scout_points.sql).
   const LVL_STEPS = [0, 50, 150, 400, 1000, 2500];
   const ptPlace = (ref) => { const st = P.stations.get(ref); return st ? (st.brand || st.name || '') + (st.address ? ' · ' + st.address : '') : ''; };
@@ -522,10 +547,11 @@
           <div class="pf-ptotal">${num(D.total)}</div>
           <div class="pf-muted pf-small">${esc(L.next ? t.toNext.replace('{n}', num(L.next - D.total)).replace('{lvl}', t.levels[L.level + 1]) : t.max)}</div></div>
         <button class="pf-ibtn" id="ptInfo" title="${esc(t.info)}" aria-label="${esc(t.info)}">ⓘ</button></div>
-      ${(P.gameEvents || []).map((g) => { const live = new Date(g.starts_at) <= Date.now();
-        const tt = (g.title || {})[lang] || (g.title || {}).en || (g.title || {}).lv || '';
+      ${(P.gameEvents || []).map((g, i) => { const live = new Date(g.starts_at) <= Date.now();
         const d = new Date(live ? g.ends_at : g.starts_at).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-        return `<div class="pf-event${live ? ' live' : ''}">${esc(tt)}<small>${esc((live ? EV_T[lang] || EV_T.en : EV_S[lang] || EV_S.en).replace('{d}', d))}</small></div>`; }).join('')}
+        return `<button class="pf-event${live ? ' live' : ''}" data-ev="${i}"><span class="fi">🔥</span><span class="tx"><i>${esc((EV_TAG[lang] || EV_TAG.en)[live ? 0 : 1])}</i>
+          <b>${esc(evTitle(g))}</b><small>${esc((live ? EV_T[lang] || EV_T.en : EV_S[lang] || EV_S.en).replace('{d}', d))}</small></span>
+          ${evBoost(g) ? `<span class="bo">${esc(evBoost(g))}</span>` : ''}<span class="ch">›</span></button>`; }).join('')}
       <div class="pf-pills"><span>+${num(D.week)} ${esc(t.week)}</span><span>+${num(D.month)} ${esc(t.month)}</span></div>
       ${D.total ? `<ul class="pf-plist">${groups.slice(0, 3).map((g) => ptRow(t, g)).join('')}</ul>
         ${groups.length > 3 ? `<button class="pf-link" id="ptAll">${esc(t.all)}</button>` : ''}`
@@ -648,7 +674,11 @@
     $('btnEdit').onclick = openEdit;
     if ($('statsBox')) $('statsBox').addEventListener('toggle', (e) => { try { localStorage.setItem('pf_stats_open', e.target.open ? '1' : '0'); } catch (x) { /* private mode */ } });
     if ($('points')) {
-      $('points').onclick = (e) => { if (e.target.closest('#ptAll')) openPointsAll(); else if (!e.target.closest('a')) openPointsInfo(); };
+      $('points').onclick = (e) => {
+        const ev = e.target.closest('[data-ev]');
+        if (ev) openEvent(P.gameEvents[+ev.dataset.ev]);
+        else if (e.target.closest('#ptAll')) openPointsAll(); else if (!e.target.closest('a')) openPointsInfo();
+      };
     }
     $('btnOut').onclick = async () => { await sb.auth.signOut(); };
     if ($('chipTeam')) $('chipTeam').onclick = () => info('⭐ ' + T('roleTeam'), T('roleTeamText'));

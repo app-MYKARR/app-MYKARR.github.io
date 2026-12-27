@@ -382,7 +382,7 @@
     const kinds = Object.entries(v.kinds || {}).sort((a, b) => b[1].points - a[1].points);
     const live = v.events.filter((e) => gStatus(e) !== 'ended'), past = v.events.filter((e) => gStatus(e) === 'ended');
     const evRow = (e) => { const st = gStatus(e); return `<div class="item"><div style="font-size:22px">${st === 'live' ? '🔥' : st === 'soon' ? '🕒' : '✔️'}</div><div class="main">
-        <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span>${e.notify ? ' <span class="pill" title="Push when it starts">📲</span>' : ''}</div>
+        <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span></div>
         <div class="s">${st === 'live' ? 'Running until ' + when(e.ends_at) : st === 'soon' ? 'Starts ' + when(e.starts_at) + ' · until ' + when(e.ends_at) : day(e.starts_at) + ' – ' + day(e.ends_at)}
           · ${e.kinds.map((k) => esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))).join(', ')}${e.region ? ' · ' + esc((G_REGIONS.find((r) => r[0] === e.region) || [, e.region])[1]) : ''}</div></div>
         <div class="acts">${st !== 'ended' ? `<button class="btn2 btnsm" data-gann="${e.id}">📣 Announce</button><button class="btn2 btnsm" data-gedit="${e.id}">Edit</button><button class="btn2 btnsm" data-gend="${e.id}">${st === 'soon' ? 'Delete' : 'End now'}</button>` : ''}</div></div>`; };
@@ -739,8 +739,6 @@
       <label>Where</label><div class="chips" id="geReg">${G_REGIONS.map(([k, l]) => `<button data-r="${k}">${esc(l)}</button>`).join('')}</div>
       <div class="muted" style="font-size:12px">A region counts only station actions (prices, 👍). Ratings and places count everywhere.</div>
       <label>When</label><div class="row" style="gap:8px"><input type="datetime-local" id="geFrom" value="${st.starts_at}"><span class="muted">to</span><input type="datetime-local" id="geTo" value="${st.ends_at}"></div>
-      <label style="margin-top:10px"><input type="checkbox" id="geNotify" ${st.notify ? 'checked' : ''}> 📲 Push when it starts
-        <span class="muted" style="font-size:12px">(to people who have scout points; quiet hours 22–8 apply; leave off if you'll use 📣 Announce)</span></label>
       <div class="aud" id="gePrev"></div>
       <div class="msg" id="geMsg"></div>
       <div class="row" style="margin-top:14px"><button class="btn1" id="geSave">${e ? 'Save' : 'Create event'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
@@ -771,13 +769,8 @@
         if (st.multiplier <= 1 && extra <= 0) { m.textContent = 'Choose a × or extra points.'; return; }
         if (isNaN(from) || isNaN(to) || to <= from) { m.textContent = 'The end must be after the start.'; return; }
         if (to <= Date.now()) { m.textContent = 'The end is in the past.'; return; }
-        const notify = q('#geNotify').checked;
-        if (await act(async () => {
-          const id = await rpc('admin_save_game_event', { p_id: e ? e.id : null, p_name: name, p_title: title, p_kinds: st.kinds, p_multiplier: st.multiplier,
-            p_extra: extra, p_region: st.region || null, p_starts: from.toISOString(), p_ends: to.toISOString() });
-          // push when it starts (game_push.sql); quietly skipped before that file is run
-          if (id && (notify || (e && e.notify))) { try { await rpc('admin_set_game_event_notify', { p_id: +id, p_notify: notify }); } catch (x) { /* not run yet */ } }
-        }, e ? 'Saved' : 'Event created')) { closeModal(); loaders.game(); }
+        if (await act(() => rpc('admin_save_game_event', { p_id: e ? e.id : null, p_name: name, p_title: title, p_kinds: st.kinds, p_multiplier: st.multiplier,
+          p_extra: extra, p_region: st.region || null, p_starts: from.toISOString(), p_ends: to.toISOString() }), e ? 'Saved' : 'Event created')) { closeModal(); loaders.game(); }
       };
     });
   }
@@ -786,7 +779,7 @@
   function announceGameEvent(e) {
     const until = { lv: 'Līdz ', en: 'Until ', ru: 'До ' }, help = { lv: 'Pievieno vai apstiprini cenas kartē.', en: 'Add or confirm prices on the map.', ru: 'Добавляйте или подтверждайте цены на карте.' };
     const body = {}; LANGS.forEach((l) => { body[l] = until[l] + day(e.ends_at) + ' ' + hm(e.ends_at) + '. ' + help[l]; });
-    editMessage({ mode: 'both', tpl: { name: '📣 ' + e.name, title: e.title || {}, body, open: 'map', kind: 'info' } });
+    editMessage({ mode: 'both', tpl: { name: '📣 ' + e.name, title: e.title || {}, body, open: 'map', kind: 'hot' } });
   }
 
   // ================================================== NEWS = Messages centre
@@ -811,7 +804,7 @@
     list.innerHTML = '<div class="list">' + rows.map((a, i) => {
       const live = showingNow(a), l = annLang(a, 'lv');
       const status = live ? (a.ends_at ? 'Showing until ' + day(a.ends_at) : 'Showing, until ended') : 'Ended';
-      const icon = { info: 'ℹ️', update: '🆕', warning: '⚠️' }[a.kind] || 'ℹ️';
+      const icon = ANN_ICON[a.kind] || 'ℹ️';
       return `<div class="item click" data-i="${i}"><div style="font-size:22px;${live ? '' : 'opacity:.4'}">${icon}</div><div class="main">
         <div class="t">${esc(a['title_' + l])}</div>
         <div class="s">${status} · ${day(a.created_at)} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
@@ -824,6 +817,11 @@
     list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i] }));
   };
 
+  // Banner looks (supabase/announcement_kinds.sql; the app has the same list in announcement_banner.dart).
+  const ANN_KINDS = [['info', 'ℹ️', 'Info'], ['update', '🆕', 'New version'], ['warning', '⚠️', 'Warning'], ['hot', '🔥', 'Hot'],
+    ['event', '🎉', 'Event'], ['gift', '🎁', 'Gift'], ['points', '⭐', 'Points'], ['fuel', '⛽', 'Fuel'], ['tip', '💡', 'Tip'],
+    ['winter', '❄️', 'Winter'], ['map', '🗺', 'Map']];
+  const ANN_ICON = Object.fromEntries(ANN_KINDS.map(([k, i]) => [k, i]));
   // Ready-made templates. Facts only where they are safe (winter tyres are required in Latvia from 1 December).
   const BUILT_IN = [
     { name: '❄ Winter tyres', mode: 'both', kind: 'warning', open: 'garage', when: 'Late November',
@@ -876,7 +874,6 @@
     ['be_first', 'One of your stations has no confirmed price today (+25 points text when none in 14 days).', '15:00', 'Once a week · signed in only'],
     ['price_confirmed', 'Another driver gave your price a 👍.', 'At once', 'Once per report'],
     ['level_up', 'Your scout points reached a new level (says the level\'s scan reward, if it has one).', 'Checked every 15 min', 'Once per level'],
-    ['game_event', 'A points event you ticked "📲 Push when it starts" begins (people with scout points; region events: home station there).', 'Checked every 15 min, within 3 h of the start', 'Once per event'],
     ['game_badge', 'Someone earned an event badge.', 'Checked every 15 min', 'Once per badge'],
     ['bonus_points', 'You gave someone bonus points (not minus points). The reason is the text.', 'At once', 'Once per bonus'],
     ['place_approved', 'You suggested a place and it was approved.', 'At once', 'Once per suggestion'],
@@ -973,7 +970,7 @@
     const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
     openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit banner' : tpl ? esc(tpl.name) : 'New message'}</h2>
       <label>What is it</label><div class="seg" id="mMode" style="display:inline-flex"><button data-m="banner">📰 Home banner</button><button data-m="push">📲 Push</button><button data-m="both">📰 + 📲 Both</button></div>
-      <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', [['info', 'ℹ️ Info'], ['update', '🆕 New version'], ['warning', '⚠️ Warning']], 'k')}</div>
+      <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', ANN_KINDS.map(([k, i, n]) => [k, i + ' ' + n]), 'k')}</div>
       <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
       <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
       <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>
@@ -1033,7 +1030,7 @@
       const prev = () => {
         const l = [lang, 'en', 'lv'].find((x) => (t['title_' + x] || '').trim()) || lang;
         const link = q('#anLink').value.trim();
-        const banner = `<div class="ann ${kind}"><b>${{ info: 'ℹ️', update: '🆕', warning: '⚠️' }[kind]} ${esc(t['title_' + l] || 'Title')}</b>${t['body_' + l] ? '<p>' + esc(t['body_' + l]) + '</p>' : ''}${link ? '<p style="color:var(--accent-ink);font-weight:700">' + esc(link) + ' ›</p>' : ''}</div>`;
+        const banner = `<div class="ann ${kind}"><b>${ANN_ICON[kind] || 'ℹ️'} ${esc(t['title_' + l] || 'Title')}</b>${t['body_' + l] ? '<p>' + esc(t['body_' + l]) + '</p>' : ''}${link ? '<p style="color:var(--accent-ink);font-weight:700">' + esc(link) + ' ›</p>' : ''}</div>`;
         const push = `<div class="pushprev"><div class="ph"><span class="ic">M</span> MYKARR · now</div><b>${esc(t['title_' + l] || 'Title')}</b><p>${esc(t['body_' + l] || '')}</p></div>`;
         q('#anPrev').innerHTML = (hasBanner() ? banner : '') + (hasPush() ? push : '') +
           `<div class="muted" style="font-size:13px;margin-top:4px">${l !== lang ? 'No ' + lang.toUpperCase() + ' text yet: people with that language see ' + l.toUpperCase() + '.' : 'As shown in ' + l.toUpperCase() + '.'}</div>`;
