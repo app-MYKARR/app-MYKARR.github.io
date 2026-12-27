@@ -748,7 +748,10 @@
         c.querySelectorAll('#geMult button').forEach((b) => b.classList.toggle('on', +b.dataset.m === +st.multiplier));
         c.querySelectorAll('#geReg button').forEach((b) => b.classList.toggle('on', b.dataset.r === (st.region || '')));
         const ex = parseInt(q('#geExtra').value, 10) || 0;
-        q('#gePrev').innerHTML = `Example: a backed price gives <b>${st.kinds.includes('price') ? Math.round(10 * st.multiplier) + ex : 10}</b> points instead of 10${st.kinds.includes('confirm') ? `, a 👍 <b>${Math.round(5 * st.multiplier) + ex}</b> instead of 5` : ''}.`;
+        // one line per chosen action: built-in points → points during the event
+        const BASE = { price: 10, pioneer: 15, confirm: 5, thanked: 2, rating: 2, place: 25, fix: 10 };
+        q('#gePrev').innerHTML = st.kinds.length ? 'During the event: ' + st.kinds.map((k) => `${esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))} <b>${BASE[k]} → ${Math.round(BASE[k] * st.multiplier) + ex}</b>`).join(' · ')
+          : 'Pick at least one action.';
       };
       q('#geKinds').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.kinds = st.kinds.includes(k) ? st.kinds.filter((x) => x !== k) : [...st.kinds, k]; mark(); };
       q('#geMult').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { st.multiplier = +b.dataset.m; mark(); } };
