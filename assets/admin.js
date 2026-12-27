@@ -442,6 +442,60 @@
     $('gFindGo').onclick = find; $('gFind').onkeydown = (e) => { if (e.key === 'Enter') find(); };
   };
 
+  // ---- 🛡 Safety (supabase/safety.sql): health checks + backups. New features add their check in admin_safety_check().
+  const SAFE_GROUPS = [['security', '🔒 Security'], ['setup', '🧩 Setup'], ['costs', '💶 Costs and abuse'], ['jobs', '⚙️ Automatic jobs'], ['data', '🗄 Data'], ['backup', '💾 Backup']];
+  loaders.safety = async function () {
+    const el = $('tab-safety');
+    el.innerHTML = '<div class="loading">Checking…</div>';
+    let rows;
+    try { rows = await rpc('admin_safety'); }
+    catch (e) { el.innerHTML = `<div class="none">Run <b>supabase/safety.sql</b> in Supabase → SQL Editor first. (${esc(e.message || e)})</div>`; return; }
+    const warn = rows.filter((r) => r.status === 'warn').length;
+    $('cSafety').textContent = warn ? warn : '';
+    const ic = { ok: '✅', warn: '⚠️', info: 'ℹ️' };
+    let backups = []; try { backups = await rpc('admin_backups_list'); } catch (e) { /* older safety.sql */ }
+    el.innerHTML = `
+      <div class="row" style="justify-content:space-between;align-items:center"><div>
+        <h2 class="sec-h" style="margin:0">${warn ? `⚠️ ${warn} thing${warn > 1 ? 's' : ''} to look at` : '✅ All good'}</h2>
+        <p class="muted" style="margin:4px 0 0;font-size:13px">Checked ${new Date().toLocaleString('lv-LV')}. Only looks, changes nothing.</p></div>
+        <button class="btn2" id="sfAgain">↻ Check again</button></div>
+      ${SAFE_GROUPS.map(([g, name]) => { const list = rows.filter((r) => r.group === g); if (!list.length) return '';
+        return `<div class="card" style="margin-top:12px"><h3>${name}</h3><div class="list">${list.map((r) => `<div class="item"><div style="font-size:20px">${ic[r.status] || '•'}</div>
+          <div class="main"><div class="t">${esc(r.title)}</div>${r.details ? `<div class="s">${esc(r.details)}</div>` : ''}
+          ${r.status === 'warn' && r.fix ? `<div class="s" style="color:var(--orange,#f08c2a);margin-top:4px">👉 ${esc(r.fix)}</div>` : ''}</div></div>`).join('')}</div></div>`; }).join('')}
+      <div class="card" style="margin-top:12px"><h3>💾 Download a backup</h3>
+        <p class="muted" style="font-size:13px;margin:0 0 10px">Every table (cars, records, prices, ratings, settings…) plus the account list without passwords,
+          as one JSON file on this computer. Photos in storage are not included. The file has people's personal data: keep it private
+          (your own computer or a private cloud folder), never in GitHub or a shared place. Once a week is a good habit.</p>
+        <div class="row"><button class="btn1" id="bkGo">⬇ Download backup</button><span class="muted" id="bkMsg"></span></div>
+        ${backups.length ? `<table class="mini" style="margin-top:10px"><thead><tr><th>When</th><th class="r">Tables</th><th class="r">Rows</th><th class="r">Size</th></tr></thead><tbody>
+          ${backups.map((b) => `<tr><td>${when(b.at)}</td><td class="r">${b.tables}</td><td class="r">${b.rows}</td><td class="r">${(b.bytes / 1048576).toFixed(1)} MB</td></tr>`).join('')}</tbody></table>` : ''}
+        <p class="muted" style="font-size:12px;margin:10px 0 0">Restoring is done with Claude's help (a file goes back table by table), so nothing gets overwritten by a mis-click here.</p></div>`;
+    $('sfAgain').onclick = () => loaders.safety();
+    $('bkGo').onclick = async () => {
+      const btn = $('bkGo'), msg = $('bkMsg'); btn.disabled = true;
+      try {
+        const tables = await rpc('admin_backup_tables'), out = { made_at: new Date().toISOString(), project: 'mykarr', tables: {} };
+        let total = 0;
+        for (const [i, t] of tables.entries()) {
+          const rowsOut = [];
+          for (let off = 0; ; off += 1000) {
+            msg.textContent = `${i + 1}/${tables.length} ${t.table}… ${rowsOut.length}`;
+            const page = await rpc('admin_backup_rows', { p_table: t.table, p_offset: off, p_limit: 1000 });
+            rowsOut.push(...page); if (page.length < 1000) break;
+          }
+          out.tables[t.table] = rowsOut; total += rowsOut.length;
+        }
+        const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `mykarr-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        await rpc('admin_backup_done', { p_tables: tables.length, p_rows: total, p_bytes: blob.size });
+        toast(`Backup downloaded: ${total} rows`); loaders.safety();
+      } catch (e) { msg.textContent = ''; toast('Backup failed: ' + errText(e)); btn.disabled = false; }
+    };
+  };
+
   // ---- ⚖ Point rules (game.sql: admin_game_rules / admin_save_game_rules). Points + daily limits count from a time on;
   // level steps apply at once.
   const R_KINDS = ['price', 'pioneer', 'confirm', 'thanked', 'rating', 'place', 'fix'];
@@ -2726,6 +2780,8 @@
     ADM.started = true;
     overview();
     openTab((location.hash || '#stats').slice(1));
+    // quiet safety check: the 🛡 tab shows how many things need a look
+    rpc('admin_safety').then((r) => { const n = r.filter((x) => x.status === 'warn').length; $('cSafety').textContent = n || ''; }).catch(() => {});
   };
   ADM.openUser = openUser;
   if (ADM.adminOk && !ADM.started) ADM.start();
