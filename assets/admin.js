@@ -18,6 +18,7 @@
     if (t.includes('is_admin')) return 'Admin accounts can only be changed in Supabase.';
     if (t.includes('own_report')) return 'That\'s your own price: it\'s confirmed already.';
     if (t.includes('already_confirmed')) return 'You\'ve confirmed it already.';
+    if (t.includes('admin_game_overview') || t.includes('admin_save_game_event')) return 'Run supabase/game.sql in Supabase first.';
     if (t.includes('too_old')) return 'Too old to confirm: only prices from the last 24 hours. Use “Set a price” for today\'s price.';
     if (t.includes('admin_confirm_report') || t.includes('admin_my_confirmations')) return 'Run supabase/admin_confirm_price.sql in Supabase first.';
     return 'Error: ' + t;
@@ -187,7 +188,6 @@
       wrap.appendChild(c);
     });
     try { await growthStats(body); } catch (e) { console.warn('growth', e); }
-    scoutTop(body);
     siteStats(body);
   };
 
@@ -358,6 +358,176 @@
     });
     svg.addEventListener('mouseleave', () => { tip.style.display = 'none'; cross.style.display = 'none'; dot.style.display = 'none'; });
     return box;
+  }
+
+  // ================================================== 🎮 GAME (supabase/game.sql)
+  // Overview of scout points, events that boost points for a while, bonus points by hand. Events never lower points.
+  const G_KINDS = { price: 'Backed price (+10)', pioneer: 'First price at a station (+15)', confirm: '👍 given (+5)', thanked: '👍 received (+2)',
+    rating: 'Place rated (+2)', place: 'New place approved (+25)', fix: 'Fix approved (+10)', bonus: 'Bonus points' };
+  const G_LEVELS = ['🌱 Iesācējs', '🧭 Skauts', '🥾 Takas meklētājs', '🗺️ Navigators', '🚩 Ceļa kapteinis', '👑 Leģenda'];
+  const G_STEPS = [0, 50, 150, 400, 1000, 2500];
+  const G_REGIONS = [['', 'All Latvia'], ['riga', 'Rīga (30 km)'], ['vidzeme', 'Vidzeme'], ['kurzeme', 'Kurzeme'], ['zemgale', 'Zemgale'], ['latgale', 'Latgale']];
+  const gStatus = (e) => { const n = Date.now(), s = new Date(e.starts_at), x = new Date(e.ends_at); return x <= n ? 'ended' : s > n ? 'soon' : 'live'; };
+  const gBoost = (e) => [e.multiplier > 1 ? '×' + (+e.multiplier) : '', e.extra > 0 ? '+' + e.extra : ''].filter(Boolean).join(' ');
+
+  loaders.game = async function () {
+    const el = $('tab-game');
+    el.innerHTML = '<div class="loading">Loading…</div>';
+    let v;
+    try { v = await rpc('admin_game_overview'); }
+    catch (e) { el.innerHTML = `<div class="none">Run <b>supabase/game.sql</b> in Supabase → SQL Editor first (after scout_points.sql and push_more.sql). (${esc(e.message || e)})</div>`; return; }
+    const maxL = Math.max(1, ...v.levels);
+    const kinds = Object.entries(v.kinds || {}).sort((a, b) => b[1].points - a[1].points);
+    const live = v.events.filter((e) => gStatus(e) !== 'ended'), past = v.events.filter((e) => gStatus(e) === 'ended');
+    const evRow = (e) => { const st = gStatus(e); return `<div class="item"><div style="font-size:22px">${st === 'live' ? '🔥' : st === 'soon' ? '🕒' : '✔️'}</div><div class="main">
+        <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span></div>
+        <div class="s">${st === 'live' ? 'Running until ' + when(e.ends_at) : st === 'soon' ? 'Starts ' + when(e.starts_at) + ' · until ' + when(e.ends_at) : day(e.starts_at) + ' – ' + day(e.ends_at)}
+          · ${e.kinds.map((k) => esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))).join(', ')}${e.region ? ' · ' + esc((G_REGIONS.find((r) => r[0] === e.region) || [, e.region])[1]) : ''}</div></div>
+        <div class="acts">${st !== 'ended' ? `<button class="btn2 btnsm" data-gann="${e.id}">📣 Announce</button><button class="btn2 btnsm" data-gedit="${e.id}">Edit</button><button class="btn2 btnsm" data-gend="${e.id}">${st === 'soon' ? 'Delete' : 'End now'}</button>` : ''}</div></div>`; };
+    el.innerHTML = `
+      <div class="tiles">
+        <div class="tile"><b>${v.people}</b><span>People with points</span></div>
+        <div class="tile"><b>${v.week}</b><span>Points this week</span><em>${v.month} this month</em></div>
+        <div class="tile"><b>${live.filter((e) => gStatus(e) === 'live').length}</b><span>Events running</span><em>${live.filter((e) => gStatus(e) === 'soon').length} coming</em></div>
+        <div class="tile"><b>${v.total}</b><span>Points in all</span></div>
+      </div>
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px">
+        <div class="card"><h3>People per level</h3>${v.levels.map((n, i) => `<div class="g-bar"><span>${G_LEVELS[i]} <small class="muted">${G_STEPS[i]}+</small></span><i style="width:${n / maxL * 100}%"></i><b>${n}</b></div>`).join('')}</div>
+        <div class="card"><h3>Points from what (30 days)</h3>${kinds.length ? `<table class="mini"><tbody>${kinds.map(([k, x]) => `<tr><td>${esc(G_KINDS[k] || k)}</td><td class="r">×${x.n}</td><td class="r"><b>+${x.points}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none">Nothing yet.</div>'}</div>
+      </div>
+      <div class="charts" id="gCharts" style="margin-top:12px"></div>
+      <div class="card" style="margin-top:12px"><h3>🎯 Close to the next level</h3>${v.close.length ? `<table class="mini"><thead><tr><th>Who</th><th>Level now</th><th class="r">Points</th><th class="r">Missing</th><th></th></tr></thead><tbody>${v.close.map((c) => `<tr>
+          <td>${esc(c.name)}</td><td>${G_LEVELS[c.level]}</td><td class="r">${c.total}</td><td class="r"><b>${c.missing}</b> to ${esc(G_LEVELS[c.level + 1].split(' ').slice(1).join(' '))}</td>
+          <td class="r"><button class="btn2 btnsm" data-gbonus="${c.user_id}" data-gname="${esc(c.name)}">+ Points</button></td></tr>`).join('')}</tbody></table>
+          <p class="muted" style="font-size:13px;margin:8px 0 0">Within 20% of the next level. A small nudge (or a bonus) can push them over.</p>` : '<div class="none">Nobody is close right now.</div>'}</div>
+      <h2 class="sec-h" style="margin-top:22px">🔥 Events</h2>
+      <div class="row"><button class="btn1" id="gNew">+ New event</button>
+        <button class="btn2" data-gpre="weekend">×2 prices this weekend</button><button class="btn2" data-gpre="region">+15 for prices in a region (7 days)</button><button class="btn2" data-gpre="map">×2 map help (7 days)</button></div>
+      <p class="muted" style="font-size:13px">An event boosts the points for what people do while it runs. It never lowers anyone's points; ending it keeps what was earned. People see the boosted points as usual (for example "+20 Apstiprināta cena").</p>
+      <div class="list">${live.map(evRow).join('') || '<div class="none">No events running or coming.</div>'}</div>
+      ${past.length ? `<details style="margin-top:8px"><summary class="muted">Past events (${past.length})</summary><div class="list">${past.map(evRow).join('')}</div></details>` : ''}
+      <h2 class="sec-h" style="margin-top:22px">🎁 Bonus points</h2>
+      <div class="row"><input type="search" class="grow" id="gFind" placeholder="Find a person: nickname or email (3+ letters)"><button class="btn2" id="gFindGo">Search</button></div>
+      <div id="gFound"></div>
+      <div class="card" style="margin-top:10px"><h3>Given lately</h3>${v.bonuses.length ? `<table class="mini"><tbody>${v.bonuses.map((b) => `<tr><td>${when(b.created_at)}</td><td>${esc(b.name)}</td>
+          <td class="r"><b style="color:${b.points < 0 ? 'var(--danger,#e5484d)' : 'inherit'}">${b.points > 0 ? '+' : ''}${b.points}</b></td><td>${esc(b.reason)}</td>
+          <td class="r"><button class="btn2 btnsm" data-gdel="${b.id}">Undo</button></td></tr>`).join('')}</tbody></table>` : '<div class="none">None yet.</div>'}
+        <p class="muted" style="font-size:13px;margin:8px 0 0">The person sees them as "Bonus" in their points. Use them for contests, big map fixes, or to take back points that were gamed.</p></div>
+      <div id="gTop"></div>`;
+    const ch = $('gCharts');
+    if (v.weeks.length) { ch.appendChild(chart('Points per week', v.weeks, 'points')); ch.appendChild(chart('People earning points per week', v.weeks, 'people')); }
+    scoutTop($('gTop'));
+    el.querySelectorAll('[data-gend]').forEach((b) => b.onclick = async () => {
+      if (!confirm(b.textContent === 'Delete' ? 'Delete this event? It hasn\'t started.' : 'End this event now? Points already earned stay boosted.')) return;
+      if (await act(() => rpc('admin_end_game_event', { p_id: +b.dataset.gend }), 'Done')) loaders.game();
+    });
+    el.querySelectorAll('[data-gedit]').forEach((b) => b.onclick = () => editGameEvent(v.events.find((e) => e.id === +b.dataset.gedit)));
+    el.querySelectorAll('[data-gann]').forEach((b) => b.onclick = () => announceGameEvent(v.events.find((e) => e.id === +b.dataset.gann)));
+    el.querySelectorAll('[data-gpre]').forEach((b) => b.onclick = () => editGameEvent(null, b.dataset.gpre));
+    $('gNew').onclick = () => editGameEvent(null);
+    el.querySelectorAll('[data-gdel]').forEach((b) => b.onclick = async () => {
+      if (!confirm('Undo these bonus points?')) return;
+      if (await act(() => rpc('admin_delete_bonus', { p_id: +b.dataset.gdel }), 'Undone')) loaders.game();
+    });
+    el.querySelectorAll('[data-gbonus]').forEach((b) => b.onclick = () => giveBonus(b.dataset.gbonus, b.dataset.gname));
+    const find = async () => {
+      const q = $('gFind').value.trim(), box = $('gFound'); if (!q) { box.innerHTML = ''; return; }
+      let rows; try { rows = await rpc('admin_find_users', { p_query: q }); } catch (e) { box.innerHTML = `<div class="none">${esc(errText(e))}</div>`; return; }
+      box.innerHTML = rows.length ? `<div class="list">${rows.slice(0, 10).map((u) => `<div class="item"><div class="main"><div class="t">${esc(u.nickname || '—')}</div><div class="s">${esc(u.email || '')}</div></div>
+        <div class="acts"><button class="btn1 btnsm" data-gbonus="${u.user_id}" data-gname="${esc(u.nickname || u.email || '')}">+ / − Points</button></div></div>`).join('')}</div>` : '<div class="none">Nobody found.</div>';
+      box.querySelectorAll('[data-gbonus]').forEach((b) => b.onclick = () => giveBonus(b.dataset.gbonus, b.dataset.gname));
+    };
+    $('gFindGo').onclick = find; $('gFind').onkeydown = (e) => { if (e.key === 'Enter') find(); };
+  };
+
+  function giveBonus(userId, name) {
+    let pts = 25;
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">🎁 Points for ${esc(name)}</h2>
+      <label>How many</label><div class="chips" id="gbPts">${[-50, -10, 10, 25, 50, 100].map((n) => `<button data-n="${n}">${n > 0 ? '+' : ''}${n}</button>`).join('')}</div>
+      <input type="number" id="gbN" value="25" min="-1000" max="1000" style="margin-top:6px;width:120px">
+      <label for="gbWhy">Why (only you see this)</label><input type="text" id="gbWhy" maxlength="120" placeholder="e.g. Winner of the Jāņi price hunt">
+      <div class="msg" id="gbMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="gbGo">Give</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const mark = () => c.querySelectorAll('#gbPts button').forEach((b) => b.classList.toggle('on', +b.dataset.n === pts));
+      q('#gbPts').onclick = (e) => { const b = e.target.closest('button'); if (b) { pts = +b.dataset.n; q('#gbN').value = pts; mark(); } };
+      q('#gbN').oninput = () => { pts = parseInt(q('#gbN').value, 10) || 0; mark(); };
+      mark();
+      q('#gbGo').onclick = async () => {
+        const why = q('#gbWhy').value.trim(), m = q('#gbMsg');
+        if (!pts || Math.abs(pts) > 1000) { m.className = 'msg err'; m.textContent = 'Between −1000 and 1000, not 0.'; return; }
+        if (!why) { m.className = 'msg err'; m.textContent = 'Write why.'; return; }
+        if (await act(() => rpc('admin_give_points', { p_user: userId, p_points: pts, p_reason: why }), (pts > 0 ? '+' : '') + pts + ' points given')) { closeModal(); loaders.game(); }
+      };
+    });
+  }
+
+  function editGameEvent(e, preset) {
+    const now = new Date();
+    const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    const at = (days, h = 0) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, 0, 0, 0); return d; };
+    let st = e ? { ...e, title: { ...(e.title || {}) } } : { name: '', title: {}, kinds: ['price'], multiplier: 2, extra: 0, region: '', starts_at: local(at(0, now.getHours() + 1)), ends_at: local(at(7)) };
+    if (e) { st.starts_at = local(new Date(e.starts_at)); st.ends_at = local(new Date(e.ends_at)); st.region = e.region || ''; }
+    if (preset === 'weekend') {
+      const sat = (6 - now.getDay() + 7) % 7 || (now.getDay() === 6 ? 0 : 7);
+      st = { name: '×2 prices weekend', title: { lv: '🔥 ×2 punkti par cenām šajā nedēļas nogalē', en: '🔥 ×2 points for prices this weekend', ru: '🔥 ×2 очка за цены в эти выходные' },
+        kinds: ['price', 'pioneer', 'confirm'], multiplier: 2, extra: 0, region: '', starts_at: local(at(sat, 0)), ends_at: local(at(sat + 2, 0)) };
+    } else if (preset === 'region') {
+      st = { name: 'Latgale price week', title: { lv: '🔥 +15 punkti par katru cenu Latgalē', en: '🔥 +15 points for every price in Latgale', ru: '🔥 +15 очков за каждую цену в Латгалии' },
+        kinds: ['price'], multiplier: 1, extra: 15, region: 'latgale', starts_at: local(at(0, now.getHours() + 1)), ends_at: local(at(7, 0)) };
+    } else if (preset === 'map') {
+      st = { name: 'Map week', title: { lv: '🔥 ×2 punkti par palīdzību kartei', en: '🔥 ×2 points for helping the map', ru: '🔥 ×2 очка за помощь карте' },
+        kinds: ['rating', 'place', 'fix'], multiplier: 2, extra: 0, region: '', starts_at: local(at(0, now.getHours() + 1)), ends_at: local(at(7, 0)) };
+    }
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${e ? 'Edit event' : 'New event'}</h2>
+      <label for="geName">Name (only you see it)</label><input type="text" id="geName" maxlength="60" value="${esc(st.name)}">
+      <label>What people see (LV required)</label>
+      ${LANGS.map((l) => `<input type="text" id="geT_${l}" maxlength="80" placeholder="${l.toUpperCase()}" value="${esc(st.title[l] || '')}" style="margin-bottom:6px">`).join('')}
+      <label>Which actions</label><div class="chips" id="geKinds">${Object.entries(G_KINDS).filter(([k]) => k !== 'bonus').map(([k, l]) => `<button data-k="${k}">${esc(l)}</button>`).join('')}</div>
+      <label>Boost</label><div class="row" style="gap:8px;align-items:center">
+        <div class="chips" id="geMult">${[1, 1.5, 2, 3].map((m) => `<button data-m="${m}">${m === 1 ? 'no ×' : '×' + m}</button>`).join('')}</div>
+        <span class="muted">and extra</span><input type="number" id="geExtra" min="0" max="100" value="${st.extra}" style="width:80px"><span class="muted">points each</span></div>
+      <label>Where</label><div class="chips" id="geReg">${G_REGIONS.map(([k, l]) => `<button data-r="${k}">${esc(l)}</button>`).join('')}</div>
+      <div class="muted" style="font-size:12px">A region counts only station actions (prices, 👍). Ratings and places count everywhere.</div>
+      <label>When</label><div class="row" style="gap:8px"><input type="datetime-local" id="geFrom" value="${st.starts_at}"><span class="muted">to</span><input type="datetime-local" id="geTo" value="${st.ends_at}"></div>
+      <div class="aud" id="gePrev"></div>
+      <div class="msg" id="geMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="geSave">${e ? 'Save' : 'Create event'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const mark = () => {
+        c.querySelectorAll('#geKinds button').forEach((b) => b.classList.toggle('on', st.kinds.includes(b.dataset.k)));
+        c.querySelectorAll('#geMult button').forEach((b) => b.classList.toggle('on', +b.dataset.m === +st.multiplier));
+        c.querySelectorAll('#geReg button').forEach((b) => b.classList.toggle('on', b.dataset.r === (st.region || '')));
+        const ex = parseInt(q('#geExtra').value, 10) || 0;
+        q('#gePrev').innerHTML = `Example: a backed price gives <b>${st.kinds.includes('price') ? Math.round(10 * st.multiplier) + ex : 10}</b> points instead of 10${st.kinds.includes('confirm') ? `, a 👍 <b>${Math.round(5 * st.multiplier) + ex}</b> instead of 5` : ''}.`;
+      };
+      q('#geKinds').onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k; st.kinds = st.kinds.includes(k) ? st.kinds.filter((x) => x !== k) : [...st.kinds, k]; mark(); };
+      q('#geMult').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { st.multiplier = +b.dataset.m; mark(); } };
+      q('#geReg').onclick = (ev) => { const b = ev.target.closest('button'); if (b) { st.region = b.dataset.r; mark(); } };
+      q('#geExtra').oninput = mark;
+      mark();
+      q('#geSave').onclick = async () => {
+        const m = q('#geMsg'); m.className = 'msg err';
+        const name = q('#geName').value.trim(), extra = parseInt(q('#geExtra').value, 10) || 0;
+        const title = {}; LANGS.forEach((l) => { const t = q('#geT_' + l).value.trim(); if (t) title[l] = t; });
+        const from = new Date(q('#geFrom').value), to = new Date(q('#geTo').value);
+        if (!name) { m.textContent = 'Give it a name.'; return; }
+        if (!title.lv) { m.textContent = 'The Latvian text is required.'; return; }
+        if (!st.kinds.length) { m.textContent = 'Pick at least one action.'; return; }
+        if (st.multiplier <= 1 && extra <= 0) { m.textContent = 'Choose a × or extra points.'; return; }
+        if (isNaN(from) || isNaN(to) || to <= from) { m.textContent = 'The end must be after the start.'; return; }
+        if (to <= Date.now()) { m.textContent = 'The end is in the past.'; return; }
+        if (await act(() => rpc('admin_save_game_event', { p_id: e ? e.id : null, p_name: name, p_title: title, p_kinds: st.kinds, p_multiplier: st.multiplier,
+          p_extra: extra, p_region: st.region || null, p_starts: from.toISOString(), p_ends: to.toISOString() }), e ? 'Saved' : 'Event created')) { closeModal(); loaders.game(); }
+      };
+    });
+  }
+
+  // Opens the Messages centre editor with the event's text (banner + push, opens the map).
+  function announceGameEvent(e) {
+    const until = { lv: 'Līdz ', en: 'Until ', ru: 'До ' }, help = { lv: 'Pievieno vai apstiprini cenas kartē.', en: 'Add or confirm prices on the map.', ru: 'Добавляйте или подтверждайте цены на карте.' };
+    const body = {}; LANGS.forEach((l) => { body[l] = until[l] + day(e.ends_at) + ' ' + hm(e.ends_at) + '. ' + help[l]; });
+    editMessage({ mode: 'both', tpl: { name: '📣 ' + e.name, title: e.title || {}, body, open: 'map', kind: 'info' } });
   }
 
   // ================================================== NEWS = Messages centre

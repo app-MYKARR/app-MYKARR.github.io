@@ -128,3 +128,8 @@ main#app{max-width:880px;margin:0 auto;padding:26px 18px 70px}
 .pf-statsbox summary::-webkit-details-marker{display:none}
 .pf-statsbox .ic{font-size:22px}.pf-statsbox .chev{color:var(--muted);font-size:20px;transition:transform .2s}
 .pf-statsbox[open] .chev{transform:rotate(180deg)}
+
+/* game events (game.sql: active_game_events) */
+.pf-event{margin:12px 0 0;padding:8px 12px;border:1px dashed var(--line);border-radius:12px;font-weight:700;font-size:14px}
+.pf-event.live{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pf-event small{display:block;font-weight:500;color:var(--muted);font-size:12px}
