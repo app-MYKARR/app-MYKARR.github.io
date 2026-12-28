@@ -2158,7 +2158,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     for (let i = 0; i < n * 4 && out.length < n; i++) {
       const x = rnd() * W, y = rnd() * H;
       const fx = Math.min(x, W - x) / W, fy = Math.min(y, H - y) / H;
-      if (fx < 0.12 || fy < 0.1) out.push([x, y, 0.5 + rnd()]);
+      if (fx < 0.065 || fy < 0.055) out.push([x, y, 0.5 + rnd()]);   // outer rim only, so nothing crosses the text
     }
     return out;
   }
@@ -2342,6 +2342,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const y0 = top + (bottom - top - (rows * ch + (rows - 1) * 26)) / 2;   // the group sits in the middle
     items.forEach((it, i) => {
       const x = pad + (i % cols) * (cw + 30), y = y0 + Math.floor(i / cols) * (ch + 26);
+      g.fillStyle = 'rgba(10,10,18,.55)'; g.beginPath(); g.roundRect(x, y, cw, ch, 28); g.fill();
       g.fillStyle = 'rgba(255,255,255,.05)'; g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2;
       g.beginPath(); g.roundRect(x, y, cw, ch, 28); g.fill(); g.stroke();
       g.fillStyle = ACC; g.beginPath(); g.roundRect(x, y + 26, 8, ch - 52, 4); g.fill();
@@ -2753,6 +2754,13 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   const gradeRow = (id, have, cur) => `<div class="chips" id="${id}" style="margin-bottom:10px">${GR_ORDER.filter((g) => have.includes(g)).map((g) => `<button data-g="${g}" class="${g === cur ? 'on' : ''}">${grLabel(g)}</button>`).join('')}</div>`;
 
   let townGrade = '95', townPick = null;
+  // "1 stacija / 2 stacijas / 11 stacijas / 21 stacija", "1 заправка / 3 заправки / 5 заправок", "1 station / 2 stations"
+  function stWord(n, l) {
+    const d = n % 10, dd = n % 100;
+    if (l === 'lv') return d === 1 && dd !== 11 ? 'stacija' : 'stacijas';
+    if (l === 'ru') return d === 1 && dd !== 11 ? 'заправка' : d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? 'заправки' : 'заправок';
+    return n === 1 ? 'station' : 'stations';
+  }
   async function townsData(box, nm, setPic) {
     box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Towns ranked by the typical (median) confirmed price of the fuel you pick. Towns with 2+ priced stations come first: one station is a shaky number. Town = last part of the station's address.</p><div id="ctBody"></div>`;
     const body = $('ctBody'); loading(body);
@@ -2766,14 +2774,16 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       if (!towns.has(t)) towns.set(t, []); towns.get(t).push(Number(p.price));
     }
     const list = [...towns.entries()].map(([name, v]) => ({ name, n: v.length, med: medianOf(v), min: Math.min(...v) }))
-      .sort((a, b) => ((b.n >= 2) - (a.n >= 2)) || a.med - b.med || b.n - a.n);
+      .sort((a, b) => a.med - b.med || b.n - a.n);   // cheapest first (owner 2026-12-28: "2+ first" put a dearer town on top)
     body.innerHTML = gradeRow('ctGrade', have, townGrade) + `<div class="card"><table class="mini"><thead><tr><th>#</th><th>Town</th><th class="r">Typical</th><th class="r">Lowest</th><th class="r">Stations</th></tr></thead><tbody>
       ${list.slice(0, 15).map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.name)}</td><td class="r"><b>${eur(t.med, 'en')}</b></td><td class="r">${eur(t.min, 'en')}</td><td class="r">${t.n}${t.n < 2 ? ' <small class="muted">(1 only)</small>' : ''}</td></tr>`).join('')}</tbody></table></div>`;
     $('ctGrade').onclick = (e) => { const b = e.target.closest('button'); if (b) { townGrade = b.dataset.g; setPic(null); townsData(box, nm, setPic); } };
     const top = list.slice(0, 6);
     townPick = top.slice(0, 4).map((t, i) => 't' + i);
-    const facts = () => top.map((t, i) => ({ k: 't' + i, num: eur(t.med, postLang) + ' €', label: `${i + 1}. ${t.name} · ${t.n} ${XT.towns[postLang].st}`,
-      line: `${i + 1}. ${t.name}: ${eur(t.med, postLang)} € (${t.n} ${XT.towns[postLang].st})` }));
+    // numbered 1, 2, 3 among the towns picked (not their place in the full list), with the right word for the count
+    const rank = (i) => townPick.filter((k) => +k.slice(1) <= i).length || i + 1;
+    const facts = () => top.map((t, i) => ({ k: 't' + i, num: eur(t.med, postLang) + ' €', label: `${rank(i)}. ${t.name} · ${t.n} ${stWord(t.n, postLang)}`,
+      line: `${rank(i)}. ${t.name}: ${eur(t.med, postLang)} € (${t.n} ${stWord(t.n, postLang)})` }));
     setPic(factPicture(facts, townPick, {
       title: () => XT.towns[postLang].title + ': ' + PT[postLang].g[townGrade],
       sub: () => XT.towns[postLang].sub + ' · ' + todayText(),
