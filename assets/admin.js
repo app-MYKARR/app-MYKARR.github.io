@@ -14,7 +14,12 @@
   }
   const errText = (e) => {
     const t = String(e && e.message || e);
-    if (t.includes('not_admin')) return 'This account isn\'t an admin.';
+    if (t.includes('not_admin')) return 'Your account type can\'t do this.';
+    if (t.includes('admin_only')) return 'Only the admin can give or take types with admin powers.';
+    if (t.includes('not_yourself')) return 'You can\'t give yourself a type.';
+    if (t.includes('place_needed')) return 'Pick their place.';
+    if (t.includes('built_in')) return 'Built-in types can be edited but not deleted.';
+    if (t.includes('expires_in_past')) return 'The end date must be in the future.';
     if (t.includes('is_admin')) return 'Admin accounts can only be changed in Supabase.';
     if (t.includes('own_report')) return 'That\'s your own price: it\'s confirmed already.';
     if (t.includes('already_confirmed')) return 'You\'ve confirmed it already.';
@@ -1368,6 +1373,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     ['team', '⭐ Team', (u) => u.role === 'team' || u.role === 'admin'],
     ['flagged', '⚠ Fair play', (u) => u.flagged || u.contradicted > 0 || u.excluded],
     ['notes', '📝 With a note', (u) => !!u.note],
+    ['roles', '🏷 With a type', (u) => !!(u.roles && u.roles.length)],
     ['blocked', '⛔ Blocked', (u) => u.blocked],
   ];
   const P_SORTS = [['active', 'Last active'], ['joined', 'Newest'], ['points', 'Points'], ['reports', 'Price reports'], ['days', 'Active days (30 d)']];
@@ -1391,6 +1397,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   loaders.people = async function (force) {
     const el = $('tab-people'); loading(el);
     let rows; try { rows = await peopleRows(force !== false && force !== undefined ? true : !pState.rows); } catch (e) { failed(el, e); return; }
+    try { await loadRoles(); } catch (_) { /* roles.sql not run yet */ }
     const latest = Math.max(0, ...rows.map((u) => u.build || 0)) || null;
     const n = (f) => rows.filter((u) => P_FILTERS.find((x) => x[0] === f)[2](u, latest)).length;
     const tiles = [['all', 'Accounts', rows.length], ['active', 'Active 7 days', n('active')], ['new', 'New 14 days', n('new')],
@@ -1421,6 +1428,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         if (pState.rich) c.push(u.phones ? `📱 ${esc(u.version || '?')}${latest && u.build && u.build < latest ? ' <span style="color:var(--orange)">old</span>' : ''}` : '📱 no phone yet');
         if (u.phones) c.push(u.push_on ? '🔔' : '🔕');
         if (u.lang) c.push(u.lang.toUpperCase());
+        const typeChips = (u.roles || []).map((k) => roleData && roleData.byKey[k] ? roleChip(roleData.byKey[k]) : '').join(' ');
         if (u.tester) c.push(u.tester.unsubscribed ? '🧪 tester · unsubscribed' : u.tester.platform === 'ios' ? '🍎 iPhone list' : u.tester.in_play ? '🧪 tester' : '🧪 signed up');
         if (u.referred) c.push('🎁 invited');
         if (u.reports) c.push(`💶 ${u.reports}${u.backed ? ' (' + u.backed + ' backed)' : ''}`);
@@ -1429,7 +1437,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         if (u.excluded) c.push('🚫 points paused');
         const lv = u.points == null ? '' : `<div style="text-align:right;white-space:nowrap"><div style="font-weight:800">${P_LVL[u.level || 0]} ${u.points}</div><div class="muted" style="font-size:12px">${P_LVL_NAME[u.level || 0]}</div></div>`;
         return `<div class="item click" data-u="${u.user_id}"><div style="font-size:20px">${pIcon(u)}</div>
-          <div class="main"><div class="t">${esc(u.nickname || u.email)}${u.nickname ? ' <span class="muted" style="font-weight:400">· ' + esc(u.email) + '</span>' : ''}${u.blocked ? ' <span class="chip r">Blocked</span>' : u.role !== 'member' ? ' <span class="chip t">' + roleLabel(u) + '</span>' : ''}</div>
+          <div class="main"><div class="t">${esc(u.nickname || u.email)}${u.nickname ? ' <span class="muted" style="font-weight:400">· ' + esc(u.email) + '</span>' : ''}${u.blocked ? ' <span class="chip r">Blocked</span>' : u.role !== 'member' ? ' <span class="chip t">' + roleLabel(u) + '</span>' : ''} ${typeChips}</div>
           <div class="s">${c.join(' · ')}</div>
           <div class="s">Active ${ago(u.last_active)}${pState.rich ? ' · ' + (u.days30 || 0) + ' days of last 30' : ''} · joined ${day(u.created_at)}</div>
           ${u.note ? `<div class="s" style="color:var(--accent-ink)">📝 ${esc(u.note.length > 90 ? u.note.slice(0, 90) + '…' : u.note)}</div>` : ''}</div>${lv}</div>`;
@@ -1534,7 +1542,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         .map(([k, v]) => `<div class="item"><div class="main"><div class="s">${k}</div></div><div>${v}</div></div>`).join('')}</div>
       <h3>Campaigns</h3>${T.campaigns.length ? '<div class="list">' + T.campaigns.map((c) => `<div class="item"><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${when(c.sent_at)}</div></div>${c.ok ? '<span class="chip g">Sent</span>' : '<span class="chip r">Failed</span>'}</div>`).join('') + '</div>' : '<div class="muted">None yet</div>'}`;
     // --- Account (as before)
-    sec.account = `<h3>Role</h3>
+    sec.account = `<h3>🏷 Account types</h3><div id="dRoles"><div class="loading">Loading…</div></div><h3>Main role</h3>
       ${role === 'admin' ? '<p class="muted">Admin accounts can only be changed in Supabase.</p>' :
         opt('member', role === 'trusted' && !given ? 'Trusted scout (earned)' : 'Member', 'No role given. Trust can still be earned (15 days, 5 backed reports on 3 days).') +
         opt('trusted', 'Trusted scout', 'Their price reports count as confirmed at once.') +
@@ -1587,6 +1595,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       rpc('admin_person_exported', { p_user: id }).catch(() => {});
       toast('Downloaded. Send it to them by email; don\'t put it anywhere public.');
     });
+    if (drawerTab === 'account' && $('dRoles')) userRolesBox($('dRoles'), id, reload);
     if (drawerTab === 'map') {
       reportList($('dReports'), (d.reports || []).map((r) => ({ ...r, user_id: id })), reload, false);
       ratingList($('dRatings'), (d.ratings || []).map((r) => ({ ...r, user_id: id })), reload, false);
@@ -3152,11 +3161,192 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
   }
 
+  // =================================================================== 🏷 ROLES (supabase/roles.sql)
+  // Account types with permissions. New features: add their permission to role_permissions (and the admin_ functions
+  // that need it to role_function_perms) in roles.sql, then tick it here for the types that should have it.
+  let roleData = null;
+  async function loadRoles(force) {
+    if (roleData && !force) return roleData;
+    roleData = await rpc('admin_roles');
+    roleData.byKey = Object.fromEntries(roleData.types.map((t) => [t.key, t]));
+    return roleData;
+  }
+  const roleName = (t) => t ? (t.name && (t.name.en || t.name.lv)) || t.key : '?';
+  const roleChip = (t, extra) => t ? `<span class="chip" style="background:${t.color}22;color:${t.color};border:1px solid ${t.color}55">${esc(t.emoji)} ${esc(roleName(t))}${extra || ''}</span>` : '';
+
+  loaders.roles = async function () {
+    const el = $('tab-roles'); loading(el);
+    let R; try { R = await loadRoles(true); } catch (e) { el.innerHTML = `<div class="none">Run <b>supabase/roles.sql</b> in Supabase → SQL Editor first. (${esc(errText(e))})</div>`; return; }
+    const isAdmin = R.me.admin;
+    const permLabel = Object.fromEntries(R.permissions.map((p) => [p.key, p.label]));
+    el.innerHTML = `
+      <div class="card"><h3>🏷 Account types</h3><p class="muted" style="font-size:14px;margin:0">Give people types in <b>People → person → 🛡 Account</b>. A person can have several, each with an optional end date.
+        Types with admin powers (🔑) let that person open this page and see only the tabs their permissions allow. Admin (you) can always do everything.
+        Trusted scout and MYKARR team stay as the person's main role in the Account tab, as before.</p>
+        ${isAdmin ? '<div class="row" style="margin-top:10px"><button class="btn1" id="rNew">＋ New type</button></div>' : ''}</div>
+      <div class="list" style="margin-top:12px">${R.types.map((t) => `<div class="item click" data-r="${t.key}">
+        <div style="font-size:24px;width:34px;text-align:center">${esc(t.emoji)}</div>
+        <div class="main"><div class="t">${roleChip(t)} ${t.staff ? '<span class="chip n">🔑 admin powers</span>' : ''} ${t.public ? '<span class="chip n">👁 shown publicly</span>' : '<span class="chip n">hidden</span>'} ${t.built_in ? '' : '<span class="chip t">custom</span>'}</div>
+          <div class="s">${esc(t.description || '')}</div>
+          <div class="s">${t.perms.length ? t.perms.map((p) => esc(permLabel[p] || p)).join(' · ') : 'No permissions'}${t.extra_scans ? ' · +' + t.extra_scans + ' scans a month' : ''}${t.instant_confirm ? ' · prices confirmed at once' : ''}${t.needs_place ? ' · linked to a place' : ''}</div></div>
+        <div style="text-align:right"><div style="font-size:20px;font-weight:800">${t.people}</div><div class="muted" style="font-size:12px">people</div></div></div>`).join('')}</div>`;
+    if ($('rNew')) $('rNew').onclick = () => editRoleType(null);
+    el.querySelectorAll('[data-r]').forEach((it) => it.onclick = () => roleDetail(R.byKey[it.dataset.r]));
+  };
+
+  async function roleDetail(t) {
+    const R = roleData, isAdmin = R.me.admin;
+    let people = [];
+    try { people = await rpc('admin_role_people', { p_role: t.key }); } catch (_) {}
+    await loadNames();
+    openModal(`<div class="f"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0;font-size:20px">${esc(t.emoji)} ${esc(roleName(t))}</h2>
+        ${isAdmin ? '<button class="btn2 btnsm" id="rdEdit">✎ Edit type</button>' : ''}</div>
+      <p class="muted" style="font-size:14px">${esc(t.description || '')}</p>
+      <h3>People (${people.filter((p) => p.active).length})</h3>
+      ${people.length ? '<div class="list">' + people.map((p) => `<div class="item click" data-pu="${p.user_id}"><div class="main"><div class="t">${esc(p.nickname || p.email)}${p.active ? '' : ' <span class="chip n">ended</span>'}</div>
+        <div class="s">${p.expires_at ? (p.active ? 'until ' : 'ended ') + day(p.expires_at) : 'no end date'}${p.place_id ? ' · 📍 ' + esc(names.title(names.get(p.place_kind, p.place_id), p.place_kind) || p.place_id) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div><div class="s">›</div></div>`).join('') + '</div>'
+        : '<div class="muted">Nobody yet. Give it in People → person → 🛡 Account.</div>'}
+      <div class="row" style="margin-top:14px"><button class="btn2" data-close>Close</button></div></div>`, (c) => {
+      if (c.querySelector('#rdEdit')) c.querySelector('#rdEdit').onclick = () => { closeModal(); editRoleType(t); };
+      c.querySelectorAll('[data-pu]').forEach((x) => x.onclick = () => { closeModal(); openUser(x.dataset.pu, 'account'); });
+    });
+  }
+
+  function editRoleType(t) {
+    const R = roleData, isNew = !t;
+    t = t || { key: '', name: {}, emoji: '🏷', color: '#3b9ce0', public: true, perms: [], extra_scans: 0, instant_confirm: false, needs_place: false, description: '' };
+    const perms = new Set(t.perms);
+    const groups = {}; R.permissions.forEach((p) => (groups[p.grp] = groups[p.grp] || []).push(p));
+    const tick = (id, on, label, hint) => `<label class="rtick" style="display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer;border-bottom:1px solid var(--line)"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--accent)"><div><b style="font-weight:600">${label}</b>${hint ? '<div class="muted" style="font-size:12px">' + hint + '</div>' : ''}</div></label>`;
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${isNew ? '＋ New account type' : '✎ ' + esc(roleName(t))}</h2>
+      ${isNew ? '<label for="rtKey">Key (a–z, 0–9, _; can\'t be changed later)</label><input type="text" id="rtKey" maxlength="31" placeholder="e.g. mechanic">' : ''}
+      <div class="row" style="gap:8px;align-items:flex-end">
+        <div style="width:80px"><label for="rtEmoji">Emoji</label><input type="text" id="rtEmoji" maxlength="4" value="${esc(t.emoji)}"></div>
+        <div style="width:80px"><label for="rtColor">Colour</label><input type="color" id="rtColor" value="${esc(t.color)}" style="height:44px;width:70px;padding:2px"></div>
+        <div class="grow"><label>Preview</label><div id="rtPrev" style="padding:10px 0"></div></div></div>
+      <label>Name</label><div class="row" style="gap:6px">${['lv', 'en', 'ru'].map((l) => `<input type="text" id="rtN_${l}" maxlength="40" placeholder="${l.toUpperCase()}" value="${esc(t.name[l] || '')}" style="flex:1">`).join('')}</div>
+      <label for="rtDesc">What it's for (only admins see this)</label><input type="text" id="rtDesc" maxlength="160" value="${esc(t.description || '')}">
+      <h3>Settings</h3>
+      ${tick('rtPublic', t.public, '👁 Shown publicly', 'A badge on their profile and map cards (when the app shows it).')}
+      ${tick('rtInstant', t.instant_confirm, '✅ Their prices count as confirmed at once', 'Like Trusted scout.')}
+      ${tick('rtPlace', t.needs_place, '📍 Linked to one place', 'For businesses: you pick their station or shop when giving the type.')}
+      <label for="rtScans">Extra scans a month</label><input type="number" id="rtScans" min="0" max="200" value="${t.extra_scans}" style="width:120px">
+      <h3>Permissions</h3><p class="muted" style="font-size:13px;margin:0">Anything under a group other than "App" is an admin power: only you can give such types.</p>
+      ${Object.entries(groups).map(([g, ps]) => `<div style="margin-top:10px"><b style="font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent-ink)">${esc(g)}</b>
+        ${ps.map((p) => tick('rp_' + p.key, perms.has(p.key), esc(p.label), '<code>' + esc(p.key) + '</code>' + ((R.functions[p.key] || []).length ? ' · ' + R.functions[p.key].length + ' functions' : ''))).join('')}</div>`).join('')}
+      <div class="msg" id="rtMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="rtSave">Save</button><button class="btn2" data-close>Cancel</button>
+        ${!isNew && !t.built_in ? '<button class="btn2" id="rtDel" style="color:var(--red);margin-left:auto">Delete type</button>' : ''}</div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const prev = () => { q('#rtPrev').innerHTML = roleChip({ key: 'x', emoji: q('#rtEmoji').value || '🏷', color: q('#rtColor').value, name: { en: q('#rtN_en').value || q('#rtN_lv').value || 'Name' } }); };
+      ['#rtEmoji', '#rtColor', '#rtN_lv', '#rtN_en'].forEach((s) => q(s).addEventListener('input', prev)); prev();
+      // panel = may open the admin page: tick it by itself when any admin power is ticked
+      c.querySelectorAll('[id^="rp_"]').forEach((i) => i.addEventListener('change', () => {
+        const admin = R.permissions.filter((p) => !p.app && p.key !== 'panel').some((p) => q('#rp_' + p.key).checked);
+        if (admin && !q('#rp_panel').checked) q('#rp_panel').checked = true;
+      }));
+      q('#rtSave').onclick = async () => {
+        const key = isNew ? q('#rtKey').value.trim().toLowerCase() : t.key, m = q('#rtMsg');
+        if (!/^[a-z][a-z0-9_]{1,30}$/.test(key)) { m.className = 'msg err'; m.textContent = 'The key: 2–31 letters a–z, numbers or _, starting with a letter.'; return; }
+        if (isNew && R.byKey[key]) { m.className = 'msg err'; m.textContent = 'That key exists already.'; return; }
+        const name = { lv: q('#rtN_lv').value.trim(), en: q('#rtN_en').value.trim(), ru: q('#rtN_ru').value.trim() };
+        if (!name.lv && !name.en) { m.className = 'msg err'; m.textContent = 'Write a name (at least LV or EN).'; return; }
+        const ps = R.permissions.filter((p) => q('#rp_' + p.key).checked).map((p) => p.key);
+        const ok = await act(() => rpc('admin_save_role_type', { p_key: key, p_name: name, p_description: q('#rtDesc').value, p_emoji: q('#rtEmoji').value,
+          p_color: q('#rtColor').value, p_public: q('#rtPublic').checked, p_perms: ps, p_extra_scans: Math.max(0, Math.min(200, +q('#rtScans').value || 0)),
+          p_instant_confirm: q('#rtInstant').checked, p_needs_place: q('#rtPlace').checked, p_sort: null }), 'Saved');
+        if (ok) { closeModal(); loaders.roles(); }
+      };
+      if (q('#rtDel')) q('#rtDel').onclick = async () => {
+        if (!confirm('Delete "' + roleName(t) + '"? ' + (t.people ? t.people + ' people lose it.' : ''))) return;
+        if (await act(() => rpc('admin_delete_role_type', { p_key: t.key }), 'Deleted')) { closeModal(); loaders.roles(); }
+      };
+    });
+  }
+
+  // Person panel → Account: their extra types
+  async function userRolesBox(box, id, reload) {
+    let R, mine;
+    try { [R, mine] = await Promise.all([loadRoles(), rpc('admin_user_roles', { p_user: id })]); }
+    catch (e) { box.innerHTML = '<div class="muted">Run supabase/roles.sql to give account types.</div>'; return; }
+    await loadNames();
+    const has = new Set(mine.filter((g) => g.active).map((g) => g.role));
+    box.innerHTML = (mine.length ? '<div class="list">' + mine.map((g) => {
+      const t = R.byKey[g.role];
+      return `<div class="item"><div class="main"><div class="t">${roleChip(t)}${g.active ? '' : ' <span class="chip n">ended</span>'}</div>
+        <div class="s">${g.expires_at ? (g.active ? 'until ' : 'ended ') + day(g.expires_at) : 'no end date'}${g.place_id ? ' · 📍 ' + esc(names.title(names.get(g.place_kind, g.place_id), g.place_kind) || g.place_id) : ''} · given ${day(g.granted_at)}${g.by ? ' by ' + esc(g.by) : ''}${g.note ? ' · ' + esc(g.note) : ''}</div></div>
+        <button class="btn2 btnsm" data-ge="${g.role}">✎</button><button class="btn2 btnsm" data-gr="${g.role}">Remove</button></div>`;
+    }).join('') + '</div>' : '<div class="muted">No extra types.</div>') +
+      `<div class="row" style="margin-top:8px"><button class="btn1" id="dRoleAdd">＋ Give a type</button></div>`;
+    box.querySelectorAll('[data-gr]').forEach((b) => b.onclick = async () => {
+      const t = R.byKey[b.dataset.gr];
+      if (confirm('Take "' + roleName(t) + '" away?') && await act(() => rpc('admin_revoke_role', { p_user: id, p_role: b.dataset.gr }), 'Removed')) reload();
+    });
+    box.querySelectorAll('[data-ge]').forEach((b) => b.onclick = () => grantRole(id, R, mine.find((g) => g.role === b.dataset.ge), reload));
+    box.querySelector('#dRoleAdd').onclick = () => grantRole(id, R, null, reload, has);
+  }
+
+  function grantRole(id, R, g, reload, has) {
+    const local = (d) => d ? new Date(d).toLocaleDateString('en-CA', { timeZone: TZ }) : '';
+    const types = R.types.filter((t) => g ? t.key === g.role : !(has && has.has(t.key)));
+    if (!types.length) { toast('They have every type already.'); return; }
+    let pick = g ? g.role : types[0].key, place = g && g.place_id ? { kind: g.place_kind, id: g.place_id } : null;
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${g ? '✎ Change' : '＋ Give a type'}</h2>
+      <label>Type</label><div class="chips" id="grT">${types.map((t) => `<button data-k="${t.key}">${esc(t.emoji)} ${esc(roleName(t))}${t.staff ? ' 🔑' : ''}</button>`).join('')}</div>
+      <div id="grInfo" class="muted" style="font-size:13px;margin-top:4px"></div>
+      <div id="grPlaceBox" style="display:none"><label for="grPlace">Their place</label><input type="search" id="grPlace" placeholder="Search station or shop name / street…"><div id="grPlaceHits" class="list" style="margin-top:6px;max-height:200px;overflow:auto"></div><div id="grPlacePick" style="margin-top:6px"></div></div>
+      <label for="grEnd">Ends (empty = no end date)</label><input type="date" id="grEnd" value="${g ? local(g.expires_at) : ''}" style="width:200px">
+      <div class="chips" id="grQuick" style="margin-top:6px">${[[30, '1 month'], [90, '3 months'], [365, '1 year'], [0, 'No end']].map(([d, l]) => `<button data-d="${d}">${l}</button>`).join('')}</div>
+      <label for="grNote">Note (only admins see it)</label><input type="text" id="grNote" maxlength="200" value="${esc(g && g.note || '')}" placeholder="e.g. helps on Discord, Circle K Mārupe manager">
+      <div class="msg" id="grMsg"></div>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="grGo">${g ? 'Save' : 'Give'}</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      const q = (s) => c.querySelector(s);
+      const kinds = { business_fuel: 'fuel', business_wash: 'car_wash', business_repair: 'car_repair' };
+      const showPick = () => { q('#grPlacePick').innerHTML = place ? '📍 <b>' + esc(names.title(names.get(place.kind, place.id), place.kind) || place.id) + '</b> <span class="muted">' + esc((names.get(place.kind, place.id) || {}).address || '') + '</span>' : '<span class="muted">No place picked yet</span>'; };
+      const mark = () => {
+        c.querySelectorAll('#grT button').forEach((b) => b.classList.toggle('on', b.dataset.k === pick));
+        const t = R.byKey[pick];
+        q('#grInfo').textContent = [t.description, t.staff ? '🔑 Opens the admin page with these powers.' : '', t.extra_scans ? '+' + t.extra_scans + ' scans a month' : '', t.instant_confirm ? 'Prices confirmed at once.' : ''].filter(Boolean).join(' ');
+        q('#grPlaceBox').style.display = t.needs_place ? 'block' : 'none'; showPick();
+      };
+      q('#grT').onclick = (e) => { const b = e.target.closest('button'); if (b && !g) { pick = b.dataset.k; mark(); } };
+      q('#grQuick').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d; q('#grEnd').value = d ? local(Date.now() + d * 864e5) : ''; };
+      q('#grPlace').oninput = () => {
+        const s = q('#grPlace').value.trim().toLowerCase(); const want = kinds[pick];
+        if (s.length < 2) { q('#grPlaceHits').innerHTML = ''; return; }
+        const hits = [...names.all.values()].filter((p) => (!want || p.kind === want) && !p._closed && [p.name, p.brand, p.address].some((x) => x && x.toLowerCase().includes(s))).slice(0, 20);
+        q('#grPlaceHits').innerHTML = hits.map((p) => `<div class="item click" data-pk="${p.kind}" data-pi="${esc(p.id)}"><div class="main"><div class="t">${esc(names.title(p))}</div><div class="s">${esc(KIND[p.kind] || p.kind)} · ${esc(p.address || '')}</div></div></div>`).join('') || '<div class="muted">Nothing found</div>';
+        q('#grPlaceHits').querySelectorAll('[data-pk]').forEach((x) => x.onclick = () => { place = { kind: x.dataset.pk, id: x.dataset.pi }; q('#grPlaceHits').innerHTML = ''; q('#grPlace').value = ''; showPick(); });
+      };
+      mark();
+      q('#grGo').onclick = async () => {
+        const t = R.byKey[pick], m = q('#grMsg');
+        if (t.needs_place && !place) { m.className = 'msg err'; m.textContent = 'Pick their place.'; return; }
+        const end = q('#grEnd').value ? new Date(q('#grEnd').value + 'T23:59:00') : null;
+        if (end && end <= new Date()) { m.className = 'msg err'; m.textContent = 'The end date must be in the future.'; return; }
+        if (t.staff && !g && !confirm('Give "' + roleName(t) + '"? It opens the admin page for them with these powers.')) return;
+        const ok = await act(() => rpc('admin_grant_role', { p_user: id, p_role: pick, p_expires: end ? end.toISOString() : null, p_note: q('#grNote').value,
+          p_place_kind: place ? place.kind : null, p_place_id: place ? place.id : null }), g ? 'Saved' : 'Given');
+        if (ok) { closeModal(); reload(); }
+      };
+    });
+  }
+
+  // which tab needs which permission (Safety: admin only)
+  const TAB_PERM = { stats: 'stats', cardata: 'stats', posts: 'posts', news: 'news', game: 'game_view', people: 'people_view', prices: 'prices_view',
+    places: 'places_view', ratings: 'ratings_view', chains: 'chains', feedback: 'feedback_view', testers: 'testers', emails: 'emails',
+    roles: 'people_roles', safety: '*' };
+  const canDo = (p) => { const me = ADM.me; if (!me || me.admin !== false) return true; return p !== '*' && (me.perms || []).includes(p); };
+
   // ------------------------------------------------------------------ start
   ADM.start = function () {
     ADM.started = true;
+    // staff see only the tabs their permissions allow
+    document.querySelectorAll('#tabs button').forEach((b) => { if (!canDo(TAB_PERM[b.dataset.tab] || '*')) b.style.display = 'none'; });
+    const want = (location.hash || '#stats').slice(1), first = [...document.querySelectorAll('#tabs button')].find((b) => b.style.display !== 'none');
     overview();
-    openTab((location.hash || '#stats').slice(1));
+    openTab(canDo(TAB_PERM[want] || '*') ? want : first ? first.dataset.tab : 'stats');
+    if (ADM.me && ADM.me.admin === false) { const p = document.querySelector('.who, #me'); if (p) p.insertAdjacentText('afterend', ' · staff'); return; }
     // quiet safety check: the 🛡 tab shows how many things need a look
     rpc('admin_safety').then((r) => { const n = r.filter((x) => x.status === 'warn').length; $('cSafety').textContent = n || ''; }).catch(() => {});
   };

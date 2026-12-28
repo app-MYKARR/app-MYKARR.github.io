@@ -105,7 +105,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <nav class="tabs" id="tabs">
       <button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button><button data-tab="posts">📣 Posts</button><button data-tab="news">📣 News</button><button data-tab="game">🎮 Game</button><button data-tab="people">👥 People</button>
       <button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button>
-      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button><button data-tab="emails">✉ Emails</button><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
+      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button><button data-tab="emails">✉ Emails</button><button data-tab="roles">🏷 Roles</button><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
     </nav>
     <section class="tab" id="tab-stats"></section>
     <section class="tab" id="tab-cardata"></section>
@@ -120,6 +120,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <section class="tab" id="tab-feedback"></section>
     <section class="tab" id="tab-safety"></section>
     <section class="tab" id="tab-emails"></section>
+    <section class="tab" id="tab-roles"></section>
     <section class="tab" id="tab-testers">
     <div class="who" style="margin-bottom:12px"><div><h2 style="margin:0;font-size:22px">Tester sign-ups</h2><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a></div></div>
       <button class="btn2" id="reload">↻ Refresh list</button></div>
@@ -243,6 +244,17 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
 
   // ---- data
   async function load() {
+    // who is this? admin, or staff with permissions from an account type (supabase/roles.sql)
+    if (!ADM.me) {
+      const mr = await sb.rpc('my_roles');
+      if (!mr.error && mr.data) {
+        ADM.me = mr.data;
+        const perms = mr.data.perms || [];
+        if (!mr.data.admin && !perms.includes('panel')) { $('noText').textContent = 'This account has no access to the MYKARR admin page.'; show('vNo'); return; }
+      } else ADM.me = { admin: null, perms: ['*'] };   // roles.sql not run yet: the old admin-only check below decides
+    }
+    const can = (p) => ADM.me.admin !== false || (ADM.me.perms || []).includes(p);
+    if (!can('testers')) { show('vAdmin'); ADM.adminOk = true; if (ADM.start && !ADM.started) ADM.start(); return; }
     const { data, error } = await sb.rpc('admin_tester_signups', { p_only_new: false });
     if (error) {
       if (/not_admin|not_signed_in|blocked/.test(error.message)) { $('noText').textContent = 'This account isn\'t a MYKARR admin (' + error.message + ').'; show('vNo'); }
@@ -723,6 +735,6 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
-<script src="assets/admin.js?v=20261228a"></script>
+<script src="assets/admin.js?v=20261228b"></script>
 </body>
 </html>
