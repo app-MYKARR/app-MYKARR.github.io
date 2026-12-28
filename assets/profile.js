@@ -238,7 +238,7 @@
     const [profRes, role, carRows, scout, people, ratings, suggestions, stations, points, gameEvents, gs, special] = await Promise.all([
       sb.from('profiles').select('nickname,bio,country,city,avatar_file,header').eq('id', uid).maybeSingle(),
       safe(sb.rpc('my_role').then((r) => r.data || 'member'), 'member'),
-      selectAll('cars', 'id,data'),
+      selectAll('cars', 'id,data,owner_id'),
       safe(rpcRows('my_scout_stats').then((r) => r[0] || {}), {}),
       safe(rpcRows('my_people_stats').then((r) => r[0] || {}), {}),
       safe(rpcRows('my_place_ratings'), []),
@@ -251,9 +251,9 @@
       safe(rpcRows('my_special_badges'), []),
     ]);
     if (profRes.error) throw profRes.error;
-    const cars = carRows.map((r) => { const d = parse(r.data) || {}; return { ...d, id: String(d.id ?? r.id) }; });
+    const cars = carRows.map((r) => { const d = parse(r.data) || {}; return { ...d, id: String(d.id ?? r.id), _rowId: String(r.id), _owner: r.owner_id || null }; });
     const ids = carRows.map((r) => String(r.id)).concat(cars.map((c) => c.id)).filter((v, i, a) => a.indexOf(v) === i);
-    const items = ids.length ? await selectAll('car_items', 'car_id,kind,data', (q) => q.in('car_id', ids)) : [];
+    const items = ids.length ? await selectAll('car_items', 'id,car_id,kind,data,created_by', (q) => q.in('car_id', ids)) : [];
     const row = profRes.data;
     const meta = user.user_metadata || {};
     const email = user.email || '';
@@ -335,8 +335,16 @@
 
   function compute(D) {
     const now = new Date();
+    // Badges count only what this person did (2026-12-28, same rule as the app's Achievements.load): records they
+    // added (created_by), or records with no author in their own cars. Cars shared with them count only for Co-pilot.
+    const me = D.user.id;
+    const ownerOf = new Map(); D.cars.forEach((c) => { ownerOf.set(c.id, c._owner); ownerOf.set(c._rowId, c._owner); });
+    const ownCar = (id) => { const o = ownerOf.get(String(id)); return !o || o === me; };
+    const ownCars = D.cars.filter((c) => ownCar(c.id));
     const byCar = new Map();
     for (const it of D.items) {
+      // mileage: every reading of their own cars (km driven); other kinds: only their own records
+      if (it.kind === 'mileage' ? !ownCar(it.car_id) : !(it.created_by === me || (!it.created_by && ownCar(it.car_id)))) continue;
       const d = parse(it.data); if (!d) continue;
       const k = String(it.car_id);
       if (!byCar.has(k)) byCar.set(k, { fuel: [], service: [], reminder: [], mileage: [], ticket: [], modification: [] });
@@ -349,10 +357,11 @@
     const seen = (d) => { if (d && (!firstData || d < firstData)) firstData = d; };
     const addedIn = (a, from, until) => a && a >= from && a < until;
     for (const car of D.cars) {
-      seen(date(car.ownedSince));
+      const own = ownCar(car.id);
+      if (own) seen(date(car.ownedSince));
       const c = byCar.get(car.id) || { fuel: [], service: [], reminder: [], mileage: [], ticket: [], modification: [] };
       const kms = c.mileage.map((m) => ({ km: +m.km || 0, d: date(m.date) })).sort((a, b) => a.km - b.km || a.d - b.d);
-      if (kms.length > 1) km += kms[kms.length - 1].km - kms[0].km;
+      if (own && kms.length > 1) km += kms[kms.length - 1].km - kms[0].km;
       if (kms.length) seen(kms[0].d);
       for (const f of c.fuel) {
         const d = date(f.date); if (!d) continue;
@@ -412,7 +421,7 @@
     const steps = [D.cars.length > 0, anyKind('fuel'), anyKind('reminder'), true, true, (pe.invited_joined || 0) > 0 || (pe.shared_cars || 0) > 0];
     const approved = (D.suggestions || []).filter((x) => x.status === 'approved').length;
     const prog = {
-      profileComplete: [Object.values(quest).filter(Boolean).length, [6]], readyToRoll: [steps.filter(Boolean).length, [6]], garage: [D.cars.length, [1, 3, 5]],
+      profileComplete: [Object.values(quest).filter(Boolean).length, [6]], readyToRoll: [steps.filter(Boolean).length, [6]], garage: [ownCars.length, [1, 3, 5]],
       fillUps: [fillDates.length, [1, 10, 50, 100, 250], fillDates], stations: [stations.size, [5, 15, 40, 100]], services: [serviceDates.length, [1, 10, 25, 50], serviceDates],
       onTime: [onTime, [3, 10, 25]], paperwork: [attachments, [10, 50, 150]], km: [km, [1000, 10000, 50000, 100000, 250000]], cleanRecord: [cleanDays, [365, 730, 1095]],
       mods: [installDates.length, [1, 5, 15], installDates], beforeAfter: [beforeAfter ? 1 : 0, [1]], stationsPriced: [s.stations || 0, [1, 10, 50, 150]],
@@ -447,7 +456,7 @@
     const showcase = badges.filter((b) => b.earned).sort((a, b) => b.level - a.level || (a.cat === 'secret' ? -1 : b.cat === 'secret' ? 1 : b.fraction - a.fraction)).slice(0, 3);
     const nextGoal = badges.filter((b) => !b.maxed && b.cat !== 'secret').sort((a, b) => b.fraction - a.fraction)[0] || null;
     return { badges, by, quest, trusted, live, coverUnlocked, showcase, nextGoal,
-      stats: { km, fillUps: fillDates.length, services: serviceDates.length, spent, cars: D.cars.length } };
+      stats: { km, fillUps: fillDates.length, services: serviceDates.length, spent, cars: ownCars.length } };
   }
 
   const badgeTitle = (b) => (b.hidden ? T('bSecret') : T(B[b.id][2]));
