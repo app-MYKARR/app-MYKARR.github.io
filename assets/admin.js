@@ -3343,10 +3343,16 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     ADM.started = true;
     // staff see only the tabs their permissions allow
     document.querySelectorAll('#tabs button').forEach((b) => { if (!canDo(TAB_PERM[b.dataset.tab] || '*')) b.style.display = 'none'; });
+    // a group title with no visible tab under it goes too
+    document.querySelectorAll('#tabs .tg').forEach((g) => {
+      let n = g.nextElementSibling, any = false;
+      while (n && !n.classList.contains('tg')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; }
+      if (!any) g.style.display = 'none';
+    });
     const want = (location.hash || '#stats').slice(1), first = [...document.querySelectorAll('#tabs button')].find((b) => b.style.display !== 'none');
     overview();
     openTab(canDo(TAB_PERM[want] || '*') ? want : first ? first.dataset.tab : 'stats');
-    if (ADM.me && ADM.me.admin === false) { const p = document.querySelector('.who, #me'); if (p) p.insertAdjacentText('afterend', ' · staff'); return; }
+    if (ADM.me && ADM.me.admin === false) { const p = document.getElementById('me'); if (p) p.insertAdjacentText('afterend', ' · staff access'); return; }
     // quiet safety check: the 🛡 tab shows how many things need a look
     rpc('admin_safety').then((r) => { const n = r.filter((x) => x.status === 'warn').length; $('cSafety').textContent = n || ''; }).catch(() => {});
   };

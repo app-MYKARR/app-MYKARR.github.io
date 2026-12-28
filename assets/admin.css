@@ -175,3 +175,20 @@ td.ch{font-variant-numeric:tabular-nums}td.ch small{color:var(--muted)}
 .rtab input{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;text-align:right}
 .gw input[type=text],.gw input[type=number]{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
 #gRewards details>summary{cursor:pointer;list-style:none}
+
+/* sidebar menu (2026-12-28): groups instead of one long row of tabs */
+.adm{display:grid;grid-template-columns:210px minmax(0,1fr);gap:22px;align-items:start}
+.tabs.side{flex-direction:column;gap:1px;border:0;margin:0;overflow:visible;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}
+.tabs.side .tg{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 12px 4px;opacity:.8}
+.tabs.side .tg:first-child{padding-top:2px}
+.tabs.side button{text-align:left;border:0;border-left:3px solid transparent;border-radius:0 10px 10px 0;padding:8px 12px;font-size:14.5px;display:flex;align-items:center;gap:6px}
+.tabs.side button:hover{background:var(--card2)}
+.tabs.side button.on{border-left-color:var(--accent);background:var(--card);color:var(--fg)}
+.tabs.side button i{margin-left:auto}
+@media (max-width:900px){
+  .adm{grid-template-columns:1fr;gap:10px}
+  .tabs.side{flex-direction:row;position:static;max-height:none;overflow-x:auto;border-bottom:1px solid var(--line);padding-bottom:2px}
+  .tabs.side .tg{display:none}
+  .tabs.side button{border-left:0;border-bottom:3px solid transparent;border-radius:0;flex:none}
+  .tabs.side button.on{border-bottom-color:var(--accent);background:none}
+}

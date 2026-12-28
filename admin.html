@@ -9,9 +9,9 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=20261222d">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
-<link rel="stylesheet" href="assets/admin.css?v=20261227h">
+<link rel="stylesheet" href="assets/admin.css?v=20261228a">
 <style>
-main{max-width:1200px;margin:0 auto;padding:28px 20px 70px}
+main{max-width:1440px;margin:0 auto;padding:28px 20px 70px}
 h1{font-size:30px;margin:0 0 4px}
 .sub{color:var(--muted);margin:0 0 22px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
@@ -102,11 +102,16 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div><h1>MYKARR admin</h1><div class="muted" style="font-size:14px">Same data as the app's admin panel · signed in as <span id="me"></span></div></div>
       <div style="display:flex;gap:8px"><button class="btn2" id="reloadAll">↻ Refresh</button><button class="btn2" data-signout>Sign out</button></div>
     </div>
-    <nav class="tabs" id="tabs">
-      <button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button><button data-tab="posts">📣 Posts</button><button data-tab="news">📣 News</button><button data-tab="game">🎮 Game</button><button data-tab="people">👥 People</button>
-      <button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button>
-      <button data-tab="chains">🔗 Chains</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button><button data-tab="testers">🧪 Testers</button><button data-tab="emails">✉ Emails</button><button data-tab="roles">🏷 Roles</button><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
+    <div class="adm">
+    <nav class="tabs side" id="tabs">
+      <div class="tg">Overview</div><button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button>
+      <div class="tg">Map</div><button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button><button data-tab="chains">🔗 Chains &amp; roads</button>
+      <div class="tg">People</div><button data-tab="people">👥 People</button><button data-tab="roles">🏷 Roles</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button>
+      <div class="tg">Messages</div><button data-tab="news">📲 Banners &amp; pushes</button><button data-tab="emails">✉ Emails</button><button data-tab="testers">🧪 Testers</button><button data-tab="posts">📸 Posts</button>
+      <div class="tg">Game</div><button data-tab="game">🎮 Game</button>
+      <div class="tg">System</div><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
     </nav>
+    <div class="admBody">
     <section class="tab" id="tab-stats"></section>
     <section class="tab" id="tab-cardata"></section>
     <section class="tab" id="tab-posts"></section>
@@ -190,6 +195,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       Wait a few minutes after saving in Play Console before sending the email.</p>
     <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">The invite email (LV / EN / RU)</summary><div id="mailPreview"></div></details>
     </section>
+    </div></div>
   </div>
 </main>
 <div class="modal" id="sendModal"><div class="card">
@@ -735,6 +741,6 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
-<script src="assets/admin.js?v=20261228b"></script>
+<script src="assets/admin.js?v=20261228c"></script>
 </body>
 </html>
