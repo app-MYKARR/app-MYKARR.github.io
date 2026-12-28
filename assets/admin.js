@@ -140,7 +140,7 @@
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
   $('reloadAll').addEventListener('click', () => {
-    names = null; loaded.clear(); overview();
+    names = null; loaded.clear(); pState.rows = null; overview();
     if (current === 'testers') ADM.reloadTesters(); else openTab(current);
   });
 
@@ -930,12 +930,12 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         for (const u of users) {
           if (!(await act(() => rpc('admin_exclude_points', { p_user: u, p_kinds: [...kinds], p_from: from.toISOString(), p_to: to.toISOString(), p_reason: why })))) return;
         }
-        toast('Not counted any more'); closeModal(); loaders.game();
+        toast('Not counted any more'); closeModal(); done ? done() : loaders.game();
       };
     });
   }
 
-  function giveBonus(userId, name) {
+  function giveBonus(userId, name, done) {
     let pts = 25;
     openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">🎁 Points for ${esc(name)}</h2>
       <label>How many</label><div class="chips" id="gbPts">${[-50, -10, 10, 25, 50, 100].map((n) => `<button data-n="${n}">${n > 0 ? '+' : ''}${n}</button>`).join('')}</div>
@@ -952,7 +952,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         const why = q('#gbWhy').value.trim(), m = q('#gbMsg');
         if (!pts || Math.abs(pts) > 1000) { m.className = 'msg err'; m.textContent = 'Between −1000 and 1000, not 0.'; return; }
         if (!why) { m.className = 'msg err'; m.textContent = 'Write why.'; return; }
-        if (await act(() => rpc('admin_give_points', { p_user: userId, p_points: pts, p_reason: why }), (pts > 0 ? '+' : '') + pts + ' points given')) { closeModal(); loaders.game(); }
+        if (await act(() => rpc('admin_give_points', { p_user: userId, p_points: pts, p_reason: why }), (pts > 0 ? '+' : '') + pts + ' points given')) { closeModal(); done ? done() : loaders.game(); }
       };
     });
   }
@@ -1344,55 +1344,197 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     });
   }
 
-  // ================================================================== PEOPLE
-  let peopleQuery = '';
+  // ================================================================== PEOPLE (supabase/admin_people.sql; falls back to admin_find_users)
   const roleLabel = (u) => u.role === 'admin' ? 'Admin' : u.role === 'team' ? 'MYKARR team' : u.role === 'trusted' ? (u.given ? 'Trusted scout' : 'Trusted scout (earned)') : 'Member';
-  loaders.people = async function () {
-    const el = $('tab-people');
-    el.innerHTML = `<div class="row"><input type="search" class="grow" id="pq" placeholder="Search email or nickname (3+ letters) · empty = everyone" value="${esc(peopleQuery)}"
-      style="font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px"><button class="btn1" id="pqGo">Search</button></div><div id="pList"></div>`;
-    const go = () => { const v = $('pq').value.trim(); if (v && v.length < 3) { toast('Type at least 3 letters'); return; } peopleQuery = v; loaders.people(); };
-    $('pqGo').onclick = go; $('pq').onkeydown = (e) => { if (e.key === 'Enter') go(); };
-    const list = $('pList'); loading(list);
-    let users;
-    try { users = await rpc('admin_find_users', { p_query: peopleQuery }); } catch (e) { failed(list, e); return; }
-    if (!users.length) { list.innerHTML = '<div class="none">Nobody found.</div>'; return; }
-    const group = (u) => u.blocked ? 'blocked' : ['admin', 'team', 'trusted'].includes(u.role) ? u.role : 'member';
-    const titles = { admin: 'Admins', team: 'MYKARR team', trusted: 'Trusted scouts', member: 'Members', blocked: 'Blocked' };
-    let html = '<div class="list">';
-    for (const g of Object.keys(titles)) {
-      const inG = users.filter((u) => group(u) === g); if (!inG.length) continue;
-      html += `<div class="grp">${titles[g]} (${inG.length})</div>`;
-      html += inG.map((u) => `<div class="item click" data-u="${u.user_id}">
-        <div style="font-size:20px">${{ admin: '🛡️', team: '⭐', trusted: '✅', member: '👤', blocked: '⛔' }[g]}</div>
-        <div class="main"><div class="t">${esc(u.nickname ? u.nickname + ' · ' + u.email : u.email)}</div>
-        <div class="s">${u.blocked ? '⛔ Blocked · ' : ''}${roleLabel(u)} · ${u.reports} price reports, ${u.backed} backed${u.contradicted ? ' · <span style="color:var(--red)">⚠ ' + u.contradicted + ' contradicted</span>' : ''}</div>
-        <div class="s">Joined ${day(u.created_at)} · last seen ${when(u.last_sign_in_at)}</div></div><div class="s">›</div></div>`).join('');
+  const P_LVL = ['🌱', '🧭', '🥾', '🗺️', '🚩', '👑'];
+  const P_LVL_NAME = ['Rookie', 'Scout', 'Pathfinder', 'Navigator', 'Road captain', 'Legend'];
+  const ago = (d) => {
+    if (!d) return 'never';
+    const m = (Date.now() - new Date(d)) / 6e4;
+    if (m < 2) return 'just now'; if (m < 60) return Math.round(m) + ' min ago';
+    if (m < 1440) return Math.round(m / 60) + ' h ago'; const dd = Math.round(m / 1440);
+    return dd === 1 ? 'yesterday' : dd < 60 ? dd + ' days ago' : day(d);
+  };
+  const daysSince = (d) => d ? (Date.now() - new Date(d)) / 864e5 : Infinity;
+  const P_FILTERS = [
+    ['all', 'Everyone', () => true],
+    ['active', '🟢 Active 7 d', (u) => daysSince(u.last_active) <= 7],
+    ['new', '🆕 New 14 d', (u) => daysSince(u.created_at) <= 14],
+    ['sleeping', '💤 Sleeping 30+ d', (u) => daysSince(u.last_active) > 30],
+    ['testers', '🧪 Testers', (u) => !!u.tester],
+    ['push', '🔔 Push on', (u) => u.push_on],
+    ['oldapp', '📱 Old app', (u, latest) => u.build != null && latest && u.build < latest],
+    ['trusted', '✅ Trusted', (u) => u.role === 'trusted'],
+    ['team', '⭐ Team', (u) => u.role === 'team' || u.role === 'admin'],
+    ['flagged', '⚠ Fair play', (u) => u.flagged || u.contradicted > 0 || u.excluded],
+    ['notes', '📝 With a note', (u) => !!u.note],
+    ['blocked', '⛔ Blocked', (u) => u.blocked],
+  ];
+  const P_SORTS = [['active', 'Last active'], ['joined', 'Newest'], ['points', 'Points'], ['reports', 'Price reports'], ['days', 'Active days (30 d)']];
+  const pState = { filter: 'all', sort: 'active', q: '', show: 100, rows: null };
+  try { Object.assign(pState, JSON.parse(localStorage.getItem('mk_people') || '{}'), { rows: null, show: 100 }); } catch (_) {}
+  const pSave = () => { try { localStorage.setItem('mk_people', JSON.stringify({ filter: pState.filter, sort: pState.sort })); } catch (_) {} };
+  const pIcon = (u) => u.blocked ? '⛔' : u.role === 'admin' ? '🛡️' : u.role === 'team' ? '⭐' : u.role === 'trusted' ? '✅' : '👤';
+
+  async function peopleRows(force) {
+    if (pState.rows && !force) return pState.rows;
+    try { pState.rows = await rpc('admin_people'); pState.rich = true; }
+    catch (e) {
+      // admin_people.sql not run yet: the old list, so the tab still works
+      const old = await rpc('admin_find_users', { p_query: '' });
+      pState.rows = old.map((u) => ({ ...u, last_active: u.last_sign_in_at, days30: 0, points: null }));
+      pState.rich = false;
     }
-    list.innerHTML = html + '</div>';
-    list.querySelectorAll('[data-u]').forEach((it) => it.onclick = () => openUser(it.dataset.u));
+    return pState.rows;
+  }
+
+  loaders.people = async function (force) {
+    const el = $('tab-people'); loading(el);
+    let rows; try { rows = await peopleRows(force !== false && force !== undefined ? true : !pState.rows); } catch (e) { failed(el, e); return; }
+    const latest = Math.max(0, ...rows.map((u) => u.build || 0)) || null;
+    const n = (f) => rows.filter((u) => P_FILTERS.find((x) => x[0] === f)[2](u, latest)).length;
+    const tiles = [['all', 'Accounts', rows.length], ['active', 'Active 7 days', n('active')], ['new', 'New 14 days', n('new')],
+      ['push', 'Push on', n('push')], ['testers', 'From the tester list', n('testers')], ['sleeping', 'Sleeping 30+ days', n('sleeping')]];
+    el.innerHTML = `${pState.rich ? '' : '<div class="card" style="border-color:var(--orange)">⚠ Run <b>supabase/admin_people.sql</b> in Supabase → SQL Editor to see activity, points, cars, phones and testers here.</div>'}
+      <div class="tiles" id="pTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
+        ${tiles.map(([f, t, v]) => `<button class="card" data-f="${f}" style="text-align:left;cursor:pointer;margin:0;padding:12px 14px;${pState.filter === f ? 'border-color:var(--accent)' : ''}">
+          <div style="font-size:26px;font-weight:800">${v}</div><div class="muted" style="font-size:13px">${t}</div></button>`).join('')}</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input type="search" class="grow" id="pq" placeholder="Search name, email or note…" value="${esc(pState.q)}"
+          style="font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;min-width:220px">
+        <select id="pSort" style="font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px">
+          ${P_SORTS.map(([k, t]) => `<option value="${k}" ${pState.sort === k ? 'selected' : ''}>Sort: ${t}</option>`).join('')}</select>
+        <button class="btn2" id="pRe">↻</button></div>
+      <div class="chips" id="pF" style="margin:10px 0">${P_FILTERS.map(([k, t]) => `<button data-f="${k}" class="${pState.filter === k ? 'on' : ''}">${t} <span class="muted">${n(k)}</span></button>`).join('')}</div>
+      <div id="pList"></div>`;
+    const draw = () => {
+      const f = P_FILTERS.find((x) => x[0] === pState.filter) || P_FILTERS[0];
+      const q = pState.q.toLowerCase();
+      let list = rows.filter((u) => f[2](u, latest) && (!q || [u.email, u.nickname, u.note].some((s) => s && s.toLowerCase().includes(q))));
+      const by = { active: (u) => -new Date(u.last_active || 0), joined: (u) => -new Date(u.created_at), points: (u) => -(u.points || 0), reports: (u) => -(u.reports || 0), days: (u) => -(u.days30 || 0) }[pState.sort];
+      list.sort((a, b) => by(a) - by(b));
+      const box = $('pList');
+      if (!list.length) { box.innerHTML = '<div class="none">Nobody here.</div>'; return; }
+      box.innerHTML = '<div class="list">' + list.slice(0, pState.show).map((u) => {
+        const c = [];
+        if (u.cars_own || u.cars_member) c.push(`🚗 ${u.cars_own + u.cars_member}${u.cars_member || u.cars_shared_out ? ' · 👥' : ''}`);
+        else if (pState.rich) c.push('<span style="color:var(--orange)">🚗 no car</span>');
+        if (pState.rich) c.push(u.phones ? `📱 ${esc(u.version || '?')}${latest && u.build && u.build < latest ? ' <span style="color:var(--orange)">old</span>' : ''}` : '📱 no phone yet');
+        if (u.phones) c.push(u.push_on ? '🔔' : '🔕');
+        if (u.lang) c.push(u.lang.toUpperCase());
+        if (u.tester) c.push(u.tester.unsubscribed ? '🧪 tester · unsubscribed' : u.tester.platform === 'ios' ? '🍎 iPhone list' : u.tester.in_play ? '🧪 tester' : '🧪 signed up');
+        if (u.referred) c.push('🎁 invited');
+        if (u.reports) c.push(`💶 ${u.reports}${u.backed ? ' (' + u.backed + ' backed)' : ''}`);
+        if (u.contradicted) c.push(`<span style="color:var(--red)">⚠ ${u.contradicted} contradicted</span>`);
+        if (u.flagged) c.push('<span style="color:var(--orange)">⚠ fair play</span>');
+        if (u.excluded) c.push('🚫 points paused');
+        const lv = u.points == null ? '' : `<div style="text-align:right;white-space:nowrap"><div style="font-weight:800">${P_LVL[u.level || 0]} ${u.points}</div><div class="muted" style="font-size:12px">${P_LVL_NAME[u.level || 0]}</div></div>`;
+        return `<div class="item click" data-u="${u.user_id}"><div style="font-size:20px">${pIcon(u)}</div>
+          <div class="main"><div class="t">${esc(u.nickname || u.email)}${u.nickname ? ' <span class="muted" style="font-weight:400">· ' + esc(u.email) + '</span>' : ''}${u.blocked ? ' <span class="chip r">Blocked</span>' : u.role !== 'member' ? ' <span class="chip t">' + roleLabel(u) + '</span>' : ''}</div>
+          <div class="s">${c.join(' · ')}</div>
+          <div class="s">Active ${ago(u.last_active)}${pState.rich ? ' · ' + (u.days30 || 0) + ' days of last 30' : ''} · joined ${day(u.created_at)}</div>
+          ${u.note ? `<div class="s" style="color:var(--accent-ink)">📝 ${esc(u.note.length > 90 ? u.note.slice(0, 90) + '…' : u.note)}</div>` : ''}</div>${lv}</div>`;
+      }).join('') + '</div>' + (list.length > pState.show ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn2" id="pMore">Show more (${list.length - pState.show})</button></div>` : '');
+      box.querySelectorAll('[data-u]').forEach((it) => it.onclick = () => openUser(it.dataset.u));
+      if ($('pMore')) $('pMore').onclick = () => { pState.show += 100; draw(); };
+    };
+    const setF = (f) => { pState.filter = f; pState.show = 100; pSave(); loaders.people(false); };
+    $('pTiles').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); };
+    $('pF').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) setF(b.dataset.f); };
+    $('pSort').onchange = () => { pState.sort = $('pSort').value; pSave(); draw(); };
+    $('pq').oninput = () => { pState.q = $('pq').value.trim(); pState.show = 100; clearTimeout(draw._t); draw._t = setTimeout(draw, 150); };
+    $('pRe').onclick = () => loaders.people(true);
+    draw();
   };
 
   // ---- one account, in a side panel (opened from People, Prices, Ratings)
   const drawer = $('drawer'), drawerBg = $('drawerBg');
-  function closeDrawer() { drawer.classList.remove('on'); drawerBg.classList.remove('on'); }
+  function closeDrawer() { drawer.classList.remove('on'); drawerBg.classList.remove('on'); if (drawerDirty && $('tab-people').classList.contains('on')) loaders.people(true); drawerDirty = false; }
   drawerBg.onclick = closeDrawer;
-  let drawerUser = null, drawerDirty = false;
-  async function openUser(id) {
-    drawerUser = id; drawerDirty = false;
+  let drawerUser = null, drawerDirty = false, drawerTab = 'overview';
+  const TL = {
+    app: '📱 Used the app', fuel: '⛽ Added a fill-up', service: '🔧 Added a service', reminder: '⏰ Added a reminder', mileage: '📏 Added mileage',
+    modification: '🛠 Added a mod', ticket: '🧾 Added a ticket', price: '💶 Reported a price', confirm: '👍 Confirmed a price', rating: '⭐ Rated',
+    scan: '📸 Scanned a receipt', scan_failed: '📸 Scan failed', suggest_pending: '📍 Suggested (waiting)', suggest_approved: '📍 Suggestion approved',
+    suggest_rejected: '📍 Suggestion rejected', bonus: '🎁 Bonus points', push_open: '🔔 Opened a push',
+  };
+  async function openUser(id, tab) {
+    if (drawerUser !== id) drawerTab = 'overview';
+    if (tab) drawerTab = tab;
+    drawerUser = id;
     drawer.classList.add('on'); drawerBg.classList.add('on');
-    drawer.innerHTML = '<div class="loading">Loading…</div>';
-    let d;
-    try { await loadNames(); d = await rpc('admin_user_detail', { p_user: id }); } catch (e) { failed(drawer, e); return; }
+    if (!drawer.querySelector('h2')) drawer.innerHTML = '<div class="loading">Loading…</div>';
+    let d, P = null;
+    try {
+      await loadNames();
+      [d, P] = await Promise.all([rpc('admin_user_detail', { p_user: id }), rpc('admin_person', { p_user: id }).catch(() => null)]);
+    } catch (e) { failed(drawer, e); return; }
     if (drawerUser !== id) return;
+    const row = (pState.rows || []).find((u) => u.user_id === id) || {};
     const name = d.nickname || d.email || '?';
     const role = d.role || 'member', given = !!d.given, current = given ? role : 'member';
     const used = d.scans_used || 0, extra = d.scans_extra || 0;
+    const G = P && P.game, lv = G ? G.level.level : (row.level || 0);
+    const reload = () => { drawerDirty = true; openUser(id); };
+    const TABS = [['overview', 'Overview'], ['game', '🎮 Game'], ['map', '🗺 Map help'], ['cars', '🚗 Cars'], ['phone', '📱 Phone'], ['emails', '✉ Emails'], ['account', '🛡 Account']];
+    const pushOk = P && P.phones.some((x) => x.push);
     const opt = (v, t, s) => `<label class="radio ${current === v ? 'on' : ''}"><input type="radio" name="role" value="${v}" ${current === v ? 'checked' : ''}><div><b>${t}</b><small>${s}</small></div></label>`;
-    drawer.innerHTML = `<div class="row" style="justify-content:space-between;margin:0"><h2>${esc(name)}</h2><button class="btn2 btnsm" id="dClose">✕ Close</button></div>
-      <div class="muted">${esc(d.email || '')}</div>
-      <div class="muted" style="font-size:14px">Joined ${day(d.created_at)} · last seen ${when(d.last_sign_in_at)}</div>
-      <h3>Role</h3>
+    const sec = {};
+    // --- Overview
+    const tl = P ? P.timeline : [];
+    let lastDay = '';
+    sec.overview = !P ? '<p class="muted">Run supabase/admin_people.sql to see the timeline, notes and more.</p>' : `
+      <h3>📝 Note <span class="muted" style="font-weight:400;font-size:13px">only admins see it</span></h3>
+      <textarea id="dNote" rows="3" style="width:100%;font:inherit;color:var(--fg);background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:10px" placeholder="e.g. Tests on a Pixel 8, found the scan bug">${esc(P.note ? P.note.text : '')}</textarea>
+      <div class="row" style="margin:6px 0 0"><button class="btn2 btnsm" id="dNoteSave">Save note</button><span class="muted" style="font-size:13px">${P.note ? 'saved ' + when(P.note.updated_at) : ''}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px">
+        ${[[row.days30 ?? '—', 'active days / 30'], [G ? G.total : '—', 'points'], [d.reports ? d.reports.length : 0, 'price reports'], [P.cars.length, 'cars']].map(([v, t]) => `<div class="card" style="margin:0;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800">${v}</div><div class="muted" style="font-size:12px">${t}</div></div>`).join('')}</div>
+      ${P.referred_by ? `<p class="muted" style="font-size:14px">🎁 Invited by <b>${esc(P.referred_by.name || '?')}</b> · ${day(P.referred_by.at)}</p>` : ''}
+      ${P.referred ? `<p class="muted" style="font-size:14px">📣 Brought ${P.referred} ${P.referred === 1 ? 'person' : 'people'} with their invite code</p>` : ''}
+      <h3>Latest activity</h3>${tl.length ? '<div class="list">' + tl.map((t) => {
+        const k = dayKey(t.at); let head = '';
+        if (k !== lastDay) { lastDay = k; head = `<div class="grp">${when(t.at).replace(/ \d\d:\d\d$/, '')}</div>`; }
+        let what = '';
+        if (t.what === 'price' || t.what === 'confirm') what = (names.station ? names.station(t.ref) : t.ref) + ' · ' + esc(t.detail || '');
+        else if (t.what === 'rating' && t.ref) { const [k2, ...r] = t.ref.split(':'); what = esc(names.title(names.get(k2, r.join(':')), k2) || t.ref) + ' ' + esc(t.detail || ''); }
+        else if (t.detail) what = esc(t.detail);
+        return head + `<div class="item"><div class="main"><div class="t" style="font-weight:600">${TL[t.what] || esc(t.what)}</div>${what ? `<div class="s">${what}</div>` : ''}</div><div class="s">${hm(t.at)}</div></div>`;
+      }).join('') + '</div>' : '<div class="muted">Nothing in the last 120 days.</div>'}`;
+    // --- Game
+    sec.game = !G ? '<p class="muted">Run supabase/admin_people.sql.</p>' : `
+      <div class="card" style="margin:10px 0;display:flex;gap:14px;align-items:center"><div style="font-size:40px">${P_LVL[lv]}</div>
+        <div><div style="font-size:22px;font-weight:800">${G.total} points</div><div class="muted">${P_LVL_NAME[lv]}${G.level.next ? ' · ' + (G.level.next - G.total) + ' to ' + P_LVL_NAME[Math.min(lv + 1, 5)] : ''} · week ${G.week} · month ${G.month}</div></div></div>
+      <div class="row" style="gap:8px"><button class="btn1" id="dGive">🎁 Give points</button><button class="btn2" id="dExcl">🚫 Don't count…</button></div>
+      <h3>Last 30 days</h3>${Object.keys(G.kinds30).length ? `<table class="mini"><tbody>${Object.entries(G.kinds30).map(([k, v]) => `<tr><td>${esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))}</td><td class="r">${v.n}×</td><td class="r"><b>+${v.points}</b></td></tr>`).join('')}</tbody></table>` : '<div class="muted">No points in 30 days.</div>'}
+      <h3>Bonus points</h3>${G.bonuses.length ? '<div class="list">' + G.bonuses.map((b) => `<div class="item"><div class="main"><div class="t">${b.points > 0 ? '+' : ''}${b.points} · ${esc(b.reason || '')}</div><div class="s">${when(b.created_at)}</div></div><button class="btn2 btnsm" data-bdel="${b.id}">Undo</button></div>`).join('') + '</div>' : '<div class="muted">None</div>'}
+      <h3>Not counted</h3>${G.exclusions.length ? '<div class="list">' + G.exclusions.map((x) => `<div class="item"><div class="main"><div class="t">${esc(x.kinds.join(', '))}</div><div class="s">${day(x.from_at)} – ${day(x.to_at)} · ${esc(x.reason || '')}</div></div><button class="btn2 btnsm" data-xdel="${x.id}">Count again</button></div>`).join('') + '</div>' : '<div class="muted">None</div>'}`;
+    // --- Map help (as before)
+    sec.map = `<h3>Price reports (last 30)</h3><div id="dReports"></div><h3>Ratings (last 30)</h3><div id="dRatings"></div><h3>Place suggestions (last 10)</h3><div id="dSugg"></div>`;
+    // --- Cars
+    sec.cars = !P ? '<p class="muted">Run supabase/admin_people.sql.</p>' : (P.cars.length ? '<div class="list">' + P.cars.map((c) => `<div class="item"><div style="font-size:20px">🚗</div><div class="main"><div class="t">${esc(c.name || 'Car')} ${c.plate ? '<span class="chip n">' + esc(c.plate) + '</span>' : ''}</div>
+        <div class="s">${c.role === 'owner' ? 'Owner' : 'Shared with them'}${c.members > 1 ? ' · 👥 ' + c.members + ' people' : ''} · ${c.items} records${c.members > 1 ? ' (' + c.theirs + ' by them)' : ''}</div></div></div>`).join('') + '</div>' : '<div class="none">No car yet.</div>');
+    // --- Phone
+    const KN = typeof KIND_NAME === 'object' ? KIND_NAME : {};
+    sec.phone = !P ? '<p class="muted">Run supabase/admin_people.sql.</p>' : `
+      ${P.phones.length ? '<div class="list">' + P.phones.map((x) => {
+        const off = Object.entries(x.kinds || {}).filter(([, v]) => v === false).map(([k]) => KN[k] || k);
+        return `<div class="item"><div style="font-size:20px">${x.platform === 'ios' ? '🍎' : '🤖'}</div><div class="main"><div class="t">${esc(x.version || '?')} · ${esc((x.lang || '').toUpperCase())} · ${x.push ? '🔔 push on' : '🔕 no push'}</div>
+          <div class="s">Last opened ${ago(x.updated_at)} · first ${day(x.created_at)}${x.home_station ? ' · 🏠 ' + names.station(x.home_station) : ''}${x.favourites ? ' · ♥ ' + x.favourites : ''}</div>
+          ${off.length ? `<div class="s">Switched off: ${off.map(esc).join(', ')}</div>` : ''}</div></div>`;
+      }).join('') + '</div>' : '<div class="none">No phone has opened the new app with this account yet (phones show up from version 1.1.2).</div>'}
+      <div class="row" style="margin-top:10px"><button class="btn1" id="dPush" ${pushOk ? '' : 'disabled title="No phone with push on"'}>📲 Send them a push</button></div>
+      <h3>Pushes they got (last 15)</h3>${P.pushes.length ? '<div class="list">' + P.pushes.map((x) => `<div class="item"><div class="main"><div class="t">${esc(x.title || x.kind)}</div><div class="s">${esc(KN[x.kind] || x.kind)} · ${x.sent_at ? when(x.sent_at) : 'waiting'}${x.automatic ? ' · 🤖 automatic' : ''}</div></div>${x.opened ? '<span class="chip g">Opened</span>' : ''}</div>`).join('') + '</div>' : '<div class="muted">None</div>'}`;
+    // --- Emails
+    const T = P && P.tester;
+    sec.emails = !P ? '<p class="muted">Run supabase/admin_people.sql.</p>' : !T ? '<div class="none">Not on the tester list (made an account without signing up on the website).</div>' : `
+      <div class="list">${[
+        ['Signed up', day(T.signed_up) + ' · ' + (T.platform === 'ios' ? '🍎 iPhone' : '🤖 Android') + (T.source ? ' · via ' + esc(T.source) : '')],
+        ['Added in Play', T.in_play ? day(T.in_play) : '—'], ['Invited', T.invited ? when(T.invited) : '—'],
+        ['Reminders', T.reminders ? T.reminders + ' · last ' + when(T.reminded) : '—'], ['Welcome back', T.welcomed ? when(T.welcomed) : '—'],
+        ['Newsletter', T.newsletter ? '✅ yes' : 'no'], ['Unsubscribed', T.unsubscribed ? '⛔ ' + when(T.unsubscribed) : 'no']]
+        .map(([k, v]) => `<div class="item"><div class="main"><div class="s">${k}</div></div><div>${v}</div></div>`).join('')}</div>
+      <h3>Campaigns</h3>${T.campaigns.length ? '<div class="list">' + T.campaigns.map((c) => `<div class="item"><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${when(c.sent_at)}</div></div>${c.ok ? '<span class="chip g">Sent</span>' : '<span class="chip r">Failed</span>'}</div>`).join('') + '</div>' : '<div class="muted">None yet</div>'}`;
+    // --- Account (as before)
+    sec.account = `<h3>Role</h3>
       ${role === 'admin' ? '<p class="muted">Admin accounts can only be changed in Supabase.</p>' :
         opt('member', role === 'trusted' && !given ? 'Trusted scout (earned)' : 'Member', 'No role given. Trust can still be earned (15 days, 5 backed reports on 3 days).') +
         opt('trusted', 'Trusted scout', 'Their price reports count as confirmed at once.') +
@@ -1403,27 +1545,70 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       <h3>Scans this month</h3>
       <div class="sw" style="border-color:var(--line)"><div><b>${used} of ${30 + extra} used</b><div class="muted" style="font-size:14px">${extra ? '+' + extra + ' extra this month' : 'No extra scans'}</div></div>
         <div class="row" style="margin:0"><button class="btn2" id="dScMinus" ${extra ? '' : 'disabled'}>−10</button><button class="btn1" id="dScPlus">+10</button></div></div>
-      <h3>Price reports (last 30)</h3><div id="dReports"></div>
-      <h3>Ratings (last 30)</h3><div id="dRatings"></div>
-      <h3>Place suggestions (last 10)</h3><div id="dSugg"></div>`;
-    const reload = () => { drawerDirty = true; openUser(id); };
+      <h3>Their data (GDPR)</h3><p class="muted" style="font-size:14px">If they ask what MYKARR keeps about them: download it and send them the file. Deleting an account stays in Supabase → Authentication.</p>
+      <button class="btn2" id="dExport" ${P ? '' : 'disabled'}>⬇ Download their data</button>`;
+
+    drawer.innerHTML = `<div class="row" style="justify-content:space-between;margin:0;align-items:flex-start"><div><h2>${pIcon(row.role ? row : { role, blocked: d.blocked })} ${esc(name)}</h2>
+        <div class="muted">${esc(d.email || '')} <button class="btn2 btnsm" id="dCopy" title="Copy email">📋</button></div></div><button class="btn2 btnsm" id="dClose">✕ Close</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">
+        <span class="chip t">${roleLabel({ role, given })}</span>${d.blocked ? '<span class="chip r">Blocked</span>' : ''}
+        ${G ? `<span class="chip n">${P_LVL[lv]} ${P_LVL_NAME[lv]} · ${G.total}</span>` : ''}
+        <span class="chip n">Joined ${day(d.created_at)}</span><span class="chip n">Active ${ago(row.last_active || d.last_sign_in_at)}</span></div>
+      <div class="seg" id="dTabs" style="flex-wrap:wrap;margin:6px 0 4px">${TABS.map(([k, t]) => `<button data-t="${k}" class="${drawerTab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div id="dBody">${sec[drawerTab] || sec.overview}</div>`;
+
     $('dClose').onclick = closeDrawer;
+    $('dCopy').onclick = () => { navigator.clipboard.writeText(d.email || '').then(() => toast('Email copied')); };
+    $('dTabs').onclick = (e) => { const b = e.target.closest('button'); if (b) { drawerTab = b.dataset.t; openUser(id); } };
+    const on = (sel, fn) => { const x = drawer.querySelector(sel); if (x) x.onclick = fn; };
+    on('#dNoteSave', async () => { if (await act(() => rpc('admin_save_note', { p_user: id, p_note: $('dNote').value }), 'Note saved')) reload(); });
+    on('#dGive', () => giveBonus(id, name, reload));
+    on('#dExcl', () => excludeDialog({ users: [[id, name]], kinds: ['price', 'pioneer', 'confirm', 'thanked'], why: '' }, reload));
+    drawer.querySelectorAll('[data-bdel]').forEach((b) => b.onclick = async () => { if (confirm('Take these bonus points back?') && await act(() => rpc('admin_delete_bonus', { p_id: +b.dataset.bdel }), 'Undone')) reload(); });
+    drawer.querySelectorAll('[data-xdel]').forEach((b) => b.onclick = async () => { if (confirm('Count these points again?') && await act(() => rpc('admin_delete_exclusion', { p_id: +b.dataset.xdel }), 'Counted again')) reload(); });
+    on('#dPush', () => pushPerson(id, name, P.phones[0] && P.phones[0].lang));
     drawer.querySelectorAll('input[name=role]').forEach((r) => r.onchange = async () => {
       if (await act(() => rpc('admin_set_role', { p_user: id, p_role: r.value === 'member' ? null : r.value }), 'Saved')) reload();
     });
-    if ($('dBlock')) $('dBlock').onclick = async () => {
+    on('#dBlock', async () => {
       if (d.blocked) { if (await act(() => rpc('admin_unblock_user', { p_user: id }), 'Unblocked; their hidden reports and ratings are back')) reload(); return; }
       const reason = await askReason('Block ' + name + ' from the map?', 'Block');
       if (reason == null) return;
       const r = await act(() => rpc('admin_block_user', { p_user: id, p_reason: reason.trim() || null }));
       if (r) { toast('Blocked · hid ' + (r.reports || 0) + ' price reports and ' + (r.ratings || 0) + ' ratings'); reload(); }
-    };
-    $('dScPlus').onclick = async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: 10 }), '+10 scans this month')) reload(); };
-    $('dScMinus').onclick = async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: -10 }), '−10 scans')) reload(); };
-    reportList($('dReports'), (d.reports || []).map((r) => ({ ...r, user_id: id })), reload, false);
-    ratingList($('dRatings'), (d.ratings || []).map((r) => ({ ...r, user_id: id })), reload, false);
-    const sg = d.suggestions || [];
-    $('dSugg').innerHTML = sg.length ? '<div class="list">' + sg.map((s) => `<div class="item"><div class="main"><div class="t">${esc(KIND[s.kind] || s.kind)} · ${esc(s.name || '')}</div><div class="s">${esc(s.what)} · ${esc(s.status)} · ${day(s.created_at)}</div></div></div>`).join('') + '</div>' : '<div class="muted">None</div>';
+    });
+    on('#dScPlus', async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: 10 }), '+10 scans this month')) reload(); });
+    on('#dScMinus', async () => { if (await act(() => rpc('admin_give_scans', { p_user: id, p_extra: -10 }), '−10 scans')) reload(); });
+    on('#dExport', async () => {
+      const data = await act(() => rpc('admin_person_export', { p_user: id })); if (!data) return;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'mykarr-data-' + (d.email || id).replace(/[^a-z0-9]+/gi, '-') + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      rpc('admin_person_exported', { p_user: id }).catch(() => {});
+      toast('Downloaded. Send it to them by email; don\'t put it anywhere public.');
+    });
+    if (drawerTab === 'map') {
+      reportList($('dReports'), (d.reports || []).map((r) => ({ ...r, user_id: id })), reload, false);
+      ratingList($('dRatings'), (d.ratings || []).map((r) => ({ ...r, user_id: id })), reload, false);
+      const sg = d.suggestions || [];
+      $('dSugg').innerHTML = sg.length ? '<div class="list">' + sg.map((s) => `<div class="item"><div class="main"><div class="t">${esc(KIND[s.kind] || s.kind)} · ${esc(s.name || '')}</div><div class="s">${esc(s.what)} · ${esc(s.status)} · ${day(s.created_at)}</div></div></div>`).join('') + '</div>' : '<div class="muted">None</div>';
+    }
+  }
+
+  function pushPerson(id, name, lang) {
+    openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">📲 Push to ${esc(name)}</h2>
+      <p class="muted" style="font-size:14px;margin:0">Goes to all their phones within a minute${lang ? ' · their app is in ' + esc(lang.toUpperCase()) : ''}. It counts as News, so it only arrives if their News switch is on.</p>
+      <label for="ppT">Title</label><input type="text" id="ppT" maxlength="80" placeholder="e.g. Paldies par testēšanu! 🙌">
+      <label for="ppB">Text</label><textarea id="ppB" rows="3" maxlength="240" style="width:100%;font:inherit"></textarea>
+      <label for="ppO">Tap opens</label><select id="ppO"><option value="home">Home</option><option value="map">Map</option><option value="garage">Garage</option><option value="profile">Profile</option></select>
+      <div class="row" style="margin-top:14px"><button class="btn1" id="ppGo">Send</button><button class="btn2" data-close>Cancel</button></div></div>`, (c) => {
+      c.querySelector('#ppGo').onclick = async () => {
+        const t = c.querySelector('#ppT').value.trim(), b = c.querySelector('#ppB').value.trim();
+        if (!t) { toast('Write a title'); return; }
+        const all = { lv: t, en: t, ru: t }, body = { lv: b, en: b, ru: b };
+        if (await act(() => rpc('admin_push_person', { p_user: id, p_title: all, p_body: body, p_open: c.querySelector('#ppO').value }), '📲 Push queued')) { closeModal(); openUser(id, 'phone'); }
+      };
+    });
   }
 
   // ================================================================== PRICES
