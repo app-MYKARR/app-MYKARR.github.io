@@ -1875,7 +1875,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       const bad = stale || c.last_ok === false;
       const probs = Array.isArray(c.last_problems) ? c.last_problems : [];
       return `<div class="cardx ${bad ? '' : ''}" style="${bad ? 'border-color:var(--red)' : ''}">
-        <b style="font-size:18px">${bad ? '⚠️' : '✅'} ${esc(c.chain)}</b>
+        <b style="font-size:18px">${bad ? '⚠️' : '✅'} ${esc(({ circle_k: 'Circle K', viada: 'Viada', virsi: 'Virši', neste: 'Neste' })[c.chain] || c.chain)}</b>
         <div>Last prices: <b>${when(c.last_success)}</b></div>
         <div>Last run: ${when(c.last_run)}${c.last_ok === false && c.last_message ? ' · <span style="color:var(--red)">' + esc(c.last_message) + '</span>' : ''}</div>
         <div>${c.stations} stations with exact prices · ${c.lowest} “from” prices</div>
