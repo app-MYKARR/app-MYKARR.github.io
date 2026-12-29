@@ -144,6 +144,21 @@
     if (loaders[name] && !loaded.has(name)) { loaded.add(name); loaders[name](); }
   }
   $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+  // phones: every table scrolls sideways inside its own box, so the page itself never gets wider than the screen
+  function wrapScrollTables(root) {
+    root.querySelectorAll('table').forEach((t) => {
+      if (t.parentElement && t.parentElement.classList.contains('tscroll')) return;
+      const w = document.createElement('div'); w.className = 'tscroll'; t.parentNode.insertBefore(w, t); w.appendChild(t);
+    });
+  }
+  let wrapQueued = false;
+  new MutationObserver(() => { if (wrapQueued) return; wrapQueued = true; requestAnimationFrame(() => { wrapQueued = false; wrapScrollTables(document.body); }); })
+    .observe(document.body, { childList: true, subtree: true });
+  wrapScrollTables(document.body);
+  // on a phone the menu is one sideways row: keep the open tab in view
+  const showTabBtn = () => { const b = document.querySelector('#tabs button.on'); if (b && window.innerWidth <= 900) b.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+  $('tabs').addEventListener('click', () => setTimeout(showTabBtn, 0));
+  setTimeout(showTabBtn, 300);
   $('reloadAll').addEventListener('click', () => {
     names = null; loaded.clear(); pState.rows = null; overview();
     if (current === 'testers') ADM.reloadTesters(); else openTab(current);
@@ -590,7 +605,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         <div class="tile"><b>${live.filter((e) => gStatus(e) === 'live').length}</b><span>Events running</span><em>${live.filter((e) => gStatus(e) === 'soon').length} coming</em></div>
         <div class="tile"><b>${v.total}</b><span>Points in all</span></div>
       </div>
-      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-top:12px">
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px;margin-top:12px">
         <div class="card"><h3>People per level</h3>${v.levels.map((n, i) => `<div class="g-bar"><span>${G_LEVELS[i]} <small class="muted">${G_STEPS[i]}+</small></span><i style="width:${n / maxL * 100}%"></i><b>${n}</b></div>`).join('')}</div>
         <div class="card"><h3>Points from what (30 days)</h3>${kinds.length ? `<table class="mini"><tbody>${kinds.map(([k, x]) => `<tr><td>${esc(G_KINDS[k] || k)}</td><td class="r">×${x.n}</td><td class="r"><b>+${x.points}</b></td></tr>`).join('')}</tbody></table>` : '<div class="none">Nothing yet.</div>'}</div>
       </div>
@@ -785,7 +800,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const sp = g.special || [], nowT = Date.now();
     const spState = (b) => (new Date(b.starts_at) > nowT ? '🕒 coming' : new Date(b.ends_at) > nowT ? '🔥 running' : '✔️ ended');
     box.classList.add('gw'); box.innerHTML = H + `
-      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px">
+      <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px">
         <div class="card"><h3>🎁 Level rewards</h3><p class="muted" style="font-size:13px;margin:0 0 8px">Extra receipt scans every month at that scout level or higher
           (added to the monthly limit, once an hour by the push scheduler). Added this month: <b>${g.granted_this_month || 0}</b>.</p>
           <table class="mini"><tbody>${[1, 2, 3, 4, 5].map((l) => `<tr><td>${G_LEVELS[l]}</td><td class="r">+<input type="number" min="0" max="100" data-lr="${l}" value="${(g.all_rewards || {})[l] || 0}" style="width:70px"> scans / month</td></tr>`).join('')}</tbody></table>
@@ -1403,7 +1418,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const tiles = [['all', 'Accounts', rows.length], ['active', 'Active 7 days', n('active')], ['new', 'New 14 days', n('new')],
       ['push', 'Push on', n('push')], ['testers', 'From the tester list', n('testers')], ['sleeping', 'Sleeping 30+ days', n('sleeping')]];
     el.innerHTML = `${pState.rich ? '' : '<div class="card" style="border-color:var(--orange)">⚠ Run <b>supabase/admin_people.sql</b> in Supabase → SQL Editor to see activity, points, cars, phones and testers here.</div>'}
-      <div class="tiles" id="pTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
+      <div class="tiles" id="pTiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-bottom:12px">
         ${tiles.map(([f, t, v]) => `<button class="card" data-f="${f}" style="text-align:left;cursor:pointer;margin:0;padding:12px 14px;${pState.filter === f ? 'border-color:var(--accent)' : ''}">
           <div style="font-size:26px;font-weight:800">${v}</div><div class="muted" style="font-size:13px">${t}</div></button>`).join('')}</div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input type="search" class="grow" id="pq" placeholder="Search name, email or note…" value="${esc(pState.q)}"
@@ -1494,7 +1509,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       <h3>📝 Note <span class="muted" style="font-weight:400;font-size:13px">only admins see it</span></h3>
       <textarea id="dNote" rows="3" style="width:100%;font:inherit;color:var(--fg);background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:10px" placeholder="e.g. Tests on a Pixel 8, found the scan bug">${esc(P.note ? P.note.text : '')}</textarea>
       <div class="row" style="margin:6px 0 0"><button class="btn2 btnsm" id="dNoteSave">Save note</button><span class="muted" style="font-size:13px">${P.note ? 'saved ' + when(P.note.updated_at) : ''}</span></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin-top:14px">
         ${[[row.days30 ?? '—', 'active days / 30'], [G ? G.total : '—', 'points'], [d.reports ? d.reports.length : 0, 'price reports'], [P.cars.length, 'cars']].map(([v, t]) => `<div class="card" style="margin:0;padding:10px;text-align:center"><div style="font-size:20px;font-weight:800">${v}</div><div class="muted" style="font-size:12px">${t}</div></div>`).join('')}</div>
       ${P.referred_by ? `<p class="muted" style="font-size:14px">🎁 Invited by <b>${esc(P.referred_by.name || '?')}</b> · ${day(P.referred_by.at)}</p>` : ''}
       ${P.referred ? `<p class="muted" style="font-size:14px">📣 Brought ${P.referred} ${P.referred === 1 ? 'person' : 'people'} with their invite code</p>` : ''}
