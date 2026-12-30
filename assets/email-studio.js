@@ -75,6 +75,8 @@
     return th.accent;
   }
 
+  const bannerSrc = (k) => ({ lv: SITE + '/img/email/' + k + '_lv.jpg', en: SITE + '/img/email/' + k + '_en.jpg', ru: SITE + '/img/email/' + k + '_ru.jpg' });
+
   // ---- small helpers
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const uid = () => 'b' + Math.random().toString(36).slice(2, 9);
@@ -379,7 +381,7 @@
       return b;
     });
     if (opt.banner !== false) blocks.unshift({ id: uid(), type: 'image', edge: true, width: 100, radius: 0, href: '', alt: T('MYKARR'),
-      src: { lv: SITE + '/img/email/banner_lv.jpg', en: SITE + '/img/email/banner_en.jpg', ru: SITE + '/img/email/banner_ru.jpg' } });
+      src: bannerSrc(typeof opt.banner === 'string' ? opt.banner : 'banner') });
     if (opt.social !== false) blocks.push({ id: uid(), type: 'social', discord: true, facebook: true, site: true, align: 'left' });
     return { v: 1, theme: baseTheme(), subject: Object.fromEntries(LANGS.map((l) => [l, mails[l] ? mails[l].su || '' : ''])), preheader: T(''), blocks };
   }
@@ -424,10 +426,10 @@
     if (error) throw new Error(/row-level|policy|bucket/i.test(error.message) ? 'Can\'t upload: run supabase/email_templates.sql in Supabase first.' : error.message);
     return ADM.sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }
-  const BUILT_IN_PICS = [
-    { name: 'Banner LV', url: SITE + '/img/email/banner_lv.jpg' }, { name: 'Banner EN', url: SITE + '/img/email/banner_en.jpg' },
-    { name: 'Banner RU', url: SITE + '/img/email/banner_ru.jpg' },
-  ];
+  // built-in banners (img/email/<name>_<lang>.jpg on the website; new ones drawn by tool/make_email_banners.py in the app repo)
+  const BANNERS = { banner: 'MYKARR', new_version: 'New version', iphone: 'iPhone news', feedback: 'Feedback', testers: 'Testers', welcome: 'Welcome' };
+  const BUILT_IN_PICS = [];
+  Object.keys(BANNERS).forEach((k) => LANGS.forEach((l) => BUILT_IN_PICS.push({ name: BANNERS[k] + ' · ' + LNAME[l], url: SITE + '/img/email/' + k + '_' + l + '.jpg' })));
   // picture library: uploads + built-in banners + paste an address. Resolves with the URL (or null).
   function pickImage() {
     return new Promise((done) => {
@@ -724,6 +726,9 @@
         row.appendChild(lab(f.label + (f.tr && obj._perLang ? ' · ' + LNAME[lang] : '')));
         const val = () => (f.tr ? (isTr(obj[f.k]) ? (obj._perLang ? obj[f.k][lang] : obj[f.k].lv || obj[f.k].en || '') : obj[f.k]) : obj[f.k]) || '';
         const put = (u) => {
+          // a built-in banner: every language gets its own version of it (banner_lv / _en / _ru)
+          const bi = /\/img\/email\/([a-z_]+)_(lv|en|ru)\.jpg$/.exec(u || '');
+          if (f.tr && bi) { obj[f.k] = Object.fromEntries(LANGS.map((l) => [l, u.replace(/_(lv|en|ru)\.jpg$/, '_' + l + '.jpg')])); obj._perLang = true; onChange(); drawProps(); return; }
           if (f.tr) { if (!isTr(obj[f.k])) obj[f.k] = T(obj[f.k] || ''); if (obj._perLang) obj[f.k][lang] = u; else LANGS.forEach((l) => (obj[f.k][l] = u)); } else obj[f.k] = u;
           onChange(); drawProps();
         };

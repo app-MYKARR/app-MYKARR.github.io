@@ -281,10 +281,12 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     if (builtIns || !ES()) return builtIns || [];
     const T = ADM.TESTER_TPL || {};
     builtIns = [];
+    // each built-in gets its own banner (img/email/<banner>_<lang>.jpg)
+    const BAN = { update: 'new_version', iphone: 'iphone', feedback: 'feedback', invite: 'testers', remind: 'testers', comeback: 'welcome' };
     Object.entries(EM_TPL).forEach(([k, t]) => builtIns.push({ id: 'b:' + k, builtIn: true, name: t.name + ' (built-in)', kind: 'campaign',
-      doc: k === 'blank' ? ES().blank() : ES().fromTexts(t.mails) }));
+      doc: k === 'blank' ? ES().blank() : ES().fromTexts(t.mails, { banner: BAN[k] || 'banner' }) }));
     [['invite', '🧪 Tester invite'], ['remind', '🔔 Tester reminder'], ['comeback', '👋 Welcome back']].forEach(([k, n]) => {
-      if (T[k]) builtIns.push({ id: 'b:' + k, builtIn: true, name: n + ' (built-in)', kind: k, doc: ES().fromTexts(T[k]) });
+      if (T[k]) builtIns.push({ id: 'b:' + k, builtIn: true, name: n + ' (built-in)', kind: k, doc: ES().fromTexts(T[k], { banner: BAN[k] }) });
     });
     return builtIns;
   };
