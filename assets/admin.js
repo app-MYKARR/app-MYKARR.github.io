@@ -263,15 +263,69 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     blank: { name: '✍ Blank', aud: 'play', mails: { lv: { su: '', body: 'Virsraksts\n\nSveiki!\n\n\n\nRalfs, MYKARR' }, en: { su: '', body: 'Title\n\nHi!\n\n\n\nRalfs, MYKARR' }, ru: { su: '', body: 'Заголовок\n\nПривет!\n\n\n\nРалфс, MYKARR' } } },
   };
   const EM_CAP = 280;
-  let em = null;
-  const emRender = (l) => {
-    const f = EM_FOOT[l];
-    return ADM.renderEmail(em.mails[l].body, l, {
-      footHtml: esc(f.h) + ' <a href="{{UNSUB}}" style="color:#7a8893;text-decoration:underline">' + esc(f.u) + '</a>',
-      footText: f.h + ' ' + f.u + ': {{UNSUB}}',
-    });
+
+  // ---- 🎨 email templates (supabase/email_templates.sql + assets/email-studio.js), shared by Emails, Testers and Templates
+  const ES = () => window.EmailStudio;
+  const TPL_KIND = { any: 'Anything', campaign: '✉ Campaign', invite: '🧪 Tester invite', remind: '🔔 Tester reminder', comeback: '👋 Welcome back' };
+  ADM.tplCtx = (kind, l) => {
+    if (kind === 'campaign') {
+      const f = EM_FOOT[l] || EM_FOOT.en;
+      return { footHtml: esc(f.h) + ' <a href="{{UNSUB}}" style="color:#7a8893;text-decoration:underline">' + esc(f.u) + '</a>', footText: f.h + ' ' + f.u + ': {{UNSUB}}' };
+    }
+    const F = ADM.TESTER_FOOT || {};
+    return { footHtml: esc(F[l] || F.en || '') };
   };
-  const emMails = () => { const out = {}; ['lv', 'en', 'ru'].forEach((l) => { const r = emRender(l); out[l] = { subject: em.mails[l].su.trim(), text: r.plain, html: r.html }; }); return out; };
+  // built-in starting points, made from the old text templates (read-only; duplicate to change them)
+  let builtIns = null;
+  ADM.tplBuiltIns = () => {
+    if (builtIns || !ES()) return builtIns || [];
+    const T = ADM.TESTER_TPL || {};
+    builtIns = [];
+    Object.entries(EM_TPL).forEach(([k, t]) => builtIns.push({ id: 'b:' + k, builtIn: true, name: t.name + ' (built-in)', kind: 'campaign',
+      doc: k === 'blank' ? ES().blank() : ES().fromTexts(t.mails) }));
+    [['invite', '🧪 Tester invite'], ['remind', '🔔 Tester reminder'], ['comeback', '👋 Welcome back']].forEach(([k, n]) => {
+      if (T[k]) builtIns.push({ id: 'b:' + k, builtIn: true, name: n + ' (built-in)', kind: k, doc: ES().fromTexts(T[k]) });
+    });
+    return builtIns;
+  };
+  let tplCache = null, tplErr = '';
+  ADM.tplList = async (force) => {
+    if (tplCache && !force) return tplCache;
+    try { tplCache = (await rpc('admin_email_templates')) || []; tplErr = ''; } catch (e) { tplCache = []; tplErr = errText(e); }
+    return tplCache;
+  };
+  ADM.tplError = () => tplErr;
+  // templates for one use: the saved ones first (the default on top), then the built-in one(s)
+  ADM.tplFor = async (kind) => {
+    const saved = (await ADM.tplList()).filter((t) => t.kind === kind || t.kind === 'any')
+      .sort((a, b) => (b.default_for === kind) - (a.default_for === kind));
+    return saved.concat(ADM.tplBuiltIns().filter((t) => t.kind === kind));
+  };
+  ADM.tplSave = async (id, doc, meta) => {
+    const newId = await rpc('admin_save_email_template', { p_id: id || null, p_name: meta.name.trim(), p_kind: meta.kind || 'any', p_doc: doc, p_default_for: meta.defaultFor || null });
+    await ADM.tplList(true);
+    loaded.delete('emails'); loaded.delete('templates');   // their lists show the new name next time they open
+    return { id: newId };
+  };
+  // open a template in the Email Studio. t = saved or built-in; built-in and "save as new" make a new template.
+  ADM.tplEdit = (t, extra) => {
+    if (!ES()) { toast('The editor didn\'t load. Refresh the page.'); return; }
+    let id = t && !t.builtIn ? t.id : null;
+    return ES().open(Object.assign({
+      doc: t ? t.doc : ES().blank(), name: t ? (t.builtIn ? t.name.replace(' (built-in)', '') : t.name) : '',
+      kind: t ? t.kind : 'campaign', defaultFor: t && !t.builtIn ? t.default_for : null,
+      ctx: ADM.tplCtx(t ? t.kind : 'campaign', 'lv'), saveAsNew: !!id,
+      onSave: async (doc, meta, asNew) => {
+        if (tplErr && !tplCache.length) await ADM.tplList(true);
+        try { const r = await ADM.tplSave(asNew ? null : id, doc, meta); id = r.id; return r; }
+        catch (e) { throw new Error(/admin_save_email_template|does not exist|function/i.test(e.message) ? 'Run supabase/email_templates.sql in Supabase first.' : errText(e)); }
+      },
+    }, extra || {}));
+  };
+
+  let em = null;
+  const emRender = (l) => ES().render(em.doc, l, ADM.tplCtx('campaign', l));
+  const emMails = () => { const out = {}; ['lv', 'en', 'ru'].forEach((l) => { const r = emRender(l); out[l] = { subject: (r.subject || '').trim(), text: r.plain, html: r.html }; }); return out; };
   async function emInvoke(body) {
     const { data, error } = await ADM.sb.functions.invoke('send-campaign', { body });
     if (error) {
@@ -285,26 +339,30 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
 
   loaders.emails = async function () {
     const el = $('tab-emails'); loading(el);
+    if (!ES()) { el.innerHTML = '<div class="none">The email editor didn\'t load. Refresh the page.</div>'; return; }
     let aud, camps;
-    try { [aud, camps] = await Promise.all([rpc('admin_campaign_audiences'), rpc('admin_campaigns')]); }
+    try { [aud, camps] = await Promise.all([rpc('admin_campaign_audiences'), rpc('admin_campaigns'), ADM.tplList()]); }
     catch (e) { el.innerHTML = `<div class="none">Run <b>supabase/email_campaigns.sql</b> in Supabase → SQL Editor first. (${esc(errText(e))})</div>`; return; }
-    if (!em) em = { tpl: 'update', aud: EM_TPL.update.aud, lang: 'lv', name: '', mails: JSON.parse(JSON.stringify(EM_TPL.update.mails)) };
+    const tpls = await ADM.tplFor('campaign');
+    if (!em) { const t = tpls[0]; em = { tpl: t.id, aud: 'play', lang: 'lv', name: '', doc: ES().normal(t.doc) }; }
     const n = (a) => (aud[a] && aud[a].total) || 0;
     el.innerHTML = `
       <div class="card"><h3>✉ Email campaigns</h3>
         <p class="muted" style="font-size:13px;margin:0">Each person gets their own email in their language, with an unsubscribe link. Unsubscribed people are never mailed.
           Sent through Brevo from hello@mykarr.app (free plan: 300 a day), so this stops at ${EM_CAP} in 24 h (sent now: <b>${aud.sent_today}</b>); the rest waits on the list and <b>Continue</b> sends it the next day.
           Unsubscribed so far: <b>${aud.unsubscribed}</b>.</p></div>
-      <div class="card" style="margin-top:12px"><h3>1. Template</h3><div class="row" id="emTpl" style="gap:6px;flex-wrap:wrap">
-        ${Object.entries(EM_TPL).map(([k, t]) => `<button class="btn2 ${em.tpl === k ? 'on' : ''}" data-t="${k}">${t.name}</button>`).join('')}</div></div>
+      <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin:0 0 8px"><h3 style="margin:0">1. Template</h3>
+        <button class="btn2" id="emManage">🎨 Manage templates</button></div>
+        <div class="row" id="emTpl" style="gap:6px;flex-wrap:wrap;margin:0">
+        ${tpls.map((t) => `<button class="btn2 ${String(em.tpl) === String(t.id) ? 'on' : ''}" data-t="${esc(t.id)}">${esc(t.name)}${t.default_for === 'campaign' ? ' ⭐' : ''}</button>`).join('')}</div>
+        ${ADM.tplError() ? `<p class="muted" style="font-size:13px">Saved templates: ${esc(ADM.tplError())} (run supabase/email_templates.sql)</p>` : ''}</div>
       <div class="card" style="margin-top:12px"><h3>2. Who gets it</h3><div class="list" id="emAud">
         ${Object.entries(EM_AUD).map(([k, [t, d]]) => `<label class="item" style="cursor:pointer"><input type="radio" name="emAud" value="${k}" ${em.aud === k ? 'checked' : ''}>
           <div class="main"><div class="t">${t} · <b>${n(k)}</b></div><div class="s">${esc(d)} LV ${aud[k] ? aud[k].lv : 0} · EN ${aud[k] ? aud[k].en : 0} · RU ${aud[k] ? aud[k].ru : 0}</div></div></label>`).join('')}</div></div>
-      <div class="card" style="margin-top:12px"><h3>3. Text</h3>
+      <div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;margin:0 0 8px"><h3 style="margin:0">3. Text and design</h3>
+        <div class="row" style="gap:6px;margin:0"><button class="btn1" id="emStudio">🎨 Edit in Email Studio</button><button class="btn2" id="emSaveTpl">💾 Save as template</button></div></div>
         <div class="seg" id="emLang">${['lv', 'en', 'ru'].map((l) => `<button data-l="${l}" class="${em.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div>
-        <div class="f"><label for="emSu">Subject</label><input type="text" id="emSu" maxlength="200">
-        <label for="emBody">Text <span class="muted" style="font-weight:400">(first short line = big title · "1. " = step · a line with only a link = button · "! " = orange note · the unsubscribe line is added by itself)</span></label>
-        <textarea id="emBody" rows="16" style="width:100%;font:14px/1.5 ui-monospace,monospace"></textarea></div>
+        <div class="f"><label for="emSu">Subject</label><input type="text" id="emSu" maxlength="200"></div>
         <iframe id="emPrev" style="width:100%;height:620px;border:1px solid var(--line,#2a3640);border-radius:12px;background:#eef2f4;margin-top:10px"></iframe></div>
       <div class="card" style="margin-top:12px"><h3>4. Send</h3><div class="f">
         <label for="emName">Campaign name (only you see it)</label><input type="text" id="emName" maxlength="120" placeholder="e.g. 1.1.2 update">
@@ -320,20 +378,36 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
           <td class="r">${c.left ? `<button class="btn2" data-cont="${c.id}">▶ Continue</button>` : '✅'}</td></tr>`).join('')}</tbody></table>` : '<div class="none">No campaigns yet.</div>'}</div>`;
 
     const fill = () => {
-      $('emSu').value = em.mails[em.lang].su; $('emBody').value = em.mails[em.lang].body; $('emName').value = em.name;
+      $('emSu').value = (em.doc.subject && em.doc.subject[em.lang]) || ''; $('emName').value = em.name;
       document.querySelectorAll('#emLang button').forEach((b) => b.classList.toggle('on', b.dataset.l === em.lang));
       $('emCount').textContent = n(em.aud) + (n(em.aud) === 1 ? ' person' : ' people');
       $('emGo').disabled = !n(em.aud); draw();
     };
     const draw = () => { $('emPrev').srcdoc = emRender(em.lang).html.replaceAll('{{UNSUB}}', '#'); };
     $('emTpl').onclick = (e) => { const b = e.target.closest('button'); if (!b) return;
-      const t = EM_TPL[b.dataset.t]; em.tpl = b.dataset.t; em.aud = t.aud; em.mails = JSON.parse(JSON.stringify(t.mails)); loaders.emails(); };
+      const t = tpls.find((x) => String(x.id) === b.dataset.t); if (!t) return;
+      em.tpl = t.id; em.doc = ES().normal(t.doc); loaders.emails(); };
+    $('emManage').onclick = () => { loaded.delete('templates'); openTab('templates'); };
+    $('emStudio').onclick = () => {
+      const t = tpls.find((x) => String(x.id) === String(em.tpl));
+      ES().open({ doc: em.doc, lang: em.lang, name: em.name || (t ? t.name.replace(' (built-in)', '') : ''), kind: 'campaign', ctx: ADM.tplCtx('campaign', em.lang),
+        useLabel: '✓ Use in this campaign', onUse: (d) => { em.doc = d; fill(); } });
+    };
+    $('emSaveTpl').onclick = () => {
+      const t = tpls.find((x) => String(x.id) === String(em.tpl));
+      ADM.tplEdit({ id: null, builtIn: true, name: (t ? t.name : 'Campaign') + ' (built-in)', kind: 'campaign', doc: em.doc },
+        { onClose: () => { tplCache = null; } });
+    };
     $('emAud').onchange = (e) => { em.aud = e.target.value; fill(); };
     $('emLang').onclick = (e) => { const b = e.target.closest('button'); if (b) { em.lang = b.dataset.l; fill(); } };
-    $('emSu').oninput = () => { em.mails[em.lang].su = $('emSu').value; };
-    $('emBody').oninput = () => { em.mails[em.lang].body = $('emBody').value; clearTimeout(draw._t); draw._t = setTimeout(draw, 250); };
+    $('emSu').oninput = () => { em.doc.subject = em.doc.subject || {}; em.doc.subject[em.lang] = $('emSu').value; clearTimeout(draw._t); draw._t = setTimeout(draw, 300); };
     $('emName').oninput = () => { em.name = $('emName').value; };
-    const check = () => { const bad = ['lv', 'en', 'ru'].find((l) => !em.mails[l].su.trim() || !em.mails[l].body.trim()); if (bad) { toast(bad.toUpperCase() + ': subject or text is empty'); return false; } return true; };
+    const check = () => {
+      const bad = ['lv', 'en', 'ru'].find((l) => !(em.doc.subject && (em.doc.subject[l] || '').trim()));
+      if (bad) { toast(bad.toUpperCase() + ': the subject is empty'); return false; }
+      if (!em.doc.blocks || !em.doc.blocks.length) { toast('The email has no blocks'); return false; }
+      return true;
+    };
     const say = (cls, t) => { const m = $('emMsg'); m.className = 'msg ' + cls; m.textContent = t; };
 
     $('emTo').value = em.testTo || '';
@@ -364,7 +438,8 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     };
     $('emGo').onclick = async () => {
       if (!check()) return;
-      const name = em.name.trim() || EM_TPL[em.tpl].name.replace(/^\S+\s/, '') + ' ' + new Date().toLocaleDateString('lv-LV');
+      const t = tpls.find((x) => String(x.id) === String(em.tpl));
+      const name = em.name.trim() || (t ? t.name.replace(' (built-in)', '').replace(/^\S+\s/, '') : 'Campaign') + ' ' + new Date().toLocaleDateString('lv-LV');
       if (!confirm(`Send "${name}" to ${n(em.aud)} people (${EM_AUD[em.aud][0]})?\n\nDid you send yourself a test first?`)) return;
       $('emGo').disabled = true;
       const mails = emMails();
@@ -376,6 +451,55 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       window.scrollTo({ top: $('emMsg').offsetTop - 200, behavior: 'smooth' }); await run(c.id, c.mails);
     });
     fill();
+  };
+
+  // =================================================================== 🎨 EMAIL TEMPLATES (gallery)
+  let tplFilter = 'all';
+  loaders.templates = async function () {
+    const el = $('tab-templates'); loading(el);
+    if (!ES()) { el.innerHTML = '<div class="none">The email editor didn\'t load. Refresh the page.</div>'; return; }
+    const saved = await ADM.tplList(true);
+    const all = saved.concat(ADM.tplBuiltIns());
+    const shown = (list) => list.filter((t) => tplFilter === 'all' || t.kind === tplFilter || (t.kind === 'any' && !t.builtIn));
+    const card = (t) => {
+      const kindTag = '<span class="tpl-tag">' + esc(TPL_KIND[t.kind] || t.kind) + '</span>';
+      const def = t.default_for ? '<span class="tpl-tag def">⭐ default for ' + esc((TPL_KIND[t.default_for] || t.default_for).replace(/^\S+\s/, '')) + '</span>' : '';
+      return `<div class="tpl-card" data-id="${esc(t.id)}"><div class="tpl-thumb" data-a="${t.builtIn ? 'start' : 'edit'}" title="${t.builtIn ? 'Start from this' : 'Edit'}"><iframe tabindex="-1" loading="lazy" title=""></iframe></div>
+        <div class="tpl-meta"><b>${esc(t.name)}</b><div class="tpl-tags">${kindTag}${def}${t.builtIn ? '<span class="tpl-tag">built-in</span>' : ''}</div>
+        <small>${t.builtIn ? 'Read-only starting point: your changes become a new template.' : 'Changed ' + when(t.updated_at) + (t.updated_by ? ' · ' + esc(t.updated_by) : '')}</small></div>
+        <div class="tpl-acts">${t.builtIn ? '<button class="btn1" data-a="start">✏ Start from this</button>'
+          : '<button class="btn1" data-a="edit">✏ Edit</button><button class="btn2" data-a="dup">⧉ Duplicate</button><button class="btn2" data-a="del">🗑</button>'}</div></div>`;
+    };
+    const mine = shown(saved), base = shown(ADM.tplBuiltIns());
+    el.innerHTML = `<div class="who"><div><h2 style="margin:0;font-size:22px">🎨 Email templates</h2>
+        <div class="muted" style="font-size:14px">Design emails once, use them in ✉ Emails and 🧪 Testers. Pictures, buttons, steps, colours, three languages.</div></div>
+        <button class="btn1" id="tplNew">＋ New template</button></div>
+      <div class="row"><div class="seg" id="tplFilter">${[['all', 'All'], ['campaign', '✉ Campaigns'], ['invite', '🧪 Invite'], ['remind', '🔔 Reminder'], ['comeback', '👋 Welcome back']].map(([k, t]) => `<button data-k="${k}" class="${tplFilter === k ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      ${ADM.tplError() ? `<div class="card" style="margin-bottom:12px;border-color:var(--orange)"><b>Saving isn't set up yet.</b> Run <b>supabase/email_templates.sql</b> in Supabase → SQL Editor. You can still look at the built-in ones. (${esc(ADM.tplError())})</div>` : ''}
+      <h3 class="sec-h">Your templates (${mine.length})</h3>
+      <div class="tpl-grid" id="tplMine">${mine.map(card).join('')}<button class="tpl-new" id="tplNew2"><span>＋</span><b>New template</b><small class="muted">Start empty</small></button></div>
+      <h3 class="sec-h" style="margin-top:22px">Built-in starting points</h3>
+      <div class="tpl-grid" id="tplBase">${base.map(card).join('') || '<div class="none">None for this filter.</div>'}</div>`;
+    // small previews
+    el.querySelectorAll('.tpl-card').forEach((c) => {
+      const t = all.find((x) => String(x.id) === c.dataset.id); if (!t) return;
+      try { c.querySelector('iframe').srcdoc = ES().render(ES().normal(t.doc), 'lv', ADM.tplCtx(t.kind, 'lv')).html.replaceAll('{{UNSUB}}', '#'); } catch (e) { /* broken doc: still listed */ }
+    });
+    const reload = () => loaders.templates();
+    const newOne = () => ADM.tplEdit(null, { onClose: reload });
+    $('tplNew').onclick = newOne; $('tplNew2').onclick = newOne;
+    $('tplFilter').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tplFilter = b.dataset.k; reload(); };
+    el.querySelectorAll('.tpl-card [data-a]').forEach((b) => b.onclick = async () => {
+      const t = all.find((x) => String(x.id) === b.closest('.tpl-card').dataset.id); if (!t) return;
+      const a = b.dataset.a;
+      if (a === 'edit' || a === 'start') ADM.tplEdit(t, { onClose: reload });
+      else if (a === 'dup') {
+        const ok = await act(() => ADM.tplSave(null, t.doc, { name: t.name + ' (copy)', kind: t.kind, defaultFor: null }), 'Duplicated'); if (ok) reload();
+      } else if (a === 'del') {
+        if (!confirm('Delete the template "' + t.name + '"? Emails already sent are not affected.')) return;
+        const ok = await act(() => rpc('admin_delete_email_template', { p_id: t.id }), 'Deleted'); if (ok) { await ADM.tplList(true); loaded.delete('emails'); reload(); }
+      }
+    });
   };
 
   // =================================================================== STATS
@@ -3370,7 +3494,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
 
   // which tab needs which permission (Safety: admin only)
   const TAB_PERM = { stats: 'stats', cardata: 'stats', posts: 'posts', news: 'news', game: 'game_view', people: 'people_view', prices: 'prices_view',
-    places: 'places_view', ratings: 'ratings_view', chains: 'chains', feedback: 'feedback_view', testers: 'testers', emails: 'emails',
+    places: 'places_view', ratings: 'ratings_view', chains: 'chains', feedback: 'feedback_view', testers: 'testers', emails: 'emails', templates: 'emails',
     roles: 'people_roles', safety: '*' };
   const canDo = (p) => { const me = ADM.me; if (!me || me.admin !== false) return true; return p !== '*' && (me.perms || []).includes(p); };
 

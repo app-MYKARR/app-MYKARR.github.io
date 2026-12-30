@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/site.css?v=20261222d">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="assets/admin.css?v=20261229a">
+<link rel="stylesheet" href="assets/email-studio.css?v=20261230a">
 <style>
 main{max-width:1440px;margin:0 auto;padding:28px 20px 70px}
 h1{font-size:30px;margin:0 0 4px}
@@ -107,7 +108,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
       <div class="tg">Overview</div><button data-tab="stats">📈 Stats</button><button data-tab="cardata">🚗 Car data</button>
       <div class="tg">Map</div><button data-tab="prices">⛽ Prices</button><button data-tab="places">📍 Places <i id="cPlaces"></i></button><button data-tab="ratings">⭐ Ratings</button><button data-tab="chains">🔗 Chains &amp; roads</button>
       <div class="tg">People</div><button data-tab="people">👥 People</button><button data-tab="roles">🏷 Roles</button><button data-tab="feedback">💬 Feedback <i id="cFeedback"></i></button>
-      <div class="tg">Messages</div><button data-tab="news">📲 Banners &amp; pushes</button><button data-tab="emails">✉ Emails</button><button data-tab="testers">🧪 Testers</button><button data-tab="posts">📸 Posts</button>
+      <div class="tg">Messages</div><button data-tab="news">📲 Banners &amp; pushes</button><button data-tab="emails">✉ Emails</button><button data-tab="templates">🎨 Email templates</button><button data-tab="testers">🧪 Testers</button><button data-tab="posts">📸 Posts</button>
       <div class="tg">Game</div><button data-tab="game">🎮 Game</button>
       <div class="tg">System</div><button data-tab="safety">🛡 Safety <i id="cSafety"></i></button>
     </nav>
@@ -125,6 +126,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     <section class="tab" id="tab-feedback"></section>
     <section class="tab" id="tab-safety"></section>
     <section class="tab" id="tab-emails"></section>
+    <section class="tab" id="tab-templates"></section>
     <section class="tab" id="tab-roles"></section>
     <section class="tab" id="tab-testers">
     <div class="who" style="margin-bottom:12px"><div><h2 style="margin:0;font-size:22px">Tester sign-ups</h2><div class="muted" style="font-size:14px">From <a href="/join">app-mykarr.github.io/join</a></div></div>
@@ -204,6 +206,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   <div class="seg" id="smKind" style="display:inline-flex;margin:10px 8px 0 0"><button data-k="invite">✉ Invite</button><button data-k="remind">🔔 Reminder</button><button data-k="comeback">👋 Welcome back</button></div>
   <div class="seg" id="smLang" style="display:inline-flex;margin-top:10px"><button data-l="lv">LV</button><button data-l="en">EN</button><button data-l="ru">RU</button></div>
   <div class="seg" id="smView" style="display:inline-flex;margin:10px 0 0 8px"><button data-v="pre" class="on">Preview</button><button data-v="edit">Edit text</button></div>
+  <div class="sm-tplrow" id="smTplRow" hidden><label for="smTpl" style="margin:0">Template</label><select id="smTpl"></select><button class="btn1" type="button" id="smStudio">🎨 Edit in Email Studio</button></div>
   <label for="smSubject">Subject</label><input type="text" id="smSubject" maxlength="200">
   <iframe id="smPreview" title="Email preview"></iframe>
   <div id="smEdit" style="display:none"><label for="smBody">Text · an empty line starts a new block · "1. " = a step · a line with only a link = a button · "! " = highlighted box</label><textarea id="smBody" maxlength="6000"></textarea></div>
@@ -592,8 +595,38 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     return { html, plain };
   }
   window.ADM.renderEmail = renderEmail; window.ADM.BTN = BTN;
+  // the tester emails as built-in starting points for the Email Studio (admin.js → ADM.tplBuiltIns)
+  window.ADM.TESTER_TPL = { invite: MAIL, remind: REMIND, comeback: COMEBACK }; window.ADM.TESTER_FOOT = FOOT;
   let smLang = 'lv';
-  const drawPreview = () => { $('smPreview').srcdoc = renderEmail($('smBody').value, smLang).html; };
+  // 🎨 templates from the Email Studio (assets/email-studio.js + admin.js → ADM.tplFor). Without it: the old text editor.
+  let smDoc = null, smTpls = [];
+  const studio = () => !!(window.EmailStudio && ADM.tplFor);
+  const smCtx = (l) => ADM.tplCtx(mailKind, l);
+  const drawPreview = () => {
+    $('smPreview').srcdoc = smDoc ? EmailStudio.render(smDoc, smLang, smCtx(smLang)).html : renderEmail($('smBody').value, smLang).html;
+  };
+  async function loadSmTpls(keepId) {
+    if (!studio()) { smDoc = null; return; }
+    smTpls = await ADM.tplFor(mailKind);
+    let want = keepId; try { want = want || localStorage.getItem('mk_tpl_' + mailKind); } catch (_) {}
+    const t = smTpls.find((x) => String(x.id) === String(want)) || smTpls[0];
+    $('smTpl').innerHTML = smTpls.map((x) => '<option value="' + esc(x.id) + '">' + esc(x.name) + (x.default_for === mailKind ? ' ⭐' : '') + '</option>').join('');
+    if (t) { $('smTpl').value = String(t.id); smDoc = EmailStudio.normal(t.doc); } else smDoc = null;
+  }
+  $('smTpl').addEventListener('change', () => {
+    const t = smTpls.find((x) => String(x.id) === $('smTpl').value); if (!t) return;
+    try { localStorage.setItem('mk_tpl_' + mailKind, String(t.id)); } catch (_) {}
+    smDoc = EmailStudio.normal(t.doc); setSmLang(smLang);
+  });
+  $('smStudio').addEventListener('click', () => {
+    if (!studio() || !smDoc) return;
+    const t = smTpls.find((x) => String(x.id) === $('smTpl').value);
+    ADM.tplEdit(Object.assign({}, t || { builtIn: true, name: KIND_NAME[mailKind], kind: mailKind }, { doc: smDoc }), {
+      lang: smLang, ctx: smCtx(smLang), useLabel: '✓ Use for this email',
+      onUse: (d) => { smDoc = d; setSmLang(smLang); },
+      onClose: () => { const keep = $('smTpl').value; const cur = smDoc; loadSmTpls(keep).then(() => { smDoc = cur; setSmLang(smLang); }); },
+    });
+  });
 
   const BATCH = 40;
   let sending = null;
@@ -611,11 +644,13 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     if (!box.children.length) box.innerHTML = '<span class="muted" style="font-size:14px">Nobody waiting for an email.</span>';
     $('mailPreview').innerHTML = ['lv', 'en', 'ru'].map((l) => '<p style="margin:12px 0 0"><b>' + l.toUpperCase() + ' · ' + esc(MAIL[l].su) + '</b></p><pre class="mail">' + esc(MAIL[l].body.replace(/^! /gm, '')) + '</pre>').join('');
   }
-  function openSend(l, list, kind) {
+  async function openSend(l, list, kind) {
     // old users added from 💤 Old users get the welcome back email by default
     sending = list; mailKind = kind || (list.length && list.every((r) => r.source === 'comeback') ? 'comeback' : 'invite');
+    $('smTplRow').hidden = !studio(); $('smView').style.display = studio() ? 'none' : 'inline-flex'; $('smEdit').style.display = 'none';
+    await loadSmTpls();
     $('smTitle').textContent = 'Send the ' + l.toUpperCase() + ' ' + KIND_NAME[mailKind] + ' to ' + list.length + (list.length === 1 ? ' person' : ' people');
-    $('smTo').textContent = 'From app.mykarr@gmail.com · each person gets their own email: ' + list.slice(0, 6).map((r) => r.email).join(', ') + (list.length > 6 ? '…' : '');
+    $('smTo').textContent = 'From hello@mykarr.app · each person gets their own email: ' + list.slice(0, 6).map((r) => r.email).join(', ') + (list.length > 6 ? '…' : '');
     setSmLang(l);
     $('smMsg').className = 'msg'; $('smMsg').textContent = '';
     $('smSend').disabled = false; $('smSend').textContent = 'Send to ' + list.length; $('smClose').textContent = 'Cancel';
@@ -623,7 +658,9 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   }
   function setSmLang(l) {
     smLang = l;
-    $('smSubject').value = TPL()[l].su; $('smBody').value = TPL()[l].body; drawPreview();
+    if (smDoc) $('smSubject').value = (smDoc.subject && smDoc.subject[l]) || '';
+    else { $('smSubject').value = TPL()[l].su; $('smBody').value = TPL()[l].body; }
+    drawPreview();
     document.querySelectorAll('#smLang button').forEach((x) => x.classList.toggle('on', x.dataset.l === l));
     document.querySelectorAll('#smKind button').forEach((x) => x.classList.toggle('on', x.dataset.k === mailKind));
     if (sending) $('smTitle').textContent = 'Send the ' + l.toUpperCase() + ' ' + KIND_NAME[mailKind] + ' to ' + sending.length + (sending.length === 1 ? ' person' : ' people');
@@ -636,7 +673,8 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     $('smEdit').style.display = edit ? 'block' : 'none'; $('smPreview').style.height = edit ? '320px' : '560px';
   });
   $('smLang').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && sending) setSmLang(b.dataset.l); });
-  $('smKind').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && sending) { mailKind = b.dataset.k; setSmLang(smLang); } });
+  $('smKind').addEventListener('click', async (e) => { const b = e.target.closest('button'); if (b && sending) { mailKind = b.dataset.k; await loadSmTpls(); setSmLang(smLang); } });
+  $('smSubject').addEventListener('input', () => { if (smDoc) { smDoc.subject = smDoc.subject || {}; smDoc.subject[smLang] = $('smSubject').value; } });
   $('smClose').addEventListener('click', () => { $('sendModal').classList.remove('show'); load(); });
   $('smSend').addEventListener('click', async () => {
     if (!sending) return;
@@ -648,7 +686,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     const reInvite = mailKind !== 'invite' ? sending.filter((r) => r.invited_at).map((r) => r.id) : [];
     if (reInvite.length && !(await markInv(reInvite, false))) { $('smSend').disabled = false; $('smSend').textContent = 'Try again'; return; }
     const { data, error } = await sb.functions.invoke('send-tester-invites', {
-      body: (() => { const r = renderEmail($('smBody').value, smLang); return { ids: sending.map((x) => x.id), subject: $('smSubject').value, body: r.plain, html: r.html }; })(),
+      body: (() => { const r = smDoc ? EmailStudio.render(smDoc, smLang, smCtx(smLang)) : renderEmail($('smBody').value, smLang); return { ids: sending.map((x) => x.id), subject: $('smSubject').value, body: r.plain, html: r.html }; })(),
     });
     let err = error && error.message;
     if (error && error.context && error.context.json) { try { err = (await error.context.json()).error || err; } catch (_) {} }
@@ -741,6 +779,7 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
   start();
 })();
 </script>
-<script src="assets/admin.js?v=20261230b"></script>
+<script src="assets/email-studio.js?v=20261230a"></script>
+<script src="assets/admin.js?v=20261230c"></script>
 </body>
 </html>
