@@ -2213,6 +2213,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       </div>
       <div class="card" style="margin-top:14px"><h3>When people fill up</h3>${heatHtml}
         <p class="muted" style="font-size:13px;margin:10px 0 0">Riga time, ${per}. Hover a square for the count.${noHour ? ' ' + noHour + ' fill-ups have no time and aren\'t shown.' : ''}</p></div>
+      <div class="card" style="margin-top:14px" id="cdTimes"><h3>⏰ Best time to fill up</h3><div id="cdTimesBody"></div></div>
 
       <h2 class="sec-h cd-h">🚗 Cars ${ALL ? '' : '<small class="muted cd-sub">added ' + inPer + ' (' + nf(T.cars) + ')</small>'}</h2>
       <div class="tiles">
@@ -2249,6 +2250,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       <div class="site-grid">${card('Scans a month', scans ? `<table class="mini"><thead><tr><th>Month</th><th class="r">Scans</th><th class="r">People</th></tr></thead><tbody>${scans}</tbody></table>` : '<div class="none" style="padding:14px">No scans yet.</div>', 'Each scan costs money (AI). Watch this as people join.')}</div>`;
 
     $('cdDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; loaders.cardata(); };
+    timesCard($('cdTimesBody'), carDays);
     const wrap = $('cdCharts');
     const wk = s.step === 7 ? ' a week' : '';
     [['Cars (total)', 'cars_total', true], ['New cars' + wk, 'new_cars'], ['Fill-ups' + wk, 'fill_ups'], ['Litres' + wk, 'litres'], ['€ logged' + wk, 'eur']]
@@ -2361,6 +2363,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     : XT[type] ? XT[type][postLang].title
     : type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
     : type === 'recap' ? RC[postLang].cover
+    : type === 'times' ? BT[postLang].title : type === 'fuel' ? FT[postLang].title
     : type === 'drop' ? DT[postLang].title : PT[postLang].title;
   function paintGreet(g) {
     const t = TH(); if (!t.greet || !postGreet) return;
@@ -2575,7 +2578,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   // One picture maker for every kind of post: pick the kind, pick the data, then download + copy.
   let postType = 'week';
   const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['towns', '🏙 Cheapest towns'], ['gap', '💸 Price gap'], ['roads', '🚧 Roads & weather'],
-    ['map', '🗺 Map facts'], ['rated', '⭐ Best rated'], ['news', '🆕 New on the map'], ['numbers', '🚗 App numbers'], ['recap', '🎁 Year recap']];
+    ['map', '🗺 Map facts'], ['rated', '⭐ Best rated'], ['news', '🆕 New on the map'], ['times', '⏰ Best time to fill up'], ['fuel', '⛽ Fuel & car facts'], ['numbers', '🚗 App numbers'], ['recap', '🎁 Year recap']];
   const SIZES = '<button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button>';
   loaders.posts = async function () {
     const el = $('tab-posts');
@@ -2646,6 +2649,8 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     else if (postType === 'news') newsData(box, nm, setPic);
     else if (postType === 'map') mapData(box, nm, setPic);
     else if (postType === 'recap') recapData(box, nm, setPic);
+    else if (postType === 'times') timesData(box, nm, setPic);
+    else if (postType === 'fuel') fuelData(box, nm, setPic);
     else numbersData(box, nm, setPic);
   };
 
@@ -2814,7 +2819,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         sync();
         $('ptLang').addEventListener('click', () => setTimeout(sync, 0));
       },
-      draw: (cv) => { drawCard(cv, null, { url: 'mykarr.app/map', title: opts.title(), sub: opts.sub(), items: avail().filter((f) => pick.includes(f.k)) }); },
+      draw: (cv) => { drawCard(cv, null, { url: opts.url || 'mykarr.app/map', title: opts.title(), sub: opts.sub(), items: avail().filter((f) => pick.includes(f.k)) }); },
       file: opts.file,
       caption: () => opts.caption(avail().filter((f) => pick.includes(f.k))),
     };
@@ -3116,6 +3121,187 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       },
     });
   }
+  // ---- ⏰ best time to fill up (admin_best_fill_times in supabase/fill_times.sql)
+  // dev = cents above (+) / below (−) the same station's average that week; weekdays from every confirmed day price,
+  // time of day only from drivers' reports (chains publish one price a day). Few prices = rough.
+  const SLOT_ORDER = ['night', 'morning', 'midday', 'afternoon', 'evening'];
+  const SLOT_T = {
+    lv: { night: 'naktī', morning: 'no rīta', midday: 'pusdienlaikā', afternoon: 'pēcpusdienā', evening: 'vakarā' },
+    ru: { night: 'ночью', morning: 'утром', midday: 'днём', afternoon: 'после обеда', evening: 'вечером' },
+    en: { night: 'at night', morning: 'in the morning', midday: 'around midday', afternoon: 'in the afternoon', evening: 'in the evening' } };
+  const SLOT_H = { night: '0–6', morning: '6–10', midday: '10–14', afternoon: '14–18', evening: '18–24' };
+  const LOC = (l) => ({ lv: 'lv-LV', ru: 'ru-RU' }[l] || 'en-GB');
+  const dowName = (d, l) => { const n = new Date(2024, 0, d).toLocaleDateString(LOC(l), { weekday: 'long' }); return l === 'en' ? n : n.toLowerCase(); };   // 1 Jan 2024 = Monday
+  const centT = (v, l) => { v = Math.round(v * 10) / 10; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString(LOC(l), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' c'; };
+  const timesOf = (g) => {
+    if (!g) return null;
+    const days = (g.weekdays || []).filter((d) => d.n >= 3).map((d) => ({ ...d, dev: +d.dev }));
+    const slots = (g.slots || []).filter((x) => x.n >= 5).map((x) => ({ ...x, dev: +x.dev })).sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
+    const byDev = [...days].sort((a, b) => a.dev - b.dev), bySlot = [...slots].sort((a, b) => a.dev - b.dev);
+    return { g, days, slots, best: byDev[0], worst: byDev[byDev.length - 1], spread: byDev.length > 1 ? byDev[byDev.length - 1].dev - byDev[0].dev : 0,
+      bestSlot: bySlot.length > 1 ? bySlot[0] : null, worstSlot: bySlot.length > 1 ? bySlot[bySlot.length - 1] : null, enough: days.length >= 5 };
+  };
+  function devBars(rows, nameFn) {   // diverging bars around 0: green = cheaper than the week's average, red = dearer
+    const max = Math.max(0.5, ...rows.map((r) => Math.abs(r.dev)));
+    return rows.map((r) => {
+      const w = Math.abs(r.dev) / max * 50, neg = r.dev < 0;
+      return `<div class="bt-row"><span>${esc(nameFn(r))}</span><div class="bt-bar"><i style="${neg ? 'right:50%' : 'left:50%'};width:${w}%;background:${neg ? 'var(--green)' : 'var(--red)'}"></i><b></b></div>
+        <em>${centT(r.dev, 'en')}</em><small class="muted">${r.n}</small></div>`;
+    }).join('');
+  }
+  let timesGrade = null;
+  async function timesCard(el, days) {
+    if (!el) return;
+    loading(el);
+    let res;
+    try { res = await rpc('admin_best_fill_times', { p_days: days }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_best_fill_times')) el.innerHTML = '<div class="none">Run <b>supabase/fill_times.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(el, e);
+      return;
+    }
+    const grades = (res.grades || []).filter((g) => (g.weekdays || []).length);
+    if (!grades.length) { el.innerHTML = '<div class="none" style="padding:14px">Not enough confirmed prices yet.</div>'; return; }
+    if (!grades.some((g) => g.grade === timesGrade)) timesGrade = grades[0].grade;
+    const draw = () => {
+      const t = timesOf(grades.find((g) => g.grade === timesGrade));
+      const verdict = !t.best ? 'Not enough prices for this grade yet.'
+        : t.spread < 1 ? `The days are within ${centT(t.spread, 'en').replace('+', '')} of each other: when you fill up matters less than where.`
+        : `Cheapest on ${dowName(t.best.dow, 'en')} (${centT(t.best.dev, 'en')}), dearest on ${dowName(t.worst.dow, 'en')} (${centT(t.worst.dev, 'en')}): ${centT(t.spread, 'en').replace('+', '')} a litre, about €${(t.spread / 2).toFixed(2)} on a 50 l tank.`;
+      el.innerHTML = `<div class="chips" id="btGr" style="margin-bottom:10px">${grades.map((g) => `<button data-g="${g.grade}" class="${g.grade === timesGrade ? 'on' : ''}">${grLabel(g.grade)}</button>`).join('')}</div>
+        <p style="margin:0 0 10px">${verdict}${t.enough ? '' : ' <span class="muted">(early numbers: only a few weeks of prices)</span>'}</p>
+        <div class="site-grid"><div><h4 class="bt-h">By weekday</h4>${devBars(t.days, (r) => dowName(r.dow, 'en'))}</div>
+        <div><h4 class="bt-h">By time of day</h4>${t.slots.length ? devBars(t.slots, (r) => cap1(SLOT_T.en[r.slot]) + ' ' + SLOT_H[r.slot]) : '<div class="none" style="padding:10px">Not enough driver reports with a time yet.</div>'}</div></div>
+        <p class="muted" style="font-size:13px;margin:10px 0 0">${t.g.prices} confirmed day prices from ${t.g.stations} stations (drivers + the chains' own prices). Each price is compared with the same station's average that week, so cheap and dear stations and price rises over the month cancel out. Green = cheaper than that week's average, red = dearer; the small number is how many prices each line rests on. Time of day uses only drivers' reports. Make a post: 📸 Posts → ⏰ Best time to fill up.</p>`;
+      $('btGr').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; timesGrade = b.dataset.g; draw(); };
+    };
+    draw();
+  }
+
+  const BT = {
+    lv: { title: 'Kad tankot lētāk', cheap: 'lētākā diena', dear: 'dārgākā diena', vs: 'pret nedēļas vidējo', slot: 'lētākais laiks', tank: 'starpība 50 l tvertnei', prices: 'apstiprinātas cenas no', st: 'stacijām',
+      days: (d) => d ? `pēdējās ${d} dienās` : 'visā laikā', head: (g) => `Kad tankot ${g} lētāk? Pēc MYKARR vadītāju apstiprinātajām cenām:`, small: 'Starpība starp dienām ir maza: svarīgāk ir, KUR tanko, nevis kad.', tail: 'Jo vairāk cenu ziņo vadītāji, jo precīzāk. Cenas kartē:' },
+    ru: { title: 'Когда заправляться дешевле', cheap: 'самый дешёвый день', dear: 'самый дорогой день', vs: 'к средней за неделю', slot: 'лучшее время', tank: 'разница на 50 л', prices: 'подтверждённых цен с', st: 'заправок',
+      days: (d) => d ? `за последние ${d} дней` : 'за всё время', head: (g) => `Когда дешевле заправлять ${g}? По ценам, подтверждённым водителями MYKARR:`, small: 'Разница между днями маленькая: важнее, ГДЕ заправляться, а не когда.', tail: 'Чем больше цен сообщают водители, тем точнее. Цены на карте:' },
+    en: { title: 'When fuel is cheapest', cheap: 'cheapest day', dear: 'dearest day', vs: 'vs the week\u2019s average', slot: 'best time of day', tank: 'difference on a 50 l tank', prices: 'confirmed prices from', st: 'stations',
+      days: (d) => d ? `last ${d} days` : 'all time', head: (g) => `When is ${g} cheapest? From prices confirmed by MYKARR drivers:`, small: 'The days are close: WHERE you fill up matters more than when.', tail: 'The more prices drivers share, the sharper this gets. Prices on the map:' },
+  };
+  let timesDays = 90, timesPick = null;
+  async function timesData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">Which weekday and time of day a fuel grade is cheapest, from confirmed prices (drivers + the chains' own). Each price is compared with the same station's average that week. Few weeks of data = rough: say so in the post.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="btDays">${[30, 90, 365, 0].map((d) => `<button data-d="${d}" class="${d === timesDays ? 'on' : ''}">${d === 365 ? '1 year' : d === 0 ? 'All time' : d + ' days'}</button>`).join('')}</div></div><div id="btBody"></div>`;
+    $('btDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; timesDays = +b.dataset.d; setPic(null); timesData(box, nm, setPic); };
+    const body = $('btBody'); loading(body);
+    let res;
+    try { res = await rpc('admin_best_fill_times', { p_days: timesDays }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_best_fill_times')) body.innerHTML = '<div class="none">Run <b>supabase/fill_times.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    const grades = (res.grades || []).filter((g) => (g.weekdays || []).filter((d) => d.n >= 3).length >= 2);
+    if (!grades.length) { body.innerHTML = '<div class="none">Not enough confirmed prices yet.</div>'; return; }
+    if (!grades.some((g) => g.grade === timesGrade)) timesGrade = grades[0].grade;
+    body.innerHTML = gradeRow('btGrade', grades.map((g) => g.grade), timesGrade) + '<div id="btPrev"></div>';
+    const cur = () => timesOf(grades.find((g) => g.grade === timesGrade));
+    const prev = () => { const t = cur(); $('btPrev').innerHTML = `<div class="card"><div class="site-grid"><div>${devBars(t.days, (r) => dowName(r.dow, 'en'))}</div><div>${t.slots.length ? devBars(t.slots, (r) => cap1(SLOT_T.en[r.slot]) + ' ' + SLOT_H[r.slot]) : '<div class="none" style="padding:10px">No time-of-day numbers yet.</div>'}</div></div></div>`; };
+    const facts = () => {
+      const t = cur(), L = BT[postLang], l = postLang, out = [];
+      if (t.best) out.push({ k: 'best', num: cap1(dowName(t.best.dow, l)), label: `${L.cheap} · ${centT(t.best.dev, l)} ${L.vs}`, line: `✅ ${cap1(L.cheap)}: ${dowName(t.best.dow, l)} (${centT(t.best.dev, l)} ${L.vs})` });
+      if (t.worst && t.worst !== t.best) out.push({ k: 'worst', num: cap1(dowName(t.worst.dow, l)), label: `${L.dear} · ${centT(t.worst.dev, l)} ${L.vs}`, line: `❌ ${cap1(L.dear)}: ${dowName(t.worst.dow, l)} (${centT(t.worst.dev, l)})` });
+      if (t.bestSlot) out.push({ k: 'slot', num: cap1(SLOT_T[l][t.bestSlot.slot]), label: `${L.slot} · ${SLOT_H[t.bestSlot.slot]} · ${centT(t.bestSlot.dev, l)}`, line: `🕒 ${cap1(L.slot)}: ${SLOT_T[l][t.bestSlot.slot]} (${SLOT_H[t.bestSlot.slot]})` });
+      if (t.spread > 0) out.push({ k: 'tank', num: eur(t.spread / 2, l).replace(/0$/, '') + ' €', label: L.tank, line: `💶 ${cap1(L.tank)}: ~${eur(t.spread / 2, l).replace(/0$/, '')} €` });
+      out.push({ k: 'count', num: nfl(t.g.prices), label: `${L.prices} ${nfl(t.g.stations)} ${L.st}`, line: `📊 ${nfl(t.g.prices)} ${L.prices} ${nfl(t.g.stations)} ${L.st}` });
+      return out;
+    };
+    timesPick = ['best', 'worst', 'slot', 'tank'];
+    const mk = () => factPicture(facts, timesPick, {
+      title: () => BT[postLang].title,
+      sub: () => grLabel(timesGrade) + ' · ' + BT[postLang].days(timesDays),
+      file: () => 'mykarr-best-time-' + timesGrade + '-' + todayIso(),
+      caption: (fs) => {
+        const L = BT[postLang], t = cur(), link = 'mykarr.app/map?ref=time' + todayIso().slice(5).replace('-', '');
+        return `${L.head(grLabel(timesGrade))}\n\n${fs.map((f) => f.line).join('\n')}${t.spread < 1 ? '\n\n' + L.small : ''}\n\n${L.tail}\n${link}`;
+      },
+    });
+    $('btGrade').onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return; timesGrade = b.dataset.g;
+      $('btGrade').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      timesPick.splice(0, timesPick.length, ...['best', 'worst', 'slot', 'tank'].filter((k) => facts().some((f) => f.k === k)));
+      prev(); setPic(mk());
+    };
+    timesPick.splice(0, timesPick.length, ...timesPick.filter((k) => facts().some((f) => f.k === k)));
+    prev(); setPic(mk());
+  }
+
+  // ---- ⛽ fuel & car facts (admin_app_stats, same numbers as the Car data tab)
+  const FT = {
+    lv: { title: 'Kā tanko vadītāji', avg: 'vidējā uzpilde', cost: 'vidēji maksā viena uzpilde', full: 'uzpilžu ir pilna bāka', under: (g) => `lētāk par vidējo cenu kartē (${g})`, chain: 'populārākā ķēde', day: 'populārākā tankošanas diena', hour: 'populārākā stunda',
+      year: 'vidējais auto izlaiduma gads', odo: 'vidējais odometrs', make: 'populārākā marka', cons: (f) => `vidējais patēriņš uz 100 km (${f})`, fuels: { petrol: 'benzīns', diesel: 'dīzelis', lpg: 'gāze', electric: 'elektro', hybrid: 'hibrīds' },
+      head: 'MYKARR vadītāji skaitļos:', tail: 'Savas uzpildes, izdevumi un degvielas cenas vienā lietotnē. Pievienojies:' },
+    ru: { title: 'Как заправляются', avg: 'средняя заправка', cost: 'в среднем стоит одна заправка', full: 'заправок до полного бака', under: (g) => `дешевле средней цены на карте (${g})`, chain: 'самая популярная сеть', day: 'самый популярный день заправки', hour: 'самый популярный час',
+      year: 'средний год выпуска авто', odo: 'средний пробег', make: 'самая популярная марка', cons: (f) => `средний расход на 100 км (${f})`, fuels: { petrol: 'бензин', diesel: 'дизель', lpg: 'газ', electric: 'электро', hybrid: 'гибрид' },
+      head: 'Водители MYKARR в цифрах:', tail: 'Заправки, расходы и цены на топливо в одном приложении. Присоединяйся:' },
+    en: { title: 'How drivers fill up', avg: 'average fill-up', cost: 'an average fill-up costs', full: 'of fill-ups are a full tank', under: (g) => `under the map's average price (${g})`, chain: 'most used chain', day: 'busiest fill-up day', hour: 'busiest hour',
+      year: 'average car model year', odo: 'average odometer', make: 'most popular make', cons: (f) => `average use per 100 km (${f})`, fuels: { petrol: 'petrol', diesel: 'diesel', lpg: 'LPG', electric: 'electric', hybrid: 'hybrid' },
+      head: 'MYKARR drivers in numbers:', tail: 'Your fill-ups, costs and fuel prices in one app. Join us:' },
+  };
+  let fuelPick = ['avg', 'full', 'chain', 'day'];
+  async function fuelData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">The fuel and car numbers from 🚗 Car data, as a post. Every number follows the day buttons. Small numbers (a few dozen fill-ups) are honest but thin: All time usually reads best.</p>
+      <div class="row" style="margin-bottom:12px"><div class="seg" id="pfDays">${[30, 90, 365, 0].map((d) => `<button data-d="${d}" class="${d === carDays ? 'on' : ''}">${d === 365 ? '1 year' : d === 0 ? 'All time' : d + ' days'}</button>`).join('')}</div>
+      <label class="cd-sw"><input type="checkbox" id="pfMine" ${incMine ? 'checked' : ''}> Include my accounts</label></div><div id="pfBody"></div>`;
+    const again = () => { setPic(null); loaded.delete('cardata'); fuelData(box, nm, setPic); };
+    $('pfDays').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; carDays = +b.dataset.d; again(); };
+    $('pfMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} again(); };
+    const body = $('pfBody'); loading(body);
+    let s;
+    try { s = await rpc('admin_app_stats', { p_days: carDays, p_include_mine: incMine }); }
+    catch (e) { failed(body, e); return; }
+    body.innerHTML = '';
+    const F = s.fuel || {}, C = s.cars || {};
+    const dec = (v, d, l) => Number(v).toLocaleString(LOC(l), { minimumFractionDigits: d, maximumFractionDigits: d });
+    const stRows = (F.stations || []).map((x) => { const p = nm.get('fuel', x.id); return { brand: (p && p.brand) || brandOf(p && p.name), n: x.n }; })
+      .concat((F.station_names || []).map((x) => ({ brand: brandOf(x.name), n: x.n }))).filter((r) => r.brand);
+    const chains = merge(stRows, (r) => r.brand, (r) => r.brand), chainsN = chains.reduce((a, c) => a + c.n, 0);
+    const byDay = Array(8).fill(0), byHour = Array(24).fill(0);
+    for (const [d, h, n] of F.heat || []) { byDay[d] += n; if (h != null) byHour[h] += n; }
+    const topDay = byDay.indexOf(Math.max(...byDay.slice(1))), topHour = byHour.indexOf(Math.max(...byHour));
+    const under = (F.grades || []).filter((g) => g.paid != null && g.map != null && g.n >= 3).map((g) => ({ g: g.grade, c: Math.round((g.paid - g.map) * 100) })).filter((x) => x.c < 0).sort((a, b) => a.c - b.c)[0];
+    const makes = merge(C.makes || [], (r) => makeName(r.make).toLowerCase(), (r) => makeName(r.make));
+    const cons = (F.consumption || []).filter((c) => c.cars > 0 && c.fuel !== 'electric').sort((a, b) => b.cars - a.cars)[0];
+    const facts = () => {
+      const L = FT[postLang], l = postLang, out = [];
+      const add = (k, num, label) => out.push({ k, num, label, line: `• ${num} ${label}` });
+      if (F.avg_litres != null) add('avg', dec(F.avg_litres, 1, l) + ' l', L.avg);
+      if (F.avg_cost != null) add('cost', dec(F.avg_cost, 2, l) + ' €', L.cost);
+      if (F.fill_ups) add('full', Math.round(F.full_tank / F.fill_ups * 100) + '%', L.full);
+      if (under) add('under', centT(under.c, l).replace(',0', '').replace('.0', ''), L.under(grLabel(under.g)));
+      if (chains.length && chainsN) add('chain', chains[0].name, `${L.chain} · ${Math.round(chains[0].n / chainsN * 100)}%`);
+      if (byDay[topDay]) add('day', cap1(dowName(topDay, l)), L.day);
+      if (byHour[topHour]) add('hour', `${topHour}:00–${topHour + 1}:00`, L.hour);
+      if (C.avg_year) add('year', String(C.avg_year), L.year);
+      if (C.avg_odometer) add('odo', nfl(Math.floor(C.avg_odometer / 1000) * 1000) + ' km', L.odo);
+      if (makes.length) add('make', makes[0].name, L.make);
+      if (cons) add('cons', dec(cons.per100, 1, l) + ' l', L.cons(L.fuels[cons.fuel] || cons.fuel));
+      return out;
+    };
+    const have = facts().map((f) => f.k);
+    fuelPick.splice(0, fuelPick.length, ...fuelPick.filter((k) => have.includes(k)));
+    for (const k of have) if (fuelPick.length < 3 && !fuelPick.includes(k)) fuelPick.push(k);
+    if (have.length < 2) { body.innerHTML = '<div class="none">Not enough fill-ups in this period yet.</div>'; return; }
+    setPic(factPicture(facts, fuelPick, {
+      url: 'mykarr.app',
+      title: () => FT[postLang].title,
+      sub: () => BT[postLang].days(carDays) + ' · ' + todayText(),
+      file: () => 'mykarr-fuel-facts-' + todayIso(),
+      caption: (fs) => {
+        const L = FT[postLang], link = 'mykarr.app/join?ref=fuel' + todayIso().slice(5).replace('-', '');
+        return `${L.head}\n\n${fs.map((f) => f.line).join('\n')}\n\n${L.tail}\n${link}`;
+      },
+    }));
+  }
+
   // ---- 🎁 Year recap: a carousel of slides like the "Wrapped" posts (Threads takes up to 10 pictures).
   // Numbers: admin_app_stats(0 = all time) + admin_site_stats(365, optional) + places on the map; milestones from story.html.
   const RECAP_START = '2026-10-27';   // first written-down day of the project (same as story.html START)
