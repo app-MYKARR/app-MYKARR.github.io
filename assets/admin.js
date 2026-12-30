@@ -919,13 +919,14 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     ['stationsPriced', 'Stations priced', [1, 10, 50, 150]], ['pioneer', 'Pioneer', [1, 10, 25]], ['confirmsGiven', 'Fact checker (👍 given)', [10, 50, 200]],
     ['confirmedByOthers', 'Trusted source (👍 received)', [10, 50, 200]], ['placesRated', 'Critic (places rated)', [10, 50, 150]],
     ['activeDays', 'Regular (active days)', [7, 30, 100]], ['cartographer', 'Cartographer', [1, 5, 20]], ['coPilot', 'Co-pilot', [1]], ['handover', 'Handover', [1]],
-    ['ambassador', 'Ambassador', [1, 3, 10]], ['joinedWithFriend', 'Plus one', [1]], ['janiFillUp', '🤫 Jāņi fill-up', [1]], ['christmasRun', '🤫 Christmas run', [1]],
-    ['newYearFillUp', '🤫 Midnight run', [1]], ['winterReady', '🤫 Winter ready', [1]], ['acrossLatvia', '🤫 Across Latvia', [4]], ['speedDemon', '🤫 Speed demon', [3]]];
+    ['ambassador', 'Ambassador', [1, 3, 10]], ['joinedWithFriend', 'Plus one', [1]],
+    ['crew', '👥 Crew (team)', [1, 10, 50]], ['tagTeam', '👥 Tag team (weeks)', [4, 12, 52]], ['pitCrew', '👥 Pit crew (months)', [1, 6, 12]], ['janiFillUp', '🤫 Jāņi fill-up', [1]], ['christmasRun', '🤫 Christmas run', [1]],
+    ['newYearFillUp', '🤫 Midnight run', [1]], ['winterReady', '🤫 Winter ready', [1]], ['acrossLatvia', '🤫 Across Latvia', [4]], ['speedDemon', '🤫 Speed demon', [3]], ['roadTrip', '🤫 Road trip (team)', [1]]];
   const W_BNAME = Object.fromEntries(W_BADGES.map(([id, n]) => [id, n]));
   const W_COVERS = { speed_0: null, speed_50: null, speed_100: ['fillUps', 2], speed_200: ['km', 3], speed_250: ['km', 4], odometer: ['km', 5],
     fuel_empty: null, fuel_quarter: ['fillUps', 25, 'count'], fuel_half: ['fillUps', 3], fuel_full: ['fillUps', 4], price: ['stationsPriced', 2],
     revs_low: null, revs_high: 'trusted', coolant: ['services', 2], volts: ['activeDays', 2], boost: ['mods', 2], eco: ['cleanRecord', 1],
-    co_pilot: ['coPilot', 1], handover: ['handover', 1], plus_one: ['joinedWithFriend', 1], on_air: ['ambassador', 1], convoy: ['ambassador', 3],
+    co_pilot: ['coPilot', 1], duo: ['crew', 1], handover: ['handover', 1], plus_one: ['joinedWithFriend', 1], on_air: ['ambassador', 1], convoy: ['ambassador', 3],
     on_time: ['onTime', 1], stars: ['placesRated', 1], compass: ['acrossLatvia', 1], winter: ['winterReady', 1], christmas: ['christmasRun', 1],
     new_year: ['newYearFillUp', 1], jani: ['janiFillUp', 1], speed_demon: ['speedDemon', 1] };
   const coverRule = (x) => (x === 'trusted' ? 'Trusted scout' : !x ? 'Free' : x[2] === 'count' || x.count != null

@@ -141,3 +141,6 @@ main#app{max-width:880px;margin:0 auto;padding:26px 18px 70px}
 .pf-event small{display:block;font-weight:500;color:var(--muted);font-size:12px}.pf-event.live small{color:rgba(255,255,255,.9)}
 .pf-event .bo{flex:none;padding:3px 10px;border-radius:99px;background:#ff7a18;color:#fff;font-weight:900}
 .pf-event.live .bo{background:#fff;color:#e5267a}.pf-event .ch{flex:none;font-size:20px;opacity:.8}
+.pf-carchips{justify-content:flex-start!important}
+.pf-carchips .pf-btn2{font-size:13px;padding:6px 12px;border-radius:999px}
+.pf-carchips .pf-btn2.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card))}

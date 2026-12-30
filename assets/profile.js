@@ -277,7 +277,7 @@
 
   // ---- covers (lib/services/profile_service.dart)
   const COVER_GROUPS = { speed: ['speed_0', 'speed_50', 'speed_100', 'speed_200', 'speed_250', 'odometer'], fuel: ['fuel_empty', 'fuel_quarter', 'fuel_half', 'fuel_full', 'price'],
-    engine: ['revs_low', 'revs_high', 'coolant', 'volts', 'boost', 'eco'], people: ['co_pilot', 'handover', 'plus_one', 'on_air', 'convoy'], special: ['on_time', 'stars'],
+    engine: ['revs_low', 'revs_high', 'coolant', 'volts', 'boost', 'eco'], people: ['co_pilot', 'duo', 'handover', 'plus_one', 'on_air', 'convoy'], special: ['on_time', 'stars'],
     secret: ['compass', 'winter', 'christmas', 'new_year', 'jani', 'speed_demon'] };
   const PRESETS = Object.values(COVER_GROUPS).flat();
   const RENAMED = { speedometer: 'speed_200', speed: 'speed_200', racing_stripes: 'revs_high', carbon_stripes: 'revs_high', race_track: 'revs_high', carbon: 'revs_low' };
@@ -286,7 +286,7 @@
   const headerFile = (h) => (h && !h.startsWith('preset:') ? h : null);
   const COVER_TITLE = { speed_0: 'coverSpeed0', speed_50: 'coverSpeed50', speed_100: 'coverSpeed100', speed_200: 'coverSpeed200', speed_250: 'coverSpeed250', fuel_empty: 'coverFuelEmpty',
     fuel_quarter: 'coverFuelQuarter', fuel_half: 'coverFuelHalf', fuel_full: 'coverFuelFull', revs_low: 'coverRevsLow', revs_high: 'coverRevsHigh', coolant: 'coverCoolant', on_time: 'coverOnTime',
-    eco: 'coverEco', price: 'coverPrice', stars: 'coverStars', volts: 'coverVolts', co_pilot: 'coverCoPilot', handover: 'coverHandover', plus_one: 'coverPlusOne', on_air: 'coverOnAir',
+    eco: 'coverEco', price: 'coverPrice', stars: 'coverStars', volts: 'coverVolts', co_pilot: 'coverCoPilot', duo: 'coverDuo', handover: 'coverHandover', plus_one: 'coverPlusOne', on_air: 'coverOnAir',
     convoy: 'coverConvoy', boost: 'coverBoost', odometer: 'coverOdometer', compass: 'coverCompass', winter: 'coverWinter', christmas: 'coverChristmas', new_year: 'coverNewYear', jani: 'coverJani',
     speed_demon: 'coverSpeedDemon' };
   const GROUP_TITLE = { speed: 'coverGroupSpeed', fuel: 'coverGroupFuel', engine: 'coverGroupEngine', people: 'coverGroupPeople', special: 'coverGroupSpecial', secret: 'coverGroupSecret' };
@@ -302,15 +302,18 @@
     confirmedByOthers: ['scout', '🛡️', 'bConfirmedByOthers', 'bConfirmedByOthersText'], placesRated: ['scout', '⭐', 'badgeCritic', 'bPlacesRatedText'],
     activeDays: ['scout', '📅', 'badgeRegular', 'bActiveDaysText'], cartographer: ['scout', '📍', 'bCartographer', 'bCartographerText'],
     coPilot: ['people', '👥', 'bCoPilot', 'bCoPilotText'], handover: ['people', '🔑', 'bHandover', 'bHandoverText'], ambassador: ['people', '📣', 'bAmbassador', 'bAmbassadorText'],
-    joinedWithFriend: ['people', '🤝', 'bJoinedWithFriend', 'bJoinedWithFriendText'], janiFillUp: ['secret', '🌼', 'bJani', 'bJaniText'],
+    joinedWithFriend: ['people', '🤝', 'bJoinedWithFriend', 'bJoinedWithFriendText'],
+    crew: ['team', '🫂', 'bCrew', 'bCrewText'], tagTeam: ['team', '⛽', 'bTagTeam', 'bTagTeamText'], pitCrew: ['team', '🔧', 'bPitCrew', 'bPitCrewText'],
+    janiFillUp: ['secret', '🌼', 'bJani', 'bJaniText'],
     christmasRun: ['secret', '🎄', 'bChristmas', 'bChristmasText'], newYearFillUp: ['secret', '🎆', 'bNewYear', 'bNewYearText'],
     winterReady: ['secret', '❄️', 'bWinter', 'bWinterText'], acrossLatvia: ['secret', '🗺️', 'bAcross', 'bAcrossText'], speedDemon: ['secret', '⚡', 'badgeSpeedDemon', 'bSpeedDemonText'],
+    roadTrip: ['secret', '🛣', 'bRoadTrip', 'bRoadTripText'],
   };
-  const CATS = ['garage', 'fuel', 'care', 'road', 'builds', 'scout', 'people', 'secret'];
-  const CAT_TITLE = { garage: 'badgeCatGarage', fuel: 'badgeCatFuel', care: 'badgeCatCare', road: 'badgeCatRoad', builds: 'badgeCatBuilds', scout: 'badgeCatScout', people: 'bCatPeople', secret: 'bCatSecret' };
+  const CATS = ['garage', 'fuel', 'care', 'road', 'builds', 'scout', 'people', 'team', 'secret'];
+  const CAT_TITLE = { garage: 'badgeCatGarage', fuel: 'badgeCatFuel', care: 'badgeCatCare', road: 'badgeCatRoad', builds: 'badgeCatBuilds', scout: 'badgeCatScout', people: 'bCatPeople', team: 'bCatTeam', secret: 'bCatSecret' };
   const LEVEL_COLORS = ['#CD7F32', '#B8C2CC', '#F2C230', '#7FD1E6', '#B98CFF'];
   const COVER_UNLOCKS = { speed_100: ['fillUps', 2], fuel_half: ['fillUps', 3], speed_200: ['km', 3], fuel_full: ['fillUps', 4], speed_250: ['km', 4], coolant: ['services', 2],
-    on_time: ['onTime', 1], eco: ['cleanRecord', 1], boost: ['mods', 2], price: ['stationsPriced', 2], stars: ['placesRated', 1], volts: ['activeDays', 2], co_pilot: ['coPilot', 1],
+    on_time: ['onTime', 1], eco: ['cleanRecord', 1], boost: ['mods', 2], price: ['stationsPriced', 2], stars: ['placesRated', 1], volts: ['activeDays', 2], co_pilot: ['coPilot', 1], duo: ['crew', 1],
     handover: ['handover', 1], plus_one: ['joinedWithFriend', 1], on_air: ['ambassador', 1], convoy: ['ambassador', 3], odometer: ['km', 5], compass: ['acrossLatvia', 1],
     winter: ['winterReady', 1], christmas: ['christmasRun', 1], new_year: ['newYearFillUp', 1], jani: ['janiFillUp', 1], speed_demon: ['speedDemon', 1] };
   const SECRET_COVERS = ['compass', 'winter', 'christmas', 'new_year', 'jani', 'speed_demon'];
@@ -409,6 +412,39 @@
         if ((m.photoFiles || []).length && (m.beforePhotoFiles || []).length) beforeAfter = true;
       }
     }
+    // Profile stats are about the CARS (2026-12-30, like the app's LifetimeStats.perCar): every car, everyone's records.
+    // Team badges: me and one other person on the same car, each doing their part; the best pair wins.
+    const perCar = [];
+    let crew = 0, tagTeam = 0, pitCrew = 0, roadTrip = false;
+    const mineItem = (it) => it.created_by === me || (!it.created_by && ownCar(it.car_id));
+    const wk = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return m.toDateString(); };
+    const mo = (d) => d.getFullYear() + '-' + d.getMonth(), dy = (d) => d.toDateString();
+    for (const car of D.cars) {
+      const items = D.items.filter((it) => String(it.car_id) === car.id).map((it) => ({ ...it, d: parse(it.data) })).filter((it) => it.d);
+      const kind = (k) => items.filter((it) => it.kind === k);
+      const kms = kind('mileage').map((it) => +it.d.km || 0).sort((a, b) => a - b);
+      let cSpent = 0;
+      kind('fuel').forEach((it) => { cSpent += +it.d.cost || 0; });
+      kind('service').forEach((it) => { cSpent += +it.d.cost || 0; });
+      kind('ticket').forEach((it) => { if (it.d.status === 'paid' || it.d.status === 'unpaid') cSpent += +it.d.amount || 0; });
+      const others = new Set(items.map((it) => it.created_by).filter((a) => a && a !== me));
+      perCar.push({ id: car.id, name: car.nickname || [car.make, car.model].filter(Boolean).join(' ') || '?', shared: !ownCar(car.id) || others.size > 0,
+        stats: { km: kms.length > 1 ? kms[kms.length - 1] - kms[0] : 0, fillUps: kind('fuel').length, services: kind('service').length, spent: cSpent, cars: 1 } });
+      const myFills = kind('fuel').filter(mineItem).map((it) => ({ d: date(it.d.date), at: it.d.stationId || fold(it.d.station || '') })).filter((x) => x.d);
+      const myServMonths = new Set(kind('service').filter(mineItem).map((it) => date(it.d.date)).filter(Boolean).map(mo));
+      const mineCount = items.filter((it) => it.kind !== 'mileage' && mineItem(it)).length;
+      for (const o of others) {
+        const theirs = (it) => it.created_by === o;
+        crew = Math.max(crew, Math.min(mineCount, items.filter((it) => it.kind !== 'mileage' && theirs(it)).length));
+        const their = kind('fuel').filter(theirs).map((it) => ({ d: date(it.d.date), at: it.d.stationId || fold(it.d.station || '') })).filter((x) => x.d);
+        const myW = new Set(myFills.map((x) => wk(x.d)));
+        tagTeam = Math.max(tagTeam, new Set(their.map((x) => wk(x.d)).filter((x) => myW.has(x))).size);
+        const theirServMonths = new Set(kind('service').filter(theirs).map((it) => date(it.d.date)).filter(Boolean).map(mo));
+        const pit = new Set([...their.map((x) => mo(x.d)).filter((m) => myServMonths.has(m)), ...myFills.map((x) => mo(x.d)).filter((m) => theirServMonths.has(m))]);
+        pitCrew = Math.max(pitCrew, pit.size);
+        if (myFills.some((a) => their.some((b) => dy(a.d) === dy(b.d) && a.at && b.at && a.at !== b.at))) roadTrip = true;
+      }
+    }
     ticketDates.sort((a, b) => a - b);
     const cleanSince = ticketDates.length ? ticketDates[ticketDates.length - 1] : firstData;
     const cleanDays = cleanSince ? Math.max(0, Math.min(1095, Math.floor((now - cleanSince) / 864e5))) : 0;
@@ -428,6 +464,7 @@
       pioneer: [s.pioneers || 0, [1, 10, 25]], confirmsGiven: [s.confirmations_given || 0, [10, 50, 200]], confirmedByOthers: [s.confirmations_received || 0, [10, 50, 200]],
       placesRated: [(D.ratings || []).length, [10, 50, 150]], activeDays: [s.active_days || 0, [7, 30, 100]], cartographer: [approved, [1, 5, 20]],
       coPilot: [pe.shared_cars || 0, [1]], handover: [pe.handovers || 0, [1]], ambassador: [pe.invited_joined || 0, [1, 3, 10]], joinedWithFriend: [pe.was_referred ? 1 : 0, [1]],
+      crew: [crew, [1, 10, 50]], tagTeam: [tagTeam, [4, 12, 52]], pitCrew: [pitCrew, [1, 6, 12]], roadTrip: [roadTrip ? 1 : 0, [1]],
       janiFillUp: [jani ? 1 : 0, [1]], christmasRun: [christmas ? 1 : 0, [1]], newYearFillUp: [newYear ? 1 : 0, [1]], winterReady: [winter ? 1 : 0, [1]],
       acrossLatvia: [regions.size, [4]], speedDemon: [speeding, [3]],
     };
@@ -456,7 +493,9 @@
     const showcase = badges.filter((b) => b.earned).sort((a, b) => b.level - a.level || (a.cat === 'secret' ? -1 : b.cat === 'secret' ? 1 : b.fraction - a.fraction)).slice(0, 3);
     const nextGoal = badges.filter((b) => !b.maxed && b.cat !== 'secret').sort((a, b) => b.fraction - a.fraction)[0] || null;
     return { badges, by, quest, trusted, live, coverUnlocked, showcase, nextGoal,
-      stats: { km, fillUps: fillDates.length, services: serviceDates.length, spent, cars: ownCars.length } };
+      stats: { km: perCar.reduce((a, c) => a + c.stats.km, 0), fillUps: perCar.reduce((a, c) => a + c.stats.fillUps, 0),
+        services: perCar.reduce((a, c) => a + c.stats.services, 0), spent: perCar.reduce((a, c) => a + c.stats.spent, 0), cars: D.cars.length,
+        perCar: perCar.length > 1 ? perCar : [] } };
   }
 
   const badgeTitle = (b) => (b.hidden ? T('bSecret') : T(B[b.id][2]));
@@ -628,13 +667,29 @@
     const plural = (n) => (lang === 'ru' ? f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]
       : lang === 'lv' ? f[(n % 10 === 1 && n % 100 !== 11) ? 0 : 1] : f[n === 1 ? 0 : 1]);
     let open = false; try { open = localStorage.getItem('pf_stats_open') === '1'; } catch (e) { /* private mode */ }
+    const all = A.stats, pick = (all.perCar || []).find((c) => c.id === P.statsCar);
+    const S = pick ? pick.stats : all;
+    if (pick) days = null;
+    const chips = (all.perCar || []).length ? `<div class="pf-row pf-carchips" style="gap:6px;flex-wrap:wrap;margin-top:14px">${[null, ...all.perCar].map((c) =>
+      `<button class="pf-btn2${(c ? c.id : null) === (pick ? pick.id : null) ? ' on' : ''}" data-scar="${c ? esc(c.id) : ''}">${esc(c ? (c.shared ? '👥 ' : '') + c.name : T('statsAllCars'))}</button>`).join('')}</div>` : '';
     return `<details class="pf-card pf-pad pf-statsbox" id="statsBox"${open ? ' open' : ''}><summary>
         <span class="ic">📊</span><div style="flex:1"><h2 class="pf-h" style="margin:0">${esc(T('statsLifetime'))}</h2>
-        <div class="pf-muted pf-small">${esc(num(A.stats.km))} km · ${esc(A.stats.fillUps + ' ' + plural(A.stats.fillUps))} · €${esc(num(Math.round(A.stats.spent)))}</div></div><span class="chev">⌄</span></summary>
+        <div class="pf-muted pf-small">${esc(num(S.km))} km · ${esc(S.fillUps + ' ' + plural(S.fillUps))} · €${esc(num(Math.round(S.spent)))}</div></div><span class="chev">⌄</span></summary>
+      ${chips}
       <div class="pf-stats" style="margin-top:14px">
-        ${[[num(A.stats.km), 'statKmTracked'], [A.stats.fillUps, 'statFillUps'], [A.stats.services, 'statServices'], ['€' + Math.round(A.stats.spent), 'statSpent'], [A.stats.cars, 'statCars'], days != null ? [num(days), 'statDays'] : null]
+        ${[[num(S.km), 'statKmTracked'], [S.fillUps, 'statFillUps'], [S.services, 'statServices'], ['€' + Math.round(S.spent), 'statSpent'], [S.cars, 'statCars'], days != null ? [num(days), 'statDays'] : null]
           .filter(Boolean).map(([v, k]) => `<div class="pf-stat"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
+      ${(all.perCar || []).some((c) => c.shared) ? `<div class="pf-muted pf-small" style="margin-top:12px">${esc(T('statsSharedNote'))}</div>` : ''}
       <div class="pf-muted pf-small" style="margin-top:12px">${esc(w('appNote'))}</div></details>`;
+  }
+
+  function wireStats(A, days) {
+    const box = $('statsBox'); if (!box) return;
+    box.addEventListener('toggle', (e) => { try { localStorage.setItem('pf_stats_open', e.target.open ? '1' : '0'); } catch (x) { /* private mode */ } });
+    box.querySelectorAll('[data-scar]').forEach((b) => { b.onclick = (e) => {
+      e.preventDefault(); P.statsCar = b.dataset.scar || null;
+      box.outerHTML = statsCard(A, days); wireStats(A, days);
+    }; });
   }
 
   function renderProfile() {
@@ -681,7 +736,7 @@
         }).join('')}
       </div>`;
     $('btnEdit').onclick = openEdit;
-    if ($('statsBox')) $('statsBox').addEventListener('toggle', (e) => { try { localStorage.setItem('pf_stats_open', e.target.open ? '1' : '0'); } catch (x) { /* private mode */ } });
+    wireStats(A, days);
     if ($('points')) {
       $('points').onclick = (e) => {
         const ev = e.target.closest('[data-ev]');
