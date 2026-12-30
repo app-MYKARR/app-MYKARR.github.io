@@ -336,6 +336,22 @@
   }
   const addMonths = (d, n) => { const m = d.getMonth() + n, y = d.getFullYear() + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; const last = new Date(y, mm + 1, 0).getDate(); return new Date(y, mm, Math.min(d.getDate(), last)); };
 
+  // Litres (kWh) per 100 km from fill-ups: same as FuelStats.of in the app and fuelStats() in garage.js.
+  function consumption(fills) {
+    const wo = fills.map((e) => ({ amount: +e.amount || 0, odometer: e.odometer == null ? null : +e.odometer, fullTank: e.fullTank !== false, est: !!e.odometerEstimated, d: date(e.date) }))
+      .filter((e) => e.odometer != null).sort((a, b) => a.odometer - b.odometer || a.d - b.d);
+    let lastFull = null, since = 0, mf = 0, md = 0;
+    for (const e of wo) {
+      if (lastFull == null) { if (e.fullTank) lastFull = e.odometer; continue; }
+      since += e.amount;
+      if (e.fullTank) { const dist = e.odometer - lastFull; if (dist > 0) { mf += since; md += dist; } lastFull = e.odometer; since = 0; }
+    }
+    let cons = md > 0 && mf > 0 ? mf / md * 100 : null, est = false;
+    if (cons != null && wo.some((e) => e.est)) est = true;
+    if (cons == null && wo.length >= 5) { const dist = wo[wo.length - 1].odometer - wo[0].odometer; if (dist >= 1500) { const used = wo.slice(1).reduce((x, e) => x + e.amount, 0); if (used > 0) { cons = used / dist * 100; est = true; } } }
+    return { cons, est };
+  }
+
   function compute(D) {
     const now = new Date();
     // Badges count only what this person did (2026-12-28, same rule as the app's Achievements.load): records they
@@ -428,8 +444,11 @@
       kind('service').forEach((it) => { cSpent += +it.d.cost || 0; });
       kind('ticket').forEach((it) => { if (it.d.status === 'paid' || it.d.status === 'unpaid') cSpent += +it.d.amount || 0; });
       const others = new Set(items.map((it) => it.created_by).filter((a) => a && a !== me));
+      const fs = consumption(kind('fuel').map((it) => it.d));
+      const cKm = kms.length > 1 ? kms[kms.length - 1] - kms[0] : 0;
       perCar.push({ id: car.id, name: car.nickname || [car.make, car.model].filter(Boolean).join(' ') || '?', shared: !ownCar(car.id) || others.size > 0,
-        stats: { km: kms.length > 1 ? kms[kms.length - 1] - kms[0] : 0, fillUps: kind('fuel').length, services: kind('service').length, spent: cSpent, cars: 1 } });
+        cons: fs.cons, est: fs.est, electric: car.fuel === 'electric', costPer100: cKm > 0 ? cSpent / cKm * 100 : null,
+        stats: { km: cKm, fillUps: kind('fuel').length, services: kind('service').length, spent: cSpent, cars: 1 } });
       const myFills = kind('fuel').filter(mineItem).map((it) => ({ d: date(it.d.date), at: it.d.stationId || fold(it.d.station || '') })).filter((x) => x.d);
       const myServMonths = new Set(kind('service').filter(mineItem).map((it) => date(it.d.date)).filter(Boolean).map(mo));
       const mineCount = items.filter((it) => it.kind !== 'mileage' && mineItem(it)).length;
@@ -662,6 +681,7 @@
     $('sClose').onclick = closeSheet;
   }
   // Lifetime stats: folded to one line (km · fill-ups · €) until opened, like the app; remembered here.
+  const dec1 = (v, d) => { const t = v.toFixed(d); return lang === 'en' ? t : t.replace('.', ','); };
   function statsCard(A, days) {
     const t = PT[lang] || PT.en, f = t.fills;
     const plural = (n) => (lang === 'ru' ? f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]
@@ -677,7 +697,10 @@
         <div class="pf-muted pf-small">${esc(num(S.km))} km · ${esc(S.fillUps + ' ' + plural(S.fillUps))} · €${esc(num(Math.round(S.spent)))}</div></div><span class="chev">⌄</span></summary>
       ${chips}
       <div class="pf-stats" style="margin-top:14px">
-        ${[[num(S.km), 'statKmTracked'], [S.fillUps, 'statFillUps'], [S.services, 'statServices'], ['€' + Math.round(S.spent), 'statSpent'], [S.cars, 'statCars'], days != null ? [num(days), 'statDays'] : null]
+        ${[[num(S.km), 'statKmTracked'], [S.fillUps, 'statFillUps'], [S.services, 'statServices'], ['€' + Math.round(S.spent), 'statSpent'],
+          ...(pick ? [[pick.cons == null ? '–' : (pick.est ? '≈ ' : '') + dec1(pick.cons, 1), pick.electric ? 'statConsKwh' : 'statConsLiters'],
+            [pick.costPer100 == null ? '–' : '€' + dec1(pick.costPer100, 2), 'statCostPer100']] : [[S.cars, 'statCars']]),
+          days != null ? [num(days), 'statDays'] : null]
           .filter(Boolean).map(([v, k]) => `<div class="pf-stat"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
       ${(all.perCar || []).some((c) => c.shared) ? `<div class="pf-muted pf-small" style="margin-top:12px">${esc(T('statsSharedNote'))}</div>` : ''}
       <div class="pf-muted pf-small" style="margin-top:12px">${esc(w('appNote'))}</div></details>`;
