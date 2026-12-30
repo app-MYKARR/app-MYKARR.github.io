@@ -308,7 +308,10 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         <iframe id="emPrev" style="width:100%;height:620px;border:1px solid var(--line,#2a3640);border-radius:12px;background:#eef2f4;margin-top:10px"></iframe></div>
       <div class="card" style="margin-top:12px"><h3>4. Send</h3><div class="f">
         <label for="emName">Campaign name (only you see it)</label><input type="text" id="emName" maxlength="120" placeholder="e.g. 1.1.2 update">
-        <div class="row" style="gap:8px;margin-top:12px"><button class="btn2" id="emTest">🧪 Send a test to me (LV + EN + RU)</button>
+        <label for="emTo">Send a test to (empty = your own email)</label>
+        <input type="text" id="emTo" maxlength="200" placeholder="your own email" inputmode="email" autocomplete="email">
+        <div class="seg" id="emTestLang" style="margin-top:8px">${[['all', 'LV + EN + RU'], ['lv', 'LV'], ['en', 'EN'], ['ru', 'RU']].map(([k, t]) => `<button data-l="${k}" class="${(em.testLang || 'all') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+        <div class="row" style="gap:8px;margin-top:12px"><button class="btn2" id="emTest">🧪 Send test</button>
           <button class="btn1" id="emGo">✉ Send to <span id="emCount"></span></button></div>
         <div class="msg" id="emMsg" style="margin-top:10px"></div></div></div>
       <h2 class="sec-h" style="margin-top:22px">Past campaigns</h2>
@@ -333,9 +336,17 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const check = () => { const bad = ['lv', 'en', 'ru'].find((l) => !em.mails[l].su.trim() || !em.mails[l].body.trim()); if (bad) { toast(bad.toUpperCase() + ': subject or text is empty'); return false; } return true; };
     const say = (cls, t) => { const m = $('emMsg'); m.className = 'msg ' + cls; m.textContent = t; };
 
+    $('emTo').value = em.testTo || '';
+    $('emTo').oninput = () => { em.testTo = $('emTo').value; };
+    $('emTestLang').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; em.testLang = b.dataset.l;
+      document.querySelectorAll('#emTestLang button').forEach((x) => x.classList.toggle('on', x === b)); };
     $('emTest').onclick = async () => {
       if (!check()) return; const b = $('emTest'); b.disabled = true;
-      try { const r = await emInvoke({ test: true, mails: emMails() }); say(r.failed.length ? 'err' : 'ok', `Sent ${r.sent} test email${r.sent === 1 ? '' : 's'} to ${r.to}` + (r.failed.length ? ' · failed: ' + r.failed[0].error : '. Check your inbox (and the spam folder).')); }
+      const to = $('emTo').value.trim();
+      if (to && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { say('err', 'That doesn\'t look like an email address.'); b.disabled = false; return; }
+      let mails = emMails(); const tl = em.testLang || 'all';
+      if (tl !== 'all') mails = { [tl]: mails[tl] };
+      try { const r = await emInvoke({ test: true, mails, ...(to ? { to } : {}) }); say(r.failed.length ? 'err' : 'ok', `Sent ${r.sent} test email${r.sent === 1 ? '' : 's'} to ${r.to}` + (r.failed.length ? ' · failed: ' + r.failed[0].error : '. Check your inbox (and the spam folder).')); }
       catch (e) { say('err', 'Not sent: ' + e.message); }
       b.disabled = false;
     };
