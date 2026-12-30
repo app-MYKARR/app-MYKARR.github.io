@@ -1543,4 +1543,11 @@ window.ADM_LV = {"MYKARR admin":"MYKARR admins",
 "In the carousel":"Karuselī",
 "⬇ Download all slides":"⬇ Lejupielādēt visus slaidus",
 "The cover is always first":"Vāks vienmēr ir pirmais",
-"{1} pictures downloaded":"Lejupielādētas {1} bildes"};
+"{1} pictures downloaded":"Lejupielādētas {1} bildes",
+"✎ changed":"✎ mainīta",
+"Built-in: only you can change it. Saving changes this one, no copy.":"Iebūvēta: mainīt vari tikai tu. Saglabājot mainās šī, kopija netiek veidota.",
+"Built-in templates":"Iebūvētās veidnes",
+"Back to the original":"Atpakaļ uz sākotnējo",
+"Run the newest supabase/email_templates.sql in Supabase first.":"Vispirms palaid jaunāko supabase/email_templates.sql Supabase.",
+"\"? Your changes to it are lost.":"\"? Tavas izmaiņas tajā pazudīs.",
+"Put \"":"Atgriezt \""};

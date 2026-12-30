@@ -283,13 +283,21 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     builtIns = [];
     // each built-in gets its own banner (img/email/<banner>_<lang>.jpg)
     const BAN = { update: 'new_version', iphone: 'iphone', feedback: 'feedback', invite: 'testers', remind: 'testers', comeback: 'welcome' };
-    Object.entries(EM_TPL).forEach(([k, t]) => builtIns.push({ id: 'b:' + k, builtIn: true, name: t.name + ' (built-in)', kind: 'campaign',
+    Object.entries(EM_TPL).forEach(([k, t]) => builtIns.push({ id: 'b:' + k, key: k, builtIn: true, name: t.name + ' (built-in)', kind: 'campaign',
       doc: k === 'blank' ? ES().blank() : ES().fromTexts(t.mails, { banner: BAN[k] || 'banner' }) }));
     [['invite', '🧪 Tester invite'], ['remind', '🔔 Tester reminder'], ['comeback', '👋 Welcome back']].forEach(([k, n]) => {
-      if (T[k]) builtIns.push({ id: 'b:' + k, builtIn: true, name: n + ' (built-in)', kind: k, doc: ES().fromTexts(T[k], { banner: BAN[k] }) });
+      if (T[k]) builtIns.push({ id: 'b:' + k, key: k, builtIn: true, name: n + ' (built-in)', kind: k, doc: ES().fromTexts(T[k], { banner: BAN[k] }) });
     });
     return builtIns;
   };
+  // Built-ins as they are now: the real admin's changes (rows with builtin_key, email_templates.sql) over the originals.
+  ADM.tplBuilt = () => ADM.tplBuiltIns().map((b) => {
+    const o = (tplCache || []).find((t) => t.builtin_key === b.key);
+    return o ? Object.assign({}, b, { doc: o.doc, name: o.name.replace(/ \(built-in\)$/, '') + ' (built-in)', changed: true, updated_at: o.updated_at, updated_by: o.updated_by }) : b;
+  });
+  // Only the real admin may change built-ins (moderators with the 'emails' permission can't).
+  ADM.trueAdmin = () => !ADM.me || ADM.me.admin !== false;
+  const ownTpls = () => (tplCache || []).filter((t) => !t.builtin_key);
   let tplCache = null, tplErr = '';
   ADM.tplList = async (force) => {
     if (tplCache && !force) return tplCache;
@@ -299,9 +307,10 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   ADM.tplError = () => tplErr;
   // templates for one use: the saved ones first (the default on top), then the built-in one(s)
   ADM.tplFor = async (kind) => {
-    const saved = (await ADM.tplList()).filter((t) => t.kind === kind || t.kind === 'any')
+    await ADM.tplList();
+    const saved = ownTpls().filter((t) => t.kind === kind || t.kind === 'any')
       .sort((a, b) => (b.default_for === kind) - (a.default_for === kind));
-    return saved.concat(ADM.tplBuiltIns().filter((t) => t.kind === kind));
+    return saved.concat(ADM.tplBuilt().filter((t) => t.kind === kind));
   };
   ADM.tplSave = async (id, doc, meta) => {
     const newId = await rpc('admin_save_email_template', { p_id: id || null, p_name: meta.name.trim(), p_kind: meta.kind || 'any', p_doc: doc, p_default_for: meta.defaultFor || null });
@@ -309,16 +318,25 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     loaded.delete('emails'); loaded.delete('templates');   // their lists show the new name next time they open
     return { id: newId };
   };
-  // open a template in the Email Studio. t = saved or built-in; built-in and "save as new" make a new template.
+  // open a template in the Email Studio. t = saved or built-in. A built-in: the real admin saves over it
+  // ("Save as new" still makes a copy); anyone else's changes become a new template.
   ADM.tplEdit = (t, extra) => {
     if (!ES()) { toast('The editor didn\'t load. Refresh the page.'); return; }
+    const editBuilt = !!(t && t.builtIn && t.key && ADM.trueAdmin());
     let id = t && !t.builtIn ? t.id : null;
     return ES().open(Object.assign({
       doc: t ? t.doc : ES().blank(), name: t ? (t.builtIn ? t.name.replace(' (built-in)', '') : t.name) : '',
       kind: t ? t.kind : 'campaign', defaultFor: t && !t.builtIn ? t.default_for : null,
-      ctx: ADM.tplCtx(t ? t.kind : 'campaign', 'lv'), saveAsNew: !!id,
+      ctx: ADM.tplCtx(t ? t.kind : 'campaign', 'lv'), saveAsNew: !!id || editBuilt,
       onSave: async (doc, meta, asNew) => {
         if (tplErr && !tplCache.length) await ADM.tplList(true);
+        if (editBuilt && !asNew) {
+          try {
+            await rpc('admin_save_builtin_template', { p_key: t.key, p_name: meta.name.trim(), p_kind: t.kind, p_doc: doc });
+            await ADM.tplList(true); loaded.delete('emails'); loaded.delete('templates');
+            return { id: t.id };
+          } catch (e) { throw new Error(/admin_save_builtin_template|does not exist|function/i.test(e.message) ? 'Run the newest supabase/email_templates.sql in Supabase first.' : errText(e)); }
+        }
         try { const r = await ADM.tplSave(asNew ? null : id, doc, meta); id = r.id; return r; }
         catch (e) { throw new Error(/admin_save_email_template|does not exist|function/i.test(e.message) ? 'Run supabase/email_templates.sql in Supabase first.' : errText(e)); }
       },
@@ -460,19 +478,23 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   loaders.templates = async function () {
     const el = $('tab-templates'); loading(el);
     if (!ES()) { el.innerHTML = '<div class="none">The email editor didn\'t load. Refresh the page.</div>'; return; }
-    const saved = await ADM.tplList(true);
-    const all = saved.concat(ADM.tplBuiltIns());
+    await ADM.tplList(true);
+    const saved = ownTpls(), built = ADM.tplBuilt(), boss = ADM.trueAdmin();
+    const all = saved.concat(built);
     const shown = (list) => list.filter((t) => tplFilter === 'all' || t.kind === tplFilter || (t.kind === 'any' && !t.builtIn));
     const card = (t) => {
       const kindTag = '<span class="tpl-tag">' + esc(TPL_KIND[t.kind] || t.kind) + '</span>';
       const def = t.default_for ? '<span class="tpl-tag def">⭐ default for ' + esc((TPL_KIND[t.default_for] || t.default_for).replace(/^\S+\s/, '')) + '</span>' : '';
       return `<div class="tpl-card" data-id="${esc(t.id)}"><div class="tpl-thumb" data-a="${t.builtIn ? 'start' : 'edit'}" title="${t.builtIn ? 'Start from this' : 'Edit'}"><iframe tabindex="-1" loading="lazy" title=""></iframe></div>
-        <div class="tpl-meta"><b>${esc(t.name)}</b><div class="tpl-tags">${kindTag}${def}${t.builtIn ? '<span class="tpl-tag">built-in</span>' : ''}</div>
-        <small>${t.builtIn ? 'Read-only starting point: your changes become a new template.' : 'Changed ' + when(t.updated_at) + (t.updated_by ? ' · ' + esc(t.updated_by) : '')}</small></div>
-        <div class="tpl-acts">${t.builtIn ? '<button class="btn1" data-a="start">✏ Start from this</button>'
+        <div class="tpl-meta"><b>${esc(t.name)}</b><div class="tpl-tags">${kindTag}${def}${t.builtIn ? '<span class="tpl-tag">built-in</span>' : ''}${t.changed ? '<span class="tpl-tag def">✎ changed</span>' : ''}</div>
+        <small>${t.builtIn && !boss ? 'Read-only starting point: your changes become a new template.'
+          : t.builtIn && !t.changed ? 'Built-in: only you can change it. Saving changes this one, no copy.'
+          : 'Changed ' + when(t.updated_at) + (t.updated_by ? ' · ' + esc(t.updated_by) : '')}</small></div>
+        <div class="tpl-acts">${t.builtIn ? (boss ? `<button class="btn1" data-a="edit">✏ Edit</button><button class="btn2" data-a="dup">⧉ Duplicate</button>${t.changed ? '<button class="btn2" data-a="reset" title="Back to the original">↺</button>' : ''}`
+            : '<button class="btn1" data-a="start">✏ Start from this</button>')
           : '<button class="btn1" data-a="edit">✏ Edit</button><button class="btn2" data-a="dup">⧉ Duplicate</button><button class="btn2" data-a="del">🗑</button>'}</div></div>`;
     };
-    const mine = shown(saved), base = shown(ADM.tplBuiltIns());
+    const mine = shown(saved), base = shown(built);
     el.innerHTML = `<div class="who"><div><h2 style="margin:0;font-size:22px">🎨 Email templates</h2>
         <div class="muted" style="font-size:14px">Design emails once, use them in ✉ Emails and 🧪 Testers. Pictures, buttons, steps, colours, three languages.</div></div>
         <button class="btn1" id="tplNew">＋ New template</button></div>
@@ -480,7 +502,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       ${ADM.tplError() ? `<div class="card" style="margin-bottom:12px;border-color:var(--orange)"><b>Saving isn't set up yet.</b> Run <b>supabase/email_templates.sql</b> in Supabase → SQL Editor. You can still look at the built-in ones. (${esc(ADM.tplError())})</div>` : ''}
       <h3 class="sec-h">Your templates (${mine.length})</h3>
       <div class="tpl-grid" id="tplMine">${mine.map(card).join('')}<button class="tpl-new" id="tplNew2"><span>＋</span><b>New template</b><small class="muted">Start empty</small></button></div>
-      <h3 class="sec-h" style="margin-top:22px">Built-in starting points</h3>
+      <h3 class="sec-h" style="margin-top:22px">${boss ? 'Built-in templates' : 'Built-in starting points'}</h3>
       <div class="tpl-grid" id="tplBase">${base.map(card).join('') || '<div class="none">None for this filter.</div>'}</div>`;
     // small previews
     el.querySelectorAll('.tpl-card').forEach((c) => {
@@ -495,8 +517,11 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       const t = all.find((x) => String(x.id) === b.closest('.tpl-card').dataset.id); if (!t) return;
       const a = b.dataset.a;
       if (a === 'edit' || a === 'start') ADM.tplEdit(t, { onClose: reload });
-      else if (a === 'dup') {
-        const ok = await act(() => ADM.tplSave(null, t.doc, { name: t.name + ' (copy)', kind: t.kind, defaultFor: null }), 'Duplicated'); if (ok) reload();
+      else if (a === 'reset') {
+        if (!confirm('Put "' + t.name + '" back to the original? Your changes to it are lost.')) return;
+        const ok = await act(() => rpc('admin_reset_builtin_template', { p_key: t.key }), 'Back to the original'); if (ok) { await ADM.tplList(true); loaded.delete('emails'); reload(); }
+      } else if (a === 'dup') {
+        const ok = await act(() => ADM.tplSave(null, t.doc, { name: t.name.replace(' (built-in)', '') + ' (copy)', kind: t.kind, defaultFor: null }), 'Duplicated'); if (ok) reload();
       } else if (a === 'del') {
         if (!confirm('Delete the template "' + t.name + '"? Emails already sent are not affected.')) return;
         const ok = await act(() => rpc('admin_delete_email_template', { p_id: t.id }), 'Deleted'); if (ok) { await ADM.tplList(true); loaded.delete('emails'); reload(); }
