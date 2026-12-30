@@ -2335,6 +2335,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   const defaultTitle = (type) => type === 'roads' ? RT[postLang].title : type === 'map' ? MT[postLang].title
     : XT[type] ? XT[type][postLang].title
     : type === 'numbers' ? { lv: 'skaitļos', ru: 'в цифрах', en: 'in numbers' }[postLang]
+    : type === 'recap' ? RC[postLang].cover
     : type === 'drop' ? DT[postLang].title : PT[postLang].title;
   function paintGreet(g) {
     const t = TH(); if (!t.greet || !postGreet) return;
@@ -2549,7 +2550,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   // One picture maker for every kind of post: pick the kind, pick the data, then download + copy.
   let postType = 'week';
   const PTYPES = [['week', '⛽ Weekly prices'], ['drop', '📉 Price drop'], ['towns', '🏙 Cheapest towns'], ['gap', '💸 Price gap'], ['roads', '🚧 Roads & weather'],
-    ['map', '🗺 Map facts'], ['rated', '⭐ Best rated'], ['news', '🆕 New on the map'], ['numbers', '🚗 App numbers']];
+    ['map', '🗺 Map facts'], ['rated', '⭐ Best rated'], ['news', '🆕 New on the map'], ['numbers', '🚗 App numbers'], ['recap', '🎁 Year recap']];
   const SIZES = '<button data-z="square">Post 1080 × 1080</button><button data-z="portrait">Feed 1080 × 1350</button><button data-z="story">Story 1080 × 1920</button>';
   loaders.posts = async function () {
     const el = $('tab-posts');
@@ -2619,6 +2620,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     else if (postType === 'rated') ratedData(box, nm, setPic);
     else if (postType === 'news') newsData(box, nm, setPic);
     else if (postType === 'map') mapData(box, nm, setPic);
+    else if (postType === 'recap') recapData(box, nm, setPic);
     else numbersData(box, nm, setPic);
   };
 
@@ -3089,6 +3091,224 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       },
     });
   }
+  // ---- 🎁 Year recap: a carousel of slides like the "Wrapped" posts (Threads takes up to 10 pictures).
+  // Numbers: admin_app_stats(0 = all time) + admin_site_stats(365, optional) + places on the map; milestones from story.html.
+  const RECAP_START = '2026-10-27';   // first written-down day of the project (same as story.html START)
+  const RC = {
+    lv: { cover: 'Gads atpakaļskatā', coverSub: '{d} dienas no idejas līdz Google Play', made: 'Veidots Mārupē, Latvijā',
+      journey: 'Ceļš', people: 'Kopiena', road: 'Uz ceļa', map: 'Karte', growth: 'Izaugsme', next: 'Kas tālāk',
+      accounts: 'MYKARR konti', cars: 'auto garāžās', topMake: 'populārākā marka', visitors: 'mājaslapas apmeklētāji',
+      km: 'nobraukti km', fills: 'uzpildes', litres: 'litri degvielas', eur: 'auto izdevumi uzskaitē', services: 'apkopes',
+      reminders: 'atgādinājumi', places: 'vietas kartē', prices: 'kopīgotas cenas', ratings: 'novērtētas vietas', avgPrice: 'vidēji maksāts par litru',
+      growthSub: 'Auto MYKARR garāžās pa nedēļām', thanks: 'Paldies, ka brauci kopā ar mums!', join: 'Pievienojies',
+      nexts: [['📲', 'Android visiem', 'Google Play janvārī'], ['🍎', 'iPhone', 'App Store, kad būs gatavs'], ['🤝', 'Kopiena', 'auto saieti, jautājumi, sludinājumi']],
+      ms: [['10-27', '💡', 'Ideja'], ['11-29', '👥', 'Auto kopīgošana'], ['12-06', '⛽', 'Degvielas cenu karte'], ['12-20', '✅', 'Google Play tests'],
+        ['12-26', '📲', 'Ceļi un paziņojumi'], ['12-27', '🎮', 'Skauta punkti'], ['12-30', '🌐', 'mykarr.app']],
+      months: ['janv.', 'febr.', 'marts', 'apr.', 'maijs', 'jūn.', 'jūl.', 'aug.', 'sept.', 'okt.', 'nov.', 'dec.'] },
+    en: { cover: 'Year in review', coverSub: '{d} days from an idea to Google Play', made: 'Made in Mārupe, Latvia',
+      journey: 'The journey', people: 'Community', road: 'On the road', map: 'The map', growth: 'Growth', next: "What's next",
+      accounts: 'MYKARR accounts', cars: 'cars in garages', topMake: 'most popular make', visitors: 'website visitors',
+      km: 'km driven', fills: 'fill-ups', litres: 'litres of fuel', eur: 'car costs logged', services: 'services',
+      reminders: 'reminders', places: 'places on the map', prices: 'fuel prices shared', ratings: 'places rated', avgPrice: 'paid per litre on average',
+      growthSub: 'Cars in MYKARR garages, week by week', thanks: 'Thanks for driving with us!', join: 'Join',
+      nexts: [['📲', 'Android for everyone', 'Google Play in January'], ['🍎', 'iPhone', 'App Store when it is ready'], ['🤝', 'Community', 'car meets, Q&A, listings']],
+      ms: [['10-27', '💡', 'The idea'], ['11-29', '👥', 'Car sharing'], ['12-06', '⛽', 'Fuel price map'], ['12-20', '✅', 'Google Play test'],
+        ['12-26', '📲', 'Roads and notifications'], ['12-27', '🎮', 'Scout points'], ['12-30', '🌐', 'mykarr.app']],
+      months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] },
+    ru: { cover: 'Итоги года', coverSub: '{d} дней от идеи до Google Play', made: 'Сделано в Марупе, Латвия',
+      journey: 'Путь', people: 'Сообщество', road: 'В дороге', map: 'Карта', growth: 'Рост', next: 'Что дальше',
+      accounts: 'аккаунтов MYKARR', cars: 'авто в гаражах', topMake: 'самая популярная марка', visitors: 'посетителей сайта',
+      km: 'км проехано', fills: 'заправок', litres: 'литров топлива', eur: 'расходов на авто учтено', services: 'обслуживаний',
+      reminders: 'напоминаний', places: 'мест на карте', prices: 'цен на топливо отправлено', ratings: 'мест оценено', avgPrice: 'в среднем за литр',
+      growthSub: 'Авто в гаражах MYKARR по неделям', thanks: 'Спасибо, что едете с нами!', join: 'Присоединяйся',
+      nexts: [['📲', 'Android для всех', 'Google Play в январе'], ['🍎', 'iPhone', 'App Store, когда будет готов'], ['🤝', 'Сообщество', 'встречи, вопросы, объявления']],
+      ms: [['10-27', '💡', 'Идея'], ['11-29', '👥', 'Общие машины'], ['12-06', '⛽', 'Карта цен'], ['12-20', '✅', 'Тест Google Play'],
+        ['12-26', '📲', 'Дороги и уведомления'], ['12-27', '🎮', 'Очки скаута'], ['12-30', '🌐', 'mykarr.app']],
+      months: ['янв.', 'февр.', 'марта', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'] },
+  };
+  const RECAP_SLIDES = ['cover', 'journey', 'people', 'road', 'map', 'growth', 'next'];
+  let recapSlide = 0, recapOff = [];
+  async function recapData(box, nm, setPic) {
+    box.innerHTML = `<p class="muted" style="margin:0 0 12px;font-size:14px">A carousel for Threads / Instagram: one picture per slide, all time, numbers rounded down (38 412 → 38 000+). Feed 1080 × 1350 looks best. Untick slides you don't want (e.g. while a number is still small).</p>
+      <div class="row" style="margin-bottom:12px"><label class="cd-sw"><input type="checkbox" id="rcMine" ${incMine ? 'checked' : ''}> Include my accounts</label></div><div id="rcBody"></div>`;
+    $('rcMine').onchange = (e) => { incMine = e.target.checked; try { localStorage.setItem('mk_include_mine', incMine ? '1' : '0'); } catch (x) {} setPic(null); recapData(box, nm, setPic); };
+    const body = $('rcBody'); loading(body);
+    let s, site = null;
+    try { s = await rpc('admin_app_stats', { p_days: 0, p_include_mine: incMine }); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_app_stats')) body.innerHTML = '<div class="none">Run <b>supabase/app_stats.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(body, e);
+      return;
+    }
+    try { site = await rpc('admin_site_stats', { p_days: 365 }); } catch (e) { /* optional */ }
+    body.innerHTML = '';
+    const makes = merge((s.cars && s.cars.makes) || [], (r) => makeName(r.make).toLowerCase(), (r) => makeName(r.make));
+    const D = { s, T: s.totals, places: [...nm.all.values()].filter((p) => !p._closed).length, top: makes[0] || null,
+      visitors: site && site.visitors != null ? site.visitors : null, series: s.series || [] };
+    const shown = () => RECAP_SLIDES.filter((k) => !recapOff.includes(k));
+    if (!shown().includes(RECAP_SLIDES[recapSlide])) recapSlide = RECAP_SLIDES.indexOf(shown()[0]);
+    setPic({
+      extra: `<label>Slide</label><div class="chips" id="rcSlides">${RECAP_SLIDES.map((k, i) => `<button data-i="${i}">${i + 1} · ${RC.en[k === 'cover' ? 'cover' : k] || k}</button>`).join('')}</div>
+        <label style="margin-top:10px">In the carousel</label><div class="chips" id="rcOn">${RECAP_SLIDES.map((k) => `<button data-k="${k}">${k === 'cover' ? '🎁' : '✓'} ${RC.en[k === 'cover' ? 'cover' : k] || k}</button>`).join('')}</div>
+        <div class="row" style="margin-top:12px"><button class="btn2 btnsm" id="rcAll">⬇ Download all slides</button></div>`,
+      bind(redraw) {
+        const sync = () => {
+          document.querySelectorAll('#rcSlides button').forEach((b) => { const k = RECAP_SLIDES[+b.dataset.i]; b.classList.toggle('on', +b.dataset.i === recapSlide); b.style.opacity = recapOff.includes(k) ? '.4' : ''; });
+          document.querySelectorAll('#rcOn button').forEach((b) => b.classList.toggle('on', !recapOff.includes(b.dataset.k)));
+        };
+        $('rcSlides').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; recapSlide = +b.dataset.i; sync(); redraw(); };
+        $('rcOn').onclick = (e) => {
+          const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k;
+          if (k === 'cover') { toast('The cover is always first'); return; }
+          recapOff = recapOff.includes(k) ? recapOff.filter((x) => x !== k) : [...recapOff, k];
+          sync(); redraw();
+        };
+        $('rcAll').onclick = async () => {
+          const cv = document.createElement('canvas'), list = shown();
+          for (let i = 0; i < list.length; i++) {
+            drawRecap(cv, D, list[i], i, list.length); paintGreet(cv.getContext('2d'));
+            const a = document.createElement('a'); a.download = `mykarr-recap-${i + 1}-${list[i]}-${postLang}-${postSize}.png`; a.href = cv.toDataURL('image/png'); a.click();
+            await new Promise((r) => setTimeout(r, 350));
+          }
+          toast(`${list.length} pictures downloaded`);
+        };
+        sync();
+      },
+      draw: (cv) => { const list = shown(), k = RECAP_SLIDES[recapSlide]; drawRecap(cv, D, k, Math.max(0, list.indexOf(k)), list.length); },
+      file: () => `mykarr-recap-${recapSlide + 1}-${RECAP_SLIDES[recapSlide]}`,
+      caption() {
+        const l = postLang, t = RC[l], link = 'mykarr.app/join?ref=recap' + todayIso().slice(0, 4);
+        const n = (v) => recapNum(v, l);
+        const year = todayIso().slice(0, 4);
+        const head = { lv: `MYKARR ${year} 🎁 ${t.cover.toLowerCase()}`, ru: `MYKARR ${year} 🎁 ${t.cover.toLowerCase()}`, en: `MYKARR ${year} 🎁 ${t.cover.toLowerCase()}` }[l];
+        const lines = [`🚗 ${n(D.T.cars_now)} ${t.cars}`, `👤 ${n(D.T.accounts_now)} ${t.accounts}`, `🛣 ${n(D.T.km)} ${t.km}`,
+          `⛽ ${n(D.T.fill_ups)} ${t.fills}`, `📍 ${n(D.places)} ${t.places}`, `💶 ${n((D.T.price_reports || 0) + (D.T.confirmations || 0))} ${t.prices}`];
+        const intro = { lv: `${recapDays()} dienas no idejas līdz Google Play. Lūk, ko mēs kopā paveicām:`,
+          ru: `${recapDays()} дней от идеи до Google Play. Вот что мы сделали вместе:`,
+          en: `${recapDays()} days from an idea to Google Play. Here's what we did together:` }[l];
+        const tail = { lv: `Nākamais: Android visiem janvārī, pēc tam iPhone.\n${t.thanks}\n\n${t.join}: ${link}`,
+          ru: `Дальше: Android для всех в январе, потом iPhone.\n${t.thanks}\n\n${t.join}: ${link}`,
+          en: `Next: Android for everyone in January, then iPhone.\n${t.thanks}\n\n${t.join}: ${link}` }[l];
+        return head + '\n\n' + intro + '\n\n' + lines.join('\n') + '\n\n' + tail;
+      },
+    });
+  }
+  const recapDays = () => Math.round((new Date(todayIso() + 'T12:00:00') - new Date(RECAP_START + 'T12:00:00')) / 864e5) + 1;
+  const recapNum = (v, l) => { const { r, plus } = roundDown(v || 0); return new Intl.NumberFormat({ lv: 'lv-LV', ru: 'ru-RU' }[l] || 'en-GB').format(r) + (plus ? '+' : ''); };
+  function drawRecap(cv, D, kind, idx, total) {
+    const W = 1080, H = { square: 1080, portrait: 1350, story: 1920 }[postSize];
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), F = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', ACC = TH().acc, HOT = '#ff5722';
+    const l = postLang, t = RC[l], pad = 90, year = todayIso().slice(0, 4), story = postSize === 'story';
+    paintBg(g, W, H);
+    g.textBaseline = 'alphabetic';
+    const dots = () => {   // slide dots at the bottom
+      const r = 7, gap = 26, w0 = (total - 1) * gap; let x = W / 2 - w0 / 2;
+      for (let i = 0; i < total; i++) { g.fillStyle = i === idx ? ACC : 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(x, H - 60, i === idx ? r + 2 : r, 0, Math.PI * 2); g.fill(); x += gap; }
+    };
+    const header = (title) => {
+      drawWordmark(g, W, 130, 42, ACC);
+      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `700 30px ${F}`; g.letterSpacing = '4px';
+      g.fillText(`${year} · ${idx + 1}/${total}`, pad, story ? 270 : 230); g.letterSpacing = '0px';
+      g.fillStyle = '#fff'; g.font = `800 ${story ? 96 : 84}px ${F}`; g.fillText(title, pad, story ? 370 : 320);
+      g.fillStyle = ACC; g.beginPath(); g.roundRect(pad, story ? 400 : 345, 120, 10, 5); g.fill();
+      return story ? 480 : 410;
+    };
+    const big = (items, top) => {   // [{ num, label, emoji }] stacked
+      const bottom = H - 140, n = items.length, gap = 24;
+      const ch = Math.min(260, (bottom - top - gap * (n - 1)) / n);
+      let y = top + (bottom - top - (ch * n + gap * (n - 1))) / 2;
+      for (const it of items) {
+        g.fillStyle = 'rgba(255,255,255,.06)'; g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(pad, y, W - pad * 2, ch, 30); g.fill(); g.stroke();
+        g.fillStyle = '#fff'; g.font = `${Math.round(ch * 0.36)}px ${F}`; g.textAlign = 'center'; g.fillText(it.emoji, pad + 80, y + ch / 2 + ch * 0.13);
+        g.textAlign = 'left';
+        let size = Math.round(ch * 0.42); g.font = `800 ${size}px ${F}`;
+        while (g.measureText(it.num).width > W - pad * 2 - 200 && size > 40) { size -= 4; g.font = `800 ${size}px ${F}`; }
+        g.fillStyle = '#fff'; g.fillText(it.num, pad + 160, y + ch * 0.55);
+        let ls = Math.round(Math.min(36, ch * 0.17)); g.font = `600 ${ls}px ${F}`;
+        while (g.measureText(it.label).width > W - pad * 2 - 200 && ls > 18) { ls -= 1; g.font = `600 ${ls}px ${F}`; }
+        g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText(it.label, pad + 160, y + ch * 0.55 + ls + 18);
+        y += ch + gap;
+      }
+    };
+    const n = (v) => recapNum(v, l);
+    if (kind === 'cover') {
+      const cy = H * 0.42;
+      // a big gauge with the needle in the red: a year flat out
+      const R = story ? 330 : 300, gx = W / 2, gy = cy + 40;
+      g.lineCap = 'round'; g.lineWidth = 26; g.strokeStyle = 'rgba(255,255,255,.10)';
+      g.beginPath(); g.arc(gx, gy, R, Math.PI * 0.8, Math.PI * 2.2); g.stroke();
+      const grad = g.createLinearGradient(gx - R, 0, gx + R, 0); grad.addColorStop(0, ACC); grad.addColorStop(1, HOT);
+      g.strokeStyle = grad; g.beginPath(); g.arc(gx, gy, R, Math.PI * 0.8, Math.PI * 2.05); g.stroke();
+      for (let i = 0; i <= 10; i++) { const a = Math.PI * (0.8 + 1.4 * i / 10); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 5;
+        g.beginPath(); g.moveTo(gx + Math.cos(a) * (R - 50), gy + Math.sin(a) * (R - 50)); g.lineTo(gx + Math.cos(a) * (R - 72), gy + Math.sin(a) * (R - 72)); g.stroke(); }
+      drawWordmark(g, W, gy - 40, 86, ACC);
+      g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `800 ${story ? 230 : 210}px ${F}`; g.fillText(year, W / 2, gy + 150);
+      g.fillStyle = ACC; g.font = `800 64px ${F}`; g.fillText(t.cover, W / 2, gy + R + 90);
+      g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 38px ${F}`; g.fillText(t.coverSub.replace('{d}', recapDays()), W / 2, gy + R + 160);
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `500 30px ${F}`; g.fillText(t.made, W / 2, H - 110);
+    } else if (kind === 'journey') {
+      const top = header(t.journey), ms = t.ms, bottom = H - 150;
+      const step = (bottom - top) / ms.length, x = pad + 40;
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, top + step / 2); g.lineTo(x, top + step * (ms.length - 0.5)); g.stroke();
+      ms.forEach(([d, emo, txt], i) => {
+        const y = top + step * (i + 0.5), last = i === ms.length - 1;
+        g.fillStyle = last ? ACC : '#1b2230'; g.strokeStyle = ACC; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 30, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.textAlign = 'center'; g.font = `30px ${F}`; g.fillStyle = '#fff'; g.fillText(emo, x, y + 11);
+        const [mo, da] = d.split('-').map(Number), when = l === 'en' ? `${da} ${t.months[mo - 1]}` : `${da}. ${t.months[mo - 1]}`;
+        g.textAlign = 'left'; g.fillStyle = ACC; g.font = `700 30px ${F}`; g.fillText(when, x + 64, y - 8);
+        g.fillStyle = '#fff'; g.font = `700 ${story ? 46 : 42}px ${F}`; g.fillText(txt, x + 64, y + 38);
+      });
+    } else if (kind === 'people') {
+      const top = header(t.people), items = [{ emoji: '👤', num: n(D.T.accounts_now), label: t.accounts }, { emoji: '🚗', num: n(D.T.cars_now), label: t.cars }];
+      if (D.top) items.push({ emoji: '🏆', num: D.top.name, label: t.topMake });
+      if (D.visitors) items.push({ emoji: '🌐', num: n(D.visitors), label: t.visitors });
+      big(items, top);
+    } else if (kind === 'road') {
+      const top = header(t.road);
+      big([{ emoji: '🛣', num: n(D.T.km), label: t.km }, { emoji: '⛽', num: n(D.T.fill_ups), label: t.fills },
+        { emoji: '🛢', num: n(D.T.litres), label: t.litres }, { emoji: '💶', num: '€' + n(D.T.eur), label: t.eur }], top);
+    } else if (kind === 'map') {
+      const top = header(t.map), items = [{ emoji: '📍', num: n(D.places), label: t.places },
+        { emoji: '💶', num: n((D.T.price_reports || 0) + (D.T.confirmations || 0)), label: t.prices }, { emoji: '⭐', num: n(D.T.ratings), label: t.ratings }];
+      const ap = D.s.fuel && D.s.fuel.avg_price;
+      if (ap) items.push({ emoji: '🧾', num: '€' + Number(ap).toFixed(3).replace('.', l === 'en' ? '.' : ','), label: t.avgPrice });
+      big(items, top);
+    } else if (kind === 'growth') {
+      const top = header(t.growth);
+      g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `600 34px ${F}`; g.textAlign = 'left'; g.fillText(t.growthSub, pad, top + 10);
+      const pts = D.series.map((r) => r.cars_total || 0), x0 = pad, x1 = W - pad, y0 = top + 120, y1 = H - 260;
+      const max = Math.max(1, ...pts);
+      if (pts.length > 1) {
+        const X = (i) => x0 + (x1 - x0) * i / (pts.length - 1), Y = (v) => y1 - (y1 - y0) * v / max;
+        g.beginPath(); g.moveTo(X(0), y1); pts.forEach((v, i) => g.lineTo(X(i), Y(v))); g.lineTo(X(pts.length - 1), y1); g.closePath();
+        const fill = g.createLinearGradient(0, y0, 0, y1); fill.addColorStop(0, rgba(TH().g1, 0.45)); fill.addColorStop(1, rgba(TH().g1, 0));
+        g.fillStyle = fill; g.fill();
+        g.strokeStyle = ACC; g.lineWidth = 8; g.lineJoin = 'round'; g.beginPath(); pts.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
+        const lx = X(pts.length - 1), ly = Y(pts[pts.length - 1]);
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(lx, ly, 14, 0, Math.PI * 2); g.fill();
+        g.textAlign = 'right'; g.font = `800 96px ${F}`; g.fillText(n(pts[pts.length - 1]), lx - 10, ly - 40);
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `600 30px ${F}`; g.textAlign = 'left';
+        const fmt = (d) => { const x = new Date(d + 'T12:00:00'); return l === 'en' ? `${x.getDate()} ${t.months[x.getMonth()]}` : `${x.getDate()}. ${t.months[x.getMonth()]}`; };
+        g.fillText(fmt(D.series[0].day), x0, y1 + 56); g.textAlign = 'right'; g.fillText(fmt(D.series[D.series.length - 1].day), x1, y1 + 56);
+      }
+      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x0, y1, x1 - x0, 3);
+    } else if (kind === 'next') {
+      const top = header(t.next), rows = t.nexts, bottom = H - 330, step = Math.min(220, (bottom - top) / rows.length);
+      rows.forEach(([emo, a, b], i) => {
+        const y = top + 30 + step * i;
+        g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.roundRect(pad, y, W - pad * 2, step - 26, 28); g.fill();
+        g.textAlign = 'center'; g.font = `64px ${F}`; g.fillStyle = '#fff'; g.fillText(emo, pad + 80, y + (step - 26) / 2 + 22);
+        g.textAlign = 'left'; g.font = `800 46px ${F}`; g.fillText(a, pad + 160, y + (step - 26) / 2 - 4);
+        g.fillStyle = 'rgba(255,255,255,.65)'; g.font = `600 32px ${F}`; g.fillText(b, pad + 160, y + (step - 26) / 2 + 42);
+      });
+      g.textAlign = 'center'; g.fillStyle = ACC; g.font = `800 52px ${F}`; g.fillText(t.thanks, W / 2, H - 230);
+      g.fillStyle = '#fff'; g.font = `700 40px ${F}`; g.fillText(`${t.join}: mykarr.app/join`, W / 2, H - 160);
+    }
+    if (kind !== 'cover') dots();
+  }
+
   const todayIso = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: TZ })); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 
   function drawDropCard(cv, r, brand, place, when, dc) {
