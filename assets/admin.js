@@ -262,7 +262,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     } },
     blank: { name: '✍ Blank', aud: 'play', mails: { lv: { su: '', body: 'Virsraksts\n\nSveiki!\n\n\n\nRalfs, MYKARR' }, en: { su: '', body: 'Title\n\nHi!\n\n\n\nRalfs, MYKARR' }, ru: { su: '', body: 'Заголовок\n\nПривет!\n\n\n\nРалфс, MYKARR' } } },
   };
-  const EM_CAP = 400;
+  const EM_CAP = 280;
   let em = null;
   const emRender = (l) => {
     const f = EM_FOOT[l];
@@ -293,7 +293,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     el.innerHTML = `
       <div class="card"><h3>✉ Email campaigns</h3>
         <p class="muted" style="font-size:13px;margin:0">Each person gets their own email in their language, with an unsubscribe link. Unsubscribed people are never mailed.
-          Gmail allows about 500 a day, so this stops at ${EM_CAP} in 24 h (sent now: <b>${aud.sent_today}</b>); the rest waits on the list and <b>Continue</b> sends it the next day.
+          Sent through Brevo from hello@mykarr.app (free plan: 300 a day), so this stops at ${EM_CAP} in 24 h (sent now: <b>${aud.sent_today}</b>); the rest waits on the list and <b>Continue</b> sends it the next day.
           Unsubscribed so far: <b>${aud.unsubscribed}</b>.</p></div>
       <div class="card" style="margin-top:12px"><h3>1. Template</h3><div class="row" id="emTpl" style="gap:6px;flex-wrap:wrap">
         ${Object.entries(EM_TPL).map(([k, t]) => `<button class="btn2 ${em.tpl === k ? 'on' : ''}" data-t="${k}">${t.name}</button>`).join('')}</div></div>
