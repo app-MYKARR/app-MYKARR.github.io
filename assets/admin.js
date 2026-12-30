@@ -633,7 +633,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       <div class="site-grid">
         <div class="card"><h3>Play test: testers using the app</h3>${testBars}
           <p class="muted" style="font-size:13px;margin:10px 0 0"><b>${T.testers_14}</b> of the ${T.testers} Android testers with an account used the app in the last 14 days.
-          ${streak ? '<b>' + streak + ' days in a row</b> with ' + GOAL + '+ (up to today).' : GOAL + '+ on ' + T.days.filter((x) => x.testers >= GOAL).length + ' of the 14 days.'} Teal = testers, grey = everyone else.
+          ${streak ? '<b>' + streak + ' days in a row</b> with ' + GOAL + '+ (up to today).' : '<span>' + GOAL + '+ on ' + T.days.filter((x) => x.testers >= GOAL).length + ' of the 14 days.</span>'} Teal = testers, grey = everyone else.
           Google counts testers who <b>opted in</b> (Play Console shows how many); this shows who actually uses it.</p></div>
         <div class="card"><h3>Do people come back?</h3>${cohortRows ? `<table class="mini"><thead><tr><th>Joined (week of)</th><th class="r">New</th><th class="r">Week 1</th><th class="r">Week 2</th><th class="r">Week 3</th><th class="r">Week 4</th></tr></thead><tbody>${cohortRows}</tbody></table>` : '<div class="none" style="padding:14px">Nothing yet.</div>'}
           <p class="muted" style="font-size:13px;margin:10px 0 0">Accounts made that week, and how many used the app 1, 2, 3, 4 weeks later. … = that week hasn't ended yet.</p></div>
@@ -648,7 +648,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     'discord.com': 'Discord', 'tiktok.com': 'TikTok', 'reddit.com': 'Reddit', 't.co': 'X / Twitter', 'x.com': 'X / Twitter',
     'play.google.com': 'Google Play', 'mail.google.com': 'Gmail', 'bing.com': 'Bing', 'duckduckgo.com': 'DuckDuckGo', 'youtube.com': 'YouTube' };
   const PAGE_NAMES = { home: 'Home', map: 'Map', join: 'Join (Beta)', garage: 'Garage', profile: 'Profile', testeri: 'For testers',
-    feedback: 'Feedback', privacy: 'Privacy policy', terms: 'Terms', 'delete-account': 'Delete account' };
+    feedback: 'Feedback', privacy: 'Privacy policy', terms: 'Terms', 'delete-account': 'Delete account', story: 'Story', unsubscribe: 'Unsubscribe' };
   async function siteStats(body) {
     const box = document.createElement('div');
     box.className = 'site-stats';
