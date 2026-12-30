@@ -734,7 +734,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         <div class="t">${esc(e.name)} <span class="pill ${st === 'live' ? 'ok' : ''}">${esc(gBoost(e))}</span></div>
         <div class="s">${st === 'live' ? 'Running until ' + when(e.ends_at) : st === 'soon' ? 'Starts ' + when(e.starts_at) + ' · until ' + when(e.ends_at) : day(e.starts_at) + ' – ' + day(e.ends_at)}
           · ${e.kinds.map((k) => esc((G_KINDS[k] || k).replace(/ \(.*\)/, ''))).join(', ')}${e.region ? ' · ' + esc((G_REGIONS.find((r) => r[0] === e.region) || [, e.region])[1]) : ''}</div></div>
-        <div class="acts">${st !== 'ended' ? `<button class="btn2 btnsm" data-gann="${e.id}">📣 Announce</button><button class="btn2 btnsm" data-gedit="${e.id}">Edit</button><button class="btn2 btnsm" data-gend="${e.id}">${st === 'soon' ? 'Delete' : 'End now'}</button>` : ''}</div></div>`; };
+        <div class="acts">${st !== 'ended' ? `<button class="btn2 btnsm" data-gann="${e.id}">📣 Announce</button><button class="btn2 btnsm" data-gedit="${e.id}">Edit</button><button class="btn2 btnsm" data-gend="${e.id}" data-soon="${st === 'soon' ? 1 : ''}">${st === 'soon' ? 'Delete' : 'End now'}</button>` : ''}</div></div>`; };
     el.innerHTML = `
       <div class="tiles">
         <div class="tile"><b>${v.people}</b><span>People with points</span></div>
@@ -769,7 +769,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     if (v.weeks.length) { ch.appendChild(chart('Points per week', v.weeks, 'points')); ch.appendChild(chart('People earning points per week', v.weeks, 'people')); }
     rulesSection($('gRules')); rewardsSection($('gRewards')); flagsSection($('gFlags')); scoutTop($('gTop'));
     el.querySelectorAll('[data-gend]').forEach((b) => b.onclick = async () => {
-      if (!confirm(b.textContent === 'Delete' ? 'Delete this event? It hasn\'t started.' : 'End this event now? Points already earned stay boosted.')) return;
+      if (!confirm(b.dataset.soon ? 'Delete this event? It hasn\'t started.' : 'End this event now? Points already earned stay boosted.')) return;
       if (await act(() => rpc('admin_end_game_event', { p_id: +b.dataset.gend }), 'Done')) loaders.game();
     });
     el.querySelectorAll('[data-gedit]').forEach((b) => b.onclick = () => editGameEvent(v.events.find((e) => e.id === +b.dataset.gedit)));
