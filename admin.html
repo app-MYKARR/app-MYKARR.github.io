@@ -692,6 +692,12 @@ pre.mail{white-space:pre-wrap;font:14px/1.5 system-ui,sans-serif;background:var(
     if (error && error.context && error.context.json) { try { err = (await error.context.json()).error || err; } catch (_) {} }
     if (err) { m.className = 'msg err'; m.textContent = 'Not sent: ' + err; $('smSend').disabled = false; $('smSend').textContent = 'Try again'; return; }
     const f = data.failed || [];
+    // people whose reminder failed were un-marked above: mark them invited again so they stay on the To remind list
+    if (reInvite.length && f.length) {
+      const bad = new Set(f.map((x) => x.email));
+      const back = sending.filter((r) => r.invited_at && bad.has(r.email)).map((r) => r.id);
+      if (back.length) await markInv(back, true);
+    }
     if (mailKind !== 'invite' && data.sent) {
       const bad = new Set(f.map((x) => x.email));
       const ok = sending.filter((r) => !bad.has(r.email)).map((r) => r.id);
