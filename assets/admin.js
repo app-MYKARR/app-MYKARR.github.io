@@ -180,8 +180,8 @@
   // Consent: sign-ups agreed to emails about the test → 'play' / 'iphone' / 'all_testers' may only get test news.
   // Anything else (general news, offers) only to 'newsletter' (ticked the separate box on the join page).
   const EM_STORE = 'https://play.google.com/store/apps/details?id=com.mykarr.app';
-  const EM_MAP = 'https://app-mykarr.github.io/map';
-  const EM_FEED = 'https://app-mykarr.github.io/feedback';
+  const EM_MAP = 'https://mykarr.app/map';
+  const EM_FEED = 'https://mykarr.app/feedback';
   const EM_AUD = {
     play: ['🤖 Android testers in Play', 'Everyone added in Play Console. Test news only.'],
     iphone: ['🍎 iPhone waiting list', 'People waiting for the iPhone version. News about the iPhone test only.'],
@@ -189,9 +189,9 @@
     newsletter: ['📰 Newsletter', 'Only people who ticked "send me MYKARR news" on the join page. Any news.'],
   };
   const EM_FOOT = {
-    lv: { h: 'Tu saņem šo e-pastu, jo pieteicies MYKARR testam vietnē app-mykarr.github.io.', u: 'Atrakstīties no e-pastiem' },
-    en: { h: 'You\'re getting this because you signed up to test MYKARR at app-mykarr.github.io.', u: 'Unsubscribe' },
-    ru: { h: 'Ты получил это письмо, потому что записался в тест MYKARR на app-mykarr.github.io.', u: 'Отписаться от писем' },
+    lv: { h: 'Tu saņem šo e-pastu, jo pieteicies MYKARR testam vietnē mykarr.app.', u: 'Atrakstīties no e-pastiem' },
+    en: { h: 'You\'re getting this because you signed up to test MYKARR at mykarr.app.', u: 'Unsubscribe' },
+    ru: { h: 'Ты получил это письмо, потому что записался в тест MYKARR на mykarr.app.', u: 'Отписаться от писем' },
   };
   const EM_TPL = {
     update: { name: '📰 New version', aud: 'play', mails: {
@@ -652,7 +652,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         <div class="card"><h3>Pages</h3>${table(['Page', 'Visitors', 'Views'], v.pages.map((p) => [esc(PAGE_NAMES[p.page] || p.page), p.visitors, p.views]))}</div>
         <div class="card"><h3>Where they came from</h3>${v.sources.length ? v.sources.map((x) => `<div class="src"><span>${esc(x.host ? (HOST_NAMES[x.host] || x.host) : 'Direct (typed, bookmark or app)')}</span><b>${x.visitors}</b><i style="width:${x.visitors / maxSrc * 100}%"></i></div>`).join('') : '<div class="none" style="padding:14px">Nothing yet.</div>'}</div>
         <div class="card"><h3>Your ?ref= links</h3>${table(['Link', 'Visitors', 'Sign-ups'], v.codes.map((c) => ['<code>?ref=' + esc(c.code) + '</code>', c.visitors, c.signups]))}
-          <p class="muted" style="font-size:13px;margin:10px 0 0">Add <code>?ref=something</code> to any link you share (e.g. <code>app-mykarr.github.io/join?ref=fb1</code>) to see what each post or ad brings.</p></div>
+          <p class="muted" style="font-size:13px;margin:10px 0 0">Add <code>?ref=something</code> to any link you share (e.g. <code>mykarr.app/join?ref=fb1</code>) to see what each post or ad brings.</p></div>
       </div>`;
     box.querySelector('#siteCharts').appendChild(chart('Visitors per day', v.days, 'visitors'));
     box.querySelector('#siteCharts').appendChild(chart('Page views per day', v.days, 'views'));
@@ -2043,7 +2043,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   loaders.feedback = async function () {
     const el = $('tab-feedback');
     el.innerHTML = `<div class="row"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="fbAll" ${fbAll ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Show done too</label>
-      <span class="muted" style="font-size:14px">From <a href="/feedback">app-mykarr.github.io/feedback</a> and Settings → Leave feedback.</span></div><div id="fbList"></div>`;
+      <span class="muted" style="font-size:14px">From <a href="/feedback">mykarr.app/feedback</a> and Settings → Leave feedback.</span></div><div id="fbList"></div>`;
     $('fbAll').onchange = () => { fbAll = $('fbAll').checked; loaders.feedback(); };
     const list = $('fbList'); loading(list);
     let rows;
@@ -2512,7 +2512,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     });
     // footer
     g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 34px ${F}`;
-    g.fillText(opt && opt.url ? opt.url : 'app-mykarr.github.io', pad, H - 80);
+    g.fillText(opt && opt.url ? opt.url : 'mykarr.app', pad, H - 80);
   }
 
   // ================================================================ 📣 POSTS
@@ -2666,7 +2666,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       draw: (cv) => drawWeekCard(cv, w, items(), nm),
       file: () => 'mykarr-prices-' + w.week,
       caption() {
-        const t = PT[postLang], link = 'app-mykarr.github.io/map?ref=week' + w.week.slice(5).replace('-', '');
+        const t = PT[postLang], link = 'mykarr.app/map?ref=week' + w.week.slice(5).replace('-', '');
         const lines = items().map((g) => {
           const c = cents(g.avg, g.prev_avg);
           const cc = String(Math.abs(c)).replace('.', postLang === 'en' ? '.' : ',');
@@ -2739,7 +2739,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       file: () => 'mykarr-drop-' + r.station_id + '-' + r.grade,
       caption() {
         const l = postLang, g = PT[l].g[r.grade];
-        const link = 'app-mykarr.github.io/map?s=' + r.station_id + '&ref=drop' + r.day.slice(5).replace('-', '');
+        const link = 'mykarr.app/map?s=' + r.station_id + '&ref=drop' + r.day.slice(5).replace('-', '');
         const line = { lv: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} tagad ${eur(r.price, l)} € (${when(l)}), bija ${eur(r.prev_price, l)} € — ${dc(l)} centi lētāk.`,
           ru: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} теперь ${eur(r.price, l)} € (${when(l)}), было ${eur(r.prev_price, l)} € — на ${dc(l)} цента дешевле.`,
           en: `📉 ${brand}${place[0] ? ', ' + place.join(', ') : ''}: ${g} is now ${eur(r.price, l)} € (${when(l)}), was ${eur(r.prev_price, l)} € — ${dc(l)} cents cheaper.` }[l];
@@ -2786,7 +2786,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         sync();
         $('ptLang').addEventListener('click', () => setTimeout(sync, 0));
       },
-      draw: (cv) => { drawCard(cv, null, { url: 'app-mykarr.github.io/map', title: opts.title(), sub: opts.sub(), items: avail().filter((f) => pick.includes(f.k)) }); },
+      draw: (cv) => { drawCard(cv, null, { url: 'mykarr.app/map', title: opts.title(), sub: opts.sub(), items: avail().filter((f) => pick.includes(f.k)) }); },
       file: opts.file,
       caption: () => opts.caption(avail().filter((f) => pick.includes(f.k))),
     };
@@ -2831,7 +2831,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       sub: () => RT[postLang].head + ' · ' + todayText(),
       file: () => 'mykarr-roads-' + todayIso(),
       caption: (fs) => {
-        const t = RT[postLang], link = 'app-mykarr.github.io/map?ref=roads' + todayIso().slice(5).replace('-', '');
+        const t = RT[postLang], link = 'mykarr.app/map?ref=roads' + todayIso().slice(5).replace('-', '');
         const more = { lv: 'Visi slēgtie posmi, ceļa darbi un meteostacijas kartē:', ru: 'Все закрытые участки, работы и метеостанции на карте:', en: 'Every closure, roadworks and weather station on the map:' }[postLang];
         return `${t.head} (${todayText()}):\n\n${fs.map((f) => f.line).filter(Boolean).join('\n')}\n\n${(icy.length || by('winter').length) ? t.drive + ' ' : ''}${more}\n${link}\n\n${t.src}`;
       },
@@ -2865,7 +2865,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       sub: () => MT[postLang].sub + ' · ' + todayText(),
       file: () => 'mykarr-map-' + todayIso(),
       caption: (fs) => {
-        const link = 'app-mykarr.github.io/map?ref=map' + todayIso().slice(5).replace('-', '');
+        const link = 'mykarr.app/map?ref=map' + todayIso().slice(5).replace('-', '');
         const head = { lv: 'Kas ir MYKARR kartē:', ru: 'Что есть на карте MYKARR:', en: 'What\u2019s on the MYKARR map:' }[postLang];
         const tail = { lv: 'Degvielas cenas, mazgātavas, uzlāde, servisi un ceļu situācija vienuviet. Bez maksas:', ru: 'Цены на топливо, мойки, зарядки, сервисы и ситуация на дорогах в одном месте. Бесплатно:', en: 'Fuel prices, car washes, charging, services and road conditions in one place. Free:' }[postLang];
         return `${head}\n\n${fs.map((f) => f.line).join('\n')}\n\n${tail}\n${link}`;
@@ -2898,7 +2898,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   const medianOf = (a) => { const v = [...a].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
   const GR_ORDER = ['95', '98', '100', 'diesel', 'diesel_plus', 'lpg'];
   const grLabel = (g) => ({ diesel: 'DD', diesel_plus: 'DD+', lpg: 'LPG' }[g] || g);
-  const refLink = (page, code) => `app-mykarr.github.io/${page}?ref=${code}${todayIso().slice(5).replace('-', '')}`;
+  const refLink = (page, code) => `mykarr.app/${page}?ref=${code}${todayIso().slice(5).replace('-', '')}`;
   async function goodPrices() {
     let p = []; try { p = await MK.rpc('latest_fuel_prices'); } catch (e) { p = []; }
     return p.filter((x) => !MK.isGuess(x) && x.source !== 'unconfirmed');
@@ -3078,7 +3078,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       draw: (cv) => drawCard(cv, data),
       file: () => 'mykarr-numbers-' + todayIso(),
       caption() {
-        const l = postLang, link = 'app-mykarr.github.io/join?ref=nums' + todayIso().slice(5).replace('-', '');
+        const l = postLang, link = 'mykarr.app/join?ref=nums' + todayIso().slice(5).replace('-', '');
         const lines = scPick.map((k) => { const t = scText(k, s, data.places, l); return `• ${t.num} ${t.label}`; });
         const head = { lv: `MYKARR skaitļos (${numSpan(data, 'lv')}):`, ru: `MYKARR в цифрах (${numSpan(data, 'ru')}):`, en: `MYKARR in numbers (${numSpan(data, 'en')}):` }[l];
         const tail = { lv: `Tavs auto, izdevumi, apkopes un degvielas cenas vienā lietotnē. Pievienojies:\n${link}`,
@@ -3137,7 +3137,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`;
     g.fillText(t.foot, pad, H - (story ? 150 : 110));
     g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
-    g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
+    g.fillText('mykarr.app/map', pad, H - (story ? 96 : 62));
   }
 
   // ---- 🔗 link maker + post templates (no server part: ?ref= is counted by track_visit and join_testers)
@@ -3147,7 +3147,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   const savedLinks = () => { try { return JSON.parse(localStorage.getItem(LINK_KEY) || '[]'); } catch (e) { return []; } };
   const saveLinks = (a) => { try { localStorage.setItem(LINK_KEY, JSON.stringify(a.slice(0, 60))); } catch (e) {} };
   const refSlug = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9_.-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-  const SITE = 'https://app-mykarr.github.io/';
+  const SITE = 'https://mykarr.app/';
   const TEMPLATES = {
     beta: {
       name: '📱 Beta invite', page: 'join',
@@ -3320,7 +3320,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 28px ${F}`;
     g.fillText(t.foot, pad, H - (story ? 150 : 110));
     g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 32px ${F}`;
-    g.fillText('app-mykarr.github.io/map', pad, H - (story ? 96 : 62));
+    g.fillText('mykarr.app/map', pad, H - (story ? 96 : 62));
   }
 
   // =================================================================== 🏷 ROLES (supabase/roles.sql)

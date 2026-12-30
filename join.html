@@ -7,7 +7,7 @@
 <meta name="description" content="Atstāj e-pastu un esi starp pirmajiem, kas izmēģina MYKARR: auto izmaksas, atgādinājumi un degvielas cenu karte.">
 <meta property="og:title" content="Kļūsti par MYKARR testētāju">
 <meta property="og:description" content="Esi starp pirmajiem, kas izmēģina MYKARR. Atstāj e-pastu, un mēs tevi pievienosim.">
-<meta property="og:image" content="https://app-mykarr.github.io/img/home_lv.jpg">
+<meta property="og:image" content="https://mykarr.app/img/home_lv.jpg">
 <link rel="icon" href="icon.png">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 <link rel="stylesheet" href="assets/site.css?v=20261222d">
@@ -308,7 +308,7 @@ Object.assign(MK.texts.ru, {"lead": "Расходы, напоминания и �
   });
 
   $('share').addEventListener('click', async () => {
-    const url = 'https://app-mykarr.github.io/join';
+    const url = 'https://mykarr.app/join';
     const text = MK.t('shareText');
     if (navigator.share) { try { await navigator.share({ title: 'MYKARR', text, url }); } catch (_) {} return; }
     try { await navigator.clipboard.writeText(text + ' ' + url); $('share').textContent = '✓ ' + url; } catch (_) { location.href = url; }

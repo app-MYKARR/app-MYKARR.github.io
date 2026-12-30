@@ -16,7 +16,7 @@
 (function () {
   const LANGS = ['lv', 'en', 'ru'];
   const LNAME = { lv: 'LV', en: 'EN', ru: 'RU' };
-  const SITE = 'https://app-mykarr.github.io';
+  const SITE = 'https://mykarr.app';
   const BUCKET = 'email-images';
 
   // ---- links you can pick for buttons and text links ({{TAG}} so the address can change in one place)

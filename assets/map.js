@@ -3,7 +3,7 @@
 // your own ratings ("My ratings"), can rate places, report what's wrong with a place and suggest new
 // ones; the server checks the same rules as in the app. Reporting and confirming prices stays in the app.
 (async function () {
-  // A MapTiler key for this website (allowed origin app-mykarr.github.io).
+  // A MapTiler key for this website (allowed origins mykarr.app and app-mykarr.github.io).
   // Empty: OpenStreetMap's own map pictures (darkened with a filter in dark mode).
   const MAPTILER_KEY = '';
 
