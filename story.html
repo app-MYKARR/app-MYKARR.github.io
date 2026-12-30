@@ -300,6 +300,18 @@ h1 em{font-style:normal;color:var(--accent)}
       ['Skauta punkti un akcijas', 'Punkti par cenām, 👍 un vietu vērtējumiem. Seši līmeņi no Iesācēja līdz Leģendai, akcijas ar ×2 punktiem, akciju nozīmītes un balvas par līmeņiem. Kartē zilais punkts tagad seko tev.'],
       ['Scout points and events', 'Points for prices, 👍 and place ratings. Six levels from Rookie to Legend, events with ×2 points, event badges and rewards for levels. On the map the blue dot now follows you.'],
       ['Очки скаута и акции', 'Очки за цены, 👍 и оценки мест. Шесть уровней от Новичка до Легенды, акции с ×2 очками, значки акций и награды за уровни. На карте синяя точка теперь следует за тобой.']],
+    ['2026-12-28', '🏁', true,
+      ['Sākas 14 dienu Google tests', '12 testētāji lieto MYKARR katru dienu. Pēc 14 dienām Google var atvērt lietotni visiem Android lietotājiem.'],
+      ['The 14-day Google test begins', '12 testers use MYKARR every day. After 14 days Google can open the app to every Android user.'],
+      ['Начинается 14-дневный тест Google', '12 тестировщиков пользуются MYKARR каждый день. Через 14 дней Google может открыть приложение для всех пользователей Android.']],
+    ['2026-12-28', '⛽', false,
+      ['Virši cenas un godīgas nozīmītes', 'Kartē arī Virši publicētās cenas, LPG visās stacijās. Nozīmītes skaita tikai to, ko izdarīji pats, nevis kopīgotā auto citu ierakstus.'],
+      ['Virši prices and fair badges', 'The map now has the prices Virši publishes too, LPG at every station. Badges count only what you did yourself, not other people\u2019s records in a shared car.'],
+      ['Цены Virši и честные значки', 'На карте теперь и цены, которые публикует Virši, LPG на всех заправках. Значки считают только то, что сделал ты сам, а не записи других людей в общей машине.']],
+    ['2026-12-30', '🌐', false,
+      ['Sava adrese: mykarr.app', 'Mājaslapa tagad ir mykarr.app, un MYKARR e-pasti nāk no hello@mykarr.app. Tie vairs nenonāk mēstulēs.'],
+      ['An address of its own: mykarr.app', 'The website now lives at mykarr.app, and MYKARR emails come from hello@mykarr.app. They no longer land in spam.'],
+      ['Свой адрес: mykarr.app', 'Сайт теперь на mykarr.app, а письма MYKARR приходят с hello@mykarr.app. Они больше не попадают в спам.']],
   ];
   const NEXT = [
     ['now', '🧪', ['Slēgtais tests', 'Testētāji lieto MYKARR katru dienu, un es laboju to, ko viņi atrod.'], ['The closed test', 'Testers use MYKARR every day and I fix what they find.'], ['Закрытый тест', 'Тестировщики пользуются MYKARR каждый день, а я исправляю то, что они находят.']],
@@ -308,8 +320,8 @@ h1 em{font-style:normal;color:var(--accent)}
     ['later', '🍎', ['iPhone (App Store)', 'Viss, kas ir Android, arī iPhone.'], ['iPhone (App Store)', 'Everything Android has, on iPhone too.'], ['iPhone (App Store)', 'Всё, что есть на Android, и на iPhone.']],
     ['later', '🤝', ['Kopiena un tirgus', 'Jautājumi un atbildes, sludinājumi, auto saieti kartē.'], ['Community and marketplace', 'Questions and answers, listings, car meets on the map.'], ['Сообщество и рынок', 'Вопросы и ответы, объявления, встречи автолюбителей на карте.']],
   ];
-  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map','app','people'];
-  const S = { saves: 276, lines: 68500, texts: 1684, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 27 Dec 2026 (app + website + server code, saved changes in both repos since 19 Nov)
+  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map','app','people','launch','map','launch'];
+  const S = { saves: 308, lines: 71900, texts: 1695, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 30 Dec 2026 (app + website + server code, saved changes in both repos since 19 Nov)
   let places = null, filter = 'all', counted = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
