@@ -2092,6 +2092,113 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     });
   };
 
+  // ================================================================ PLANS
+  // supabase/admin_plans.sql: the owner's own to-do / idea list for MYKARR (app, website, map, server…). Tick = done.
+  const PL_AREA = { app: '📱 App', web: '🌐 Website', map: '🗺 Map', admin: '🛠 Admin', server: '🗄 Server', marketing: '📣 Marketing', other: '📦 Other' };
+  const PL_STATUS = [['doing', '🔧 Doing now'], ['planned', '📌 Planned'], ['idea', '💡 Ideas'], ['done', '✅ Done']];
+  const PL_PRIO = { 1: '🔴 High', 2: '🟡 Normal', 3: '⚪ Low' };
+  const plGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } };
+  const plSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  let plArea = plGet('mk_plans_area', 'all'), plNewArea = plGet('mk_plans_new_area', 'app'), plQ = '', plDoneOpen = false, plRows = [];
+  loaders.plans = async function () {
+    const el = $('tab-plans');
+    el.innerHTML = `<div class="card pl-add f">
+        <div class="pl-addrow"><input id="plNew" type="text" maxlength="200" placeholder="New idea or task… (Enter adds it)" autocomplete="off"><button class="btn1" id="plAdd">＋ Add</button></div>
+        <div class="chips" id="plNewArea">${Object.entries(PL_AREA).map(([k, l]) => `<button data-a="${k}" class="${k === plNewArea ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:13px">New ones go to 💡 Ideas. Click a line to add notes, change the area, priority or status. Tick the circle when it's done.</p></div>
+      <div class="row pl-filter f"><div class="chips" id="plArea"></div><input id="plQ" type="search" placeholder="Search" value="${esc(plQ)}"></div>
+      <div id="plList"></div>`;
+    $('plNewArea').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; plNewArea = b.dataset.a; plSet('mk_plans_new_area', plNewArea);
+      $('plNewArea').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); $('plNew').focus(); };
+    const add = async () => {
+      const t = $('plNew').value.trim(); if (!t) { $('plNew').focus(); return; }
+      $('plAdd').disabled = true;
+      const id = await act(() => rpc('admin_save_plan', { p_id: null, p_title: t, p_notes: '', p_area: plNewArea, p_status: 'idea', p_priority: 2, p_story: false }));
+      $('plAdd').disabled = false;
+      if (id) { $('plNew').value = ''; await plLoad(); $('plNew').focus(); }
+    };
+    $('plAdd').onclick = add;
+    $('plNew').onkeydown = (e) => { if (e.key === 'Enter') add(); };
+    $('plQ').oninput = (e) => { plQ = e.target.value; plDraw(); };
+    await plLoad();
+  };
+  async function plLoad() {
+    const list = $('plList'); if (!list) return;
+    if (!plRows.length) loading(list);
+    try { plRows = await rpc('admin_plans'); }
+    catch (e) {
+      if (String(e.message || e).includes('admin_plans')) list.innerHTML = '<div class="none">Run <b>supabase/admin_plans.sql</b> in Supabase → SQL Editor first.</div>';
+      else failed(list, e);
+      return;
+    }
+    plDraw();
+  }
+  function plDraw() {
+    const list = $('plList'), chips = $('plArea'); if (!list) return;
+    const open = plRows.filter((r) => r.status !== 'done');
+    const cnt = (a) => open.filter((r) => a === 'all' || r.area === a).length;
+    chips.innerHTML = [['all', 'All']].concat(Object.entries(PL_AREA)).filter(([k]) => k === 'all' || plRows.some((r) => r.area === k))
+      .map(([k, l]) => `<button data-a="${k}" class="${k === plArea ? 'on' : ''}">${l} <span class="muted">${cnt(k)}</span></button>`).join('');
+    chips.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; plArea = b.dataset.a; plSet('mk_plans_area', plArea); plDraw(); };
+    const q = plQ.trim().toLowerCase();
+    const rows = plRows.filter((r) => (plArea === 'all' || r.area === plArea) && (!q || (r.title + ' ' + r.notes).toLowerCase().includes(q)));
+    if (!plRows.length) { list.innerHTML = '<div class="none">Nothing here yet. Type your first idea above.</div>'; return; }
+    const item = (r) => {
+      const first = (r.notes || '').split('\n')[0];
+      return `<div class="pl-item ${r.status === 'done' ? 'done' : ''}" data-id="${r.id}">
+        <button class="pl-tick" data-tick="${r.id}" title="${r.status === 'done' ? 'Not done after all' : 'Mark as done'}">${r.status === 'done' ? '✓' : ''}</button>
+        <div class="pl-main"><div class="pl-t">${esc(r.title)}${r.story ? ' <span title="Story milestone">⭐</span>' : ''}</div>
+          ${first ? `<div class="pl-n muted">${esc(first.length > 140 ? first.slice(0, 140) + '…' : first)}</div>` : ''}</div>
+        <div class="pl-meta">${r.priority !== 2 ? `<span class="chip n">${PL_PRIO[r.priority]}</span>` : ''}<span class="chip n">${PL_AREA[r.area] || esc(r.area)}</span>
+          ${r.status === 'done' ? `<span class="muted" style="font-size:13px">${day(r.done_at)}</span>` : ''}</div></div>`;
+    };
+    list.innerHTML = PL_STATUS.map(([st, label]) => {
+      const g = rows.filter((r) => r.status === st);
+      if (st === 'done') g.sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
+      if (!g.length) return '';
+      const fold = st === 'done' && !plDoneOpen && !q;
+      return `<div class="pl-group"><h3>${label} <span class="muted">${g.length}</span>${st === 'done' ? ` <button class="btn3 btnsm" id="plDoneBtn">${fold ? 'Show' : 'Hide'}</button>` : ''}</h3>
+        ${fold ? '' : '<div class="pl-items">' + g.map(item).join('') + '</div>'}</div>`;
+    }).join('') || '<div class="none">Nothing matches.</div>';
+    const db = $('plDoneBtn'); if (db) db.onclick = () => { plDoneOpen = !plDoneOpen; plDraw(); };
+    list.querySelectorAll('[data-tick]').forEach((b) => b.onclick = async (e) => {
+      e.stopPropagation();
+      const r = plRows.find((x) => x.id === +b.dataset.tick); if (!r) return;
+      const to = r.status === 'done' ? 'planned' : 'done';
+      if (await act(() => rpc('admin_save_plan', { p_id: r.id, p_title: r.title, p_notes: r.notes, p_area: r.area, p_status: to, p_priority: r.priority, p_story: r.story }), to === 'done' ? '✅ Done!' : 'Back to Planned')) plLoad();
+    });
+    list.querySelectorAll('.pl-item').forEach((it) => it.onclick = () => plEdit(plRows.find((x) => x.id === +it.dataset.id)));
+  }
+  function plEdit(r) {
+    if (!r) return;
+    const st = { area: r.area, status: r.status, priority: r.priority };
+    const seg = (id, opts, cur) => `<div class="chips" id="${id}">${opts.map(([k, l]) => `<button data-v="${k}" class="${String(k) === String(cur) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    openModal(`<div class="f pl-edit"><h2 style="margin:0;font-size:20px">Edit</h2>
+      <label>Title</label><input type="text" id="plT" maxlength="200" value="${esc(r.title)}" autofocus>
+      <label>Notes</label><textarea id="plNotes" rows="6" maxlength="5000" placeholder="Details, links, what exactly to do…">${esc(r.notes || '')}</textarea>
+      <label>Area</label>${seg('plA', Object.entries(PL_AREA), st.area)}
+      <label>Status</label>${seg('plS', PL_STATUS, st.status)}
+      <label>Priority</label>${seg('plP', Object.entries(PL_PRIO), st.priority)}
+      <label class="pl-story"><input type="checkbox" id="plStory" ${r.story ? 'checked' : ''}> ⭐ Story milestone (worth a stop on the story page when done)</label>
+      <p class="muted" style="font-size:13px;margin:4px 0 0">Added ${day(r.created_at)}${r.done_at ? ' · done ' + day(r.done_at) : ''}</p>
+      <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row" style="margin:0"><button class="btn1" id="plSave">Save</button><button class="btn2" data-close>Cancel</button></div>
+        <button class="btn2" id="plDel">🗑 Delete</button></div></div>`, (c) => {
+      const pick = (id, key) => { c.querySelector('#' + id).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; st[key] = key === 'priority' ? +b.dataset.v : b.dataset.v;
+        c.querySelectorAll('#' + id + ' button').forEach((x) => x.classList.toggle('on', x === b)); }; };
+      pick('plA', 'area'); pick('plS', 'status'); pick('plP', 'priority');
+      c.querySelector('#plSave').onclick = async () => {
+        const t = c.querySelector('#plT').value.trim(); if (!t) { c.querySelector('#plT').focus(); return; }
+        if (await act(() => rpc('admin_save_plan', { p_id: r.id, p_title: t, p_notes: c.querySelector('#plNotes').value, p_area: st.area, p_status: st.status,
+          p_priority: st.priority, p_story: c.querySelector('#plStory').checked }), 'Saved')) { closeModal(); plLoad(); }
+      };
+      c.querySelector('#plDel').onclick = async () => {
+        closeModal();
+        if (!(await confirmBox('Delete “' + r.title + '”? It can\'t be undone (tick it as done instead to keep it).', 'Delete'))) return;
+        if (await act(() => rpc('admin_delete_plan', { p_id: r.id }), 'Deleted')) plLoad();
+      };
+    });
+  }
+
   // ================================================================ CAR DATA
   // supabase/app_stats.sql → admin_app_stats(days, include_mine): everyone's garages added up.
   let carDays = 30;
@@ -3929,7 +4036,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   // which tab needs which permission (Safety: admin only)
   const TAB_PERM = { stats: 'stats', cardata: 'stats', posts: 'posts', news: 'news', game: 'game_view', people: 'people_view', prices: 'prices_view',
     places: 'places_view', ratings: 'ratings_view', chains: 'chains', feedback: 'feedback_view', testers: 'testers', emails: 'emails', templates: 'emails',
-    roles: 'people_roles', safety: '*' };
+    roles: 'people_roles', plans: 'plans', safety: '*' };
   const canDo = (p) => { const me = ADM.me; if (!me || me.admin !== false) return true; return p !== '*' && (me.perms || []).includes(p); };
 
   // ------------------------------------------------------------------ start
