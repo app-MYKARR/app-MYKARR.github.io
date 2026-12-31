@@ -282,7 +282,7 @@ Object.assign(MK.texts.ru, {"lead": "Расходы, напоминания и �
   }
   osBtns.forEach((b) => b.addEventListener('click', () => setOs(b.dataset.os)));
   document.addEventListener('mk:lang', () => setTimeout(() => setOs(os), 0));
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) setTimeout(() => setOs('ios'), 0);
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent) || new URLSearchParams(location.search).get('os') === 'ios') setTimeout(() => setOs('ios'), 0);
   const say = (key, cls) => { note.className = 'j-note ' + (cls || ''); note.innerHTML = key ? MK.t(key) : ''; };
   // Where people came from (?ref=discord, ?ref=fb…), stored with the email.
   const params = new URLSearchParams(location.search);

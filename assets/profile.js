@@ -16,21 +16,21 @@
   if (!['lv', 'en', 'ru'].includes(lang)) lang = 'lv';
   const W = {
     en: { loading: 'Loading…', title: 'Profile', signedAs: 'Signed in as', admin: 'Admin panel', cover: 'Profile cover', noCover: 'No cover',
-      appNote: 'Badges here are counted from your cars and records. See them all in Garage; add and edit in the MYKARR app.', garage: 'Garage',
+      appNote: 'Badges here are counted from your cars and records. See them all in Garage; add and edit in the MYKARR app.', garage: 'Garage', cards: 'Share cards', shareBadge: 'Share',
       getApp: 'Get the app', loadErr: 'Couldn\'t load your profile. Check your internet and try again.', retry: 'Try again',
       photoErr: 'Couldn\'t read that picture. Try a JPG or PNG.', saveErr: 'Couldn\'t save. Check your internet and try again.',
       codeSent: 'We sent a 6-digit code to {email}. Check spam too.', checkEmail: 'Account created. Enter the code from your email.',
       googleSoon: 'Google sign-in isn\'t set up on the website yet. Use email and password for now.', of: 'of', placeTyped: 'or type your own',
       locked: 'Locked', close: 'Close', mapStepNote: '' },
     lv: { loading: 'Ielādē…', title: 'Profils', signedAs: 'Pierakstījies kā', admin: 'Admina panelis', cover: 'Profila vāks', noCover: 'Bez vāka',
-      appNote: 'Nozīmītes šeit tiek skaitītas no taviem auto un ierakstiem. Tos visus vari apskatīt Garāžā; pievienot un labot var MYKARR lietotnē.', garage: 'Garāža',
+      appNote: 'Nozīmītes šeit tiek skaitītas no taviem auto un ierakstiem. Tos visus vari apskatīt Garāžā; pievienot un labot var MYKARR lietotnē.', garage: 'Garāža', cards: 'Kartītes', shareBadge: 'Kopīgot',
       getApp: 'Lejupielādēt lietotni', loadErr: 'Neizdevās ielādēt profilu. Pārbaudi internetu un mēģini vēlreiz.', retry: 'Mēģināt vēlreiz',
       photoErr: 'Neizdevās nolasīt attēlu. Pamēģini JPG vai PNG.', saveErr: 'Neizdevās saglabāt. Pārbaudi internetu un mēģini vēlreiz.',
       codeSent: 'Nosūtījām 6 ciparu kodu uz {email}. Pārbaudi arī surogātpastu.', checkEmail: 'Konts izveidots. Ievadi kodu no e-pasta.',
       googleSoon: 'Google pieteikšanās mājaslapā vēl nav iestatīta. Pagaidām izmanto e-pastu un paroli.', of: 'no', placeTyped: 'vai ieraksti savu',
       locked: 'Slēgts', close: 'Aizvērt', mapStepNote: '' },
     ru: { loading: 'Загрузка…', title: 'Профиль', signedAs: 'Вы вошли как', admin: 'Панель админа', cover: 'Обложка профиля', noCover: 'Без обложки',
-      appNote: 'Значки здесь считаются по твоим авто и записям. Все они видны в Гараже; добавлять и изменять — в приложении MYKARR.', garage: 'Гараж',
+      appNote: 'Значки здесь считаются по твоим авто и записям. Все они видны в Гараже; добавлять и изменять — в приложении MYKARR.', garage: 'Гараж', cards: 'Карточки', shareBadge: 'Поделиться',
       getApp: 'Скачать приложение', loadErr: 'Не удалось загрузить профиль. Проверь интернет и попробуй ещё раз.', retry: 'Попробовать снова',
       photoErr: 'Не удалось прочитать картинку. Попробуй JPG или PNG.', saveErr: 'Не удалось сохранить. Проверь интернет и попробуй ещё раз.',
       codeSent: 'Мы отправили 6-значный код на {email}. Проверь и спам.', checkEmail: 'Аккаунт создан. Введи код из письма.',
@@ -735,7 +735,7 @@
           ${loc ? `<div class="pf-meta">📍 ${esc(loc)}</div>` : ''}
           ${since ? `<div class="pf-meta pf-small">${esc(T('profileMemberSince', { date: since.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) }))}</div>` : ''}
           ${pr.bio ? `<div class="pf-bio">${esc(pr.bio)}</div>` : ''}
-          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><a class="pf-btn2" href="garage">🚗 ${esc(w('garage'))}</a><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
+          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><a class="pf-btn2" href="garage">🚗 ${esc(w('garage'))}</a><button class="pf-btn2" id="btnCards">🎴 ${esc(w('cards'))}</button><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
           <div class="pf-meta pf-small" style="margin-top:12px">${esc(w('signedAs'))} ${esc(user.email || '')}</div></div>
       </div>
       ${questDone < 6 ? `<div class="pf-card pf-pad pf-quest"><h2 class="pf-h">${esc(T('questTitle'))}</h2>
@@ -759,6 +759,7 @@
         }).join('')}
       </div>`;
     $('btnEdit').onclick = openEdit;
+    $('btnCards').onclick = () => openCards();
     wireStats(A, days);
     if ($('points')) {
       $('points').onclick = (e) => {
@@ -772,6 +773,16 @@
     if ($('chipTrusted')) $('chipTrusted').onclick = () => info('✅ ' + T('bTrusted'), T('bTrustedText'));
     app.querySelectorAll('[data-b]').forEach((el) => (el.onclick = () => openBadge(P.ach.by[el.dataset.b])));
     app.querySelectorAll('[data-sp]').forEach((el) => (el.onclick = () => openSpecial(P.special[+el.dataset.sp])));
+  }
+  // ---- share cards (assets/share-cards.js): the card language can differ from the page language
+  const tr = (l, k, p) => fill((APPT[l] && APPT[l][k]) ?? APPT.en[k] ?? k, p);
+  function openCards(opts) {
+    if (!window.ShareCards) { toast('…'); return; }
+    ShareCards.open({ P, lang, sb, consumption, openSheet, closeSheet, toast,
+      coverPreset: coverUrl(P.profile.header),
+      badgeTitle: (b, l) => tr(l, B[b.id][2]),
+      badgeEarnedText: (b, l) => tr(l, B[b.id][3], { n: b.id === 'km' ? num(b.levels[Math.max(0, b.level - 1)]) : b.levels[Math.max(0, b.level - 1)] }),
+      levelNames: (l) => (PT[l] || PT.en).levels }, opts);
   }
   function info(title, text) {
     openSheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="pf-row" style="justify-content:flex-end"><button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div>`);
@@ -787,8 +798,10 @@
       ${b.earned ? `<p class="pf-small" style="color:var(--green)">${esc(b.earnedOn ? T('badgeEarnedOn', { date: b.earnedOn.toLocaleDateString(locale()) }) : b.single ? T('badgeEarned') : b.maxed ? T('bMaxed') : '')}</p>` : ''}
       ${!b.maxed && !b.hidden ? `<div class="pf-bar"><i style="width:${b.fraction * 100}%"></i></div><div class="pf-muted pf-small">${esc(T('bNextLevel', { progress: num(b.progress), target: num(b.target) }))}</div>` : ''}
       ${cover && !b.hidden ? `<p class="pf-small pf-muted">🖼 ${esc(T('bUnlocksCover', { level: cover }))}</p>` : ''}
-      <button class="pf-btn2" id="sClose" style="margin-top:10px">${esc(w('close'))}</button></div>`);
+      <div class="pf-row" style="justify-content:center;gap:8px;margin-top:10px">${b.earned ? `<button class="pf-btn" id="bShare">📤 ${esc(w('shareBadge'))}</button>` : ''}
+        <button class="pf-btn2" id="sClose">${esc(w('close'))}</button></div></div>`);
     $('sClose').onclick = closeSheet;
+    if ($('bShare')) $('bShare').onclick = () => openCards({ type: 'badge', badge: b.id });
   }
 
   // ---- Edit profile
