@@ -164,3 +164,4 @@ main#app{max-width:880px;margin:0 auto;padding:26px 18px 70px}
 .sc-acts{margin-top:16px;gap:8px;flex-wrap:wrap}
 .sc-acts button:disabled{opacity:.45;cursor:not-allowed}
 @media (max-width:760px){.sc-grid{grid-template-columns:1fr}.sc-prev canvas{max-height:52vh}.sc-row2{grid-template-columns:1fr}}
+.sc-seg button:disabled{opacity:.35;cursor:not-allowed}

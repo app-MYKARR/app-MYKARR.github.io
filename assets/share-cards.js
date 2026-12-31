@@ -16,7 +16,8 @@
       title: 'Kopīgo kartīti', intro: 'Izveido bildi par savu braukšanu un kopīgo to. Uz katras kartītes ir tavs ielūguma kods: kas pievienojas ar to, skaitās tavai Vēstnieka nozīmītei.',
       types: { car: '🚗 Mana mašīna', savings: '💶 Ietaupīju', recap: '📅 Mans periods', badge: '🏅 Nozīmīte', scout: '🔍 Skauts' },
       size: 'Izmērs', post: 'Ieraksts 4:5', story: 'Stāsts 9:16', square: 'Kvadrāts', lang: 'Valoda', share: '📤 Kopīgot', download: '⬇ Lejupielādēt', close: 'Aizvērt',
-      car: 'Mašīna', period: 'Periods', badgePick: 'Nozīmīte', hide: 'Rādīt uz kartītes', showName: 'Manu vārdu', showCode: 'Ielūguma kodu',
+      car: 'Mašīna', period: 'Periods', numbers: 'Skaitļi uz kartītes (līdz {n}, secībā, kā izvēlēti)', alsoShow: 'Vēl rādīt', odo: 'odometrs',
+      cs: { photo: 'Bildi', badges: 'Nozīmītes', model: 'Modeli', year: 'Gadu', fuel: 'Degvielu' }, badgePick: 'Nozīmīte', hide: 'Rādīt uz kartītes', showName: 'Manu vārdu', showCode: 'Ielūguma kodu',
       kmWith: 'km ar MYKARR', fills: 'uzpildes', per100: '€ uz 100 km', cons: 'l uz 100 km', consKwh: 'kWh uz 100 km', mods: 'uzlabojumi', services: 'apkopes', spent: '€ kopā',
       noCars: 'Garāžā vēl nav mašīnu. Pievieno mašīnu lietotnē.',
       saved: 'ietaupīju degvielai', savedSub: 'salīdzinot ar vidējo cenu MYKARR kartē tajā dienā', perL: 'vidēji litrā', compared: 'salīdzinātas uzpildes', litres: 'litri',
@@ -39,7 +40,8 @@
       title: 'Share a card', intro: 'Make a picture about your driving and share it. Every card has your invite code: people who join with it count for your Ambassador badge.',
       types: { car: '🚗 My car', savings: '💶 I saved', recap: '📅 My month / year', badge: '🏅 Badge', scout: '🔍 Scout' },
       size: 'Size', post: 'Post 4:5', story: 'Story 9:16', square: 'Square', lang: 'Language', share: '📤 Share', download: '⬇ Download', close: 'Close',
-      car: 'Car', period: 'Period', badgePick: 'Badge', hide: 'Show on the card', showName: 'My name', showCode: 'Invite code',
+      car: 'Car', period: 'Period', numbers: 'Numbers on the card (up to {n}, in the order you pick them)', alsoShow: 'Also show', odo: 'odometer',
+      cs: { photo: 'Photo', badges: 'Badges', model: 'Model', year: 'Year', fuel: 'Fuel' }, badgePick: 'Badge', hide: 'Show on the card', showName: 'My name', showCode: 'Invite code',
       kmWith: 'km with MYKARR', fills: 'fill-ups', per100: '€ per 100 km', cons: 'l per 100 km', consKwh: 'kWh per 100 km', mods: 'mods', services: 'services', spent: '€ in total',
       noCars: 'No cars in your garage yet. Add one in the app.',
       saved: 'saved on fuel', savedSub: 'compared with the average price on the MYKARR map that day', perL: 'per litre on average', compared: 'fill-ups compared', litres: 'litres',
@@ -62,7 +64,8 @@
       title: 'Поделиться карточкой', intro: 'Сделайте картинку о своих поездках и поделитесь ею. На каждой карточке ваш код приглашения: кто присоединится по нему, засчитывается вашему значку Посла.',
       types: { car: '🚗 Моя машина', savings: '💶 Экономия', recap: '📅 Мой месяц / год', badge: '🏅 Значок', scout: '🔍 Скаут' },
       size: 'Размер', post: 'Пост 4:5', story: 'Сторис 9:16', square: 'Квадрат', lang: 'Язык', share: '📤 Поделиться', download: '⬇ Скачать', close: 'Закрыть',
-      car: 'Машина', period: 'Период', badgePick: 'Значок', hide: 'Показать на карточке', showName: 'Моё имя', showCode: 'Код приглашения',
+      car: 'Машина', period: 'Период', numbers: 'Цифры на карточке (до {n}, в порядке выбора)', alsoShow: 'Ещё показать', odo: 'пробег',
+      cs: { photo: 'Фото', badges: 'Значки', model: 'Модель', year: 'Год', fuel: 'Топливо' }, badgePick: 'Значок', hide: 'Показать на карточке', showName: 'Моё имя', showCode: 'Код приглашения',
       kmWith: 'км с MYKARR', fills: 'заправок', per100: '€ на 100 км', cons: 'л на 100 км', consKwh: 'кВт·ч на 100 км', mods: 'доработок', services: 'обслуживаний', spent: '€ всего',
       noCars: 'В гараже пока нет машин. Добавьте машину в приложении.',
       saved: 'сэкономлено на топливе', savedSub: 'по сравнению со средней ценой на карте MYKARR в тот день', perL: 'в среднем на литре', compared: 'заправок сравнено', litres: 'литров',
@@ -86,7 +89,9 @@
 
   // ------------------------------------------------------------------ state
   let C = null;            // context from profile.js
-  const S = { type: 'car', size: 'post', lang: 'lv', car: null, period: 'month', badge: null, showName: true, showCode: true };
+  const S = { type: 'car', size: 'post', lang: 'lv', car: null, period: 'month', badge: null, showName: true, showCode: true,
+    carPick: null, carShow: { photo: true, badges: true, model: true, year: true, fuel: true }, recapPick: null };
+  const MAX = { car: 4, recap: 6 };
   const cache = { carImg: new Map(), avatar: undefined, cover: undefined, prices: null, code: undefined, qr: new Map() };
   const t = () => CT[S.lang] || CT.en;
   const loc = () => ({ lv: 'lv-LV', en: 'en-GB', ru: 'ru-RU' }[S.lang]);
@@ -322,12 +327,49 @@
     wrap(g, text, W - 200).forEach((l, i, a) => g.fillText(l, W / 2, H / 2 - (a.length - 1) * 27 + i * 54));
   }
 
+  // Which numbers a card shows: the owner picks them (chips under the preview); null = the first ones that have a value.
+  function carItems(car, st, L) {
+    return [
+      { k: 'km', v: nf(st.km), label: L.kmWith, ok: st.km > 0 },
+      { k: 'fills', v: nf(st.fills), label: L.fills, ok: st.fills > 0 },
+      { k: 'per100', v: st.per100 != null ? nf(st.per100, 2) : '', label: L.per100, ok: st.per100 != null },
+      { k: 'cons', v: st.cons != null ? (st.est ? '≈ ' : '') + nf(st.cons, 1) : '', label: car.fuel === 'electric' ? L.consKwh : L.cons, ok: st.cons != null },
+      { k: 'odo', v: nf(st.odo) + ' km', label: L.odo, ok: st.odo > 0 },
+      { k: 'spent', v: nf(Math.round(st.spent)), label: L.spent, ok: st.spent > 0 },
+      { k: 'services', v: nf(st.services), label: L.services, ok: st.services > 0 },
+      { k: 'mods', v: nf(st.mods), label: L.mods, ok: st.mods > 0 },
+    ];
+  }
+  function recapItems(x, L) {
+    return [
+      { k: 'km', v: nf(x.km), label: L.km, ok: x.km > 0 },
+      { k: 'fills', v: nf(x.fills), label: L.fillsN, ok: true },
+      { k: 'eur', v: '€' + nf(Math.round(x.eur)), label: L.eur, ok: x.eur > 0 },
+      { k: 'litres', v: nf(Math.round(x.litres)), label: L.litresN, ok: x.litres >= 1 },
+      { k: 'fav', v: x.fav ? x.fav.name : '', label: L.favSt, color: GOLD, ok: !!x.fav },
+      { k: 'busy', v: x.busy >= 0 ? L.days[x.busy].replace(/^./, (c) => c.toUpperCase()) : '', label: L.busy, ok: x.busy >= 0 },
+      { k: 'badges', v: '🏅 ' + nf(x.badges), label: L.badgesN, color: GOLD, ok: x.badges > 0 },
+      { k: 'pts', v: '+' + nf(x.pts), label: L.points, ok: x.pts > 0 },
+    ];
+  }
+  function picked(kind, all) {
+    const key = kind + 'Pick', ok = all.filter((x) => x.ok).map((x) => x.k);
+    if (!S[key]) return ok.slice(0, MAX[kind]);
+    return S[key].filter((k) => ok.includes(k));
+  }
+  const curItems = () => {
+    const L = t();
+    if (S.type === 'car') { const car = C.P.cars.find((c) => c.id === S.car) || C.P.cars[0]; return car ? carItems(car, carStats(car), L) : []; }
+    if (S.type === 'recap') return recapItems(recap(periodRange(S.period)), L);
+    return [];
+  };
+
   // ------------------------------------------------------------------ the five cards
   const DRAW = {
     async car(g, W, H) {
       const L = t(), car = C.P.cars.find((c) => c.id === S.car) || C.P.cars[0];
       if (!car) { wordmark(g, W, 110, 46); emptyCard(g, W, H, L.noCars); return false; }
-      const st = carStats(car), img = await carImg(car) || await cover();
+      const st = carStats(car), img = S.carShow.photo ? (await carImg(car) || await cover()) : null;
       const ph = Math.round(H * (S.size === 'story' ? 0.42 : S.size === 'square' ? 0.40 : 0.44));
       // trading-card frame
       g.save(); rr(g, 40, 40, W - 80, H - 80, 44); g.clip();
@@ -341,23 +383,19 @@
       g.fillStyle = 'rgba(11,15,23,.75)'; rr(g, 76, 76, 250, 70, 35); g.fill();
       g.save(); g.font = `800 34px ${F}`; g.letterSpacing = '5px'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('MY', 104, 112); g.fillStyle = ACC; g.fillText('KARR', 104 + g.measureText('MY').width, 112); g.restore();
       // badges earned (top 3)
-      const show = (C.P.ach.showcase || []).slice(0, 3);
+      const show = S.carShow.badges ? (C.P.ach.showcase || []).slice(0, 3) : [];
       show.forEach((b, i) => { const cx = W - 116 - i * 92, cy = 111; g.fillStyle = 'rgba(11,15,23,.8)'; g.beginPath(); g.arc(cx, cy, 38, 0, Math.PI * 2); g.fill(); g.strokeStyle = b.color; g.lineWidth = 4; g.stroke();
         g.font = `40px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(b.icon, cx, cy + 2); });
       g.textBaseline = 'alphabetic';
       let y = 40 + ph - 20;
       g.textAlign = 'left'; g.fillStyle = '#fff'; const s = fitText(g, carName(car), W - 200, 84, 900); g.fillText(carName(car), 96, y);
-      const sub = [car.nickname && [car.make, car.model].filter(Boolean).join(' '), car.year, T_fuel(car.fuel)].filter(Boolean).join(' · ');
+      const sub = [S.carShow.model && car.nickname && [car.make, car.model].filter(Boolean).join(' '), S.carShow.year && car.year, S.carShow.fuel && T_fuel(car.fuel)].filter(Boolean).join(' · ');
       g.fillStyle = GOLD; fitText(g, sub, W - 200, 34, 700); g.fillText(sub, 96, y + 50);
       y += 90;
-      const items = [[nf(st.km), L.kmWith], [nf(st.fills), L.fills]];
-      if (st.per100 != null) items.push([nf(st.per100, 2), L.per100]);
-      if (st.cons != null) items.push([(st.est ? '≈ ' : '') + nf(st.cons, 1), car.fuel === 'electric' ? L.consKwh : L.cons]);
-      if (items.length < 4 && st.mods) items.push([nf(st.mods), L.mods]);
-      if (items.length < 4 && st.services) items.push([nf(st.services), L.services]);
-      if (items.length < 4) items.push([nf(Math.round(st.spent)), L.spent]);
+      const all = carItems(car, st, L), pick = picked('car', all);
+      const items = pick.map((k) => all.find((x) => x.k === k)).filter(Boolean).map((x) => [x.v, x.label, x.color]);
       const gh = H - 260 - y - 30;
-      grid(g, items.slice(0, 4), 96, y, W - 192, gh, 2);
+      if (items.length) grid(g, items.slice(0, MAX.car), 96, y, W - 192, gh, items.length === 1 ? 1 : 2);
       return true;
     },
     async savings(g, W, H) {
@@ -379,17 +417,10 @@
       const L = t(), r = periodRange(S.period), x = recap(r);
       const top = head(g, W, 120, L.recapT.replace('{p}', periodName(S.period)), null);
       if (x.empty) { emptyCard(g, W, H, L.noRecap); return false; }
-      const items = [];
-      if (x.km) items.push([nf(x.km), L.km]);
-      items.push([nf(x.fills), L.fillsN]);
-      if (x.eur) items.push(['€' + nf(Math.round(x.eur)), L.eur]);
-      if (x.litres >= 1) items.push([nf(Math.round(x.litres)), L.litresN]);
-      if (x.fav) items.push([x.fav.name, L.favSt, GOLD]);
-      if (x.busy >= 0) items.push([L.days[x.busy].replace(/^./, (c) => c.toUpperCase()), L.busy]);
-      if (x.badges) items.push(['🏅 ' + nf(x.badges), L.badgesN, GOLD]);
-      if (x.pts) items.push(['+' + nf(x.pts), L.points]);
-      const list = items.slice(0, S.size === 'square' ? 4 : 6);
-      grid(g, list, 80, top + 10, W - 160, H - 270 - top - 30, 2);
+      const all = recapItems(x, L), pick = picked('recap', all);
+      const list = pick.map((k) => all.find((i) => i.k === k)).filter(Boolean).map((i) => [i.v, i.label, i.color]).slice(0, S.size === 'square' ? 4 : 6);
+      if (!list.length) return true;
+      grid(g, list, 80, top + 10, W - 160, H - 270 - top - 30, list.length === 1 ? 1 : 2);
       return true;
     },
     async badge(g, W, H) {
@@ -472,6 +503,13 @@
     let extra = '';
     if (S.type === 'car') extra = C.P.cars.length > 1 ? `<label>${esc(L.car)}</label>${seg('scCar', C.P.cars.map((c) => [c.id, carName(c)]), S.car)}` : '';
     if (S.type === 'savings' || S.type === 'recap') extra = `<label>${esc(L.period)}</label>${seg('scPer', Object.entries(L.periods), S.period)}`;
+    if (S.type === 'car' || S.type === 'recap') {
+      const kind = S.type, all = curItems(), pick = picked(kind, all), max = kind === 'recap' && S.size === 'square' ? 4 : MAX[kind];
+      extra += `<label>${esc(L.numbers.replace('{n}', max))}</label><div class="sc-seg sc-pick" id="scPick">${all.map((x) =>
+        `<button data-v="${x.k}" class="${pick.includes(x.k) ? 'on' : ''}"${x.ok ? '' : ' disabled'}>${pick.includes(x.k) ? (pick.indexOf(x.k) + 1) + '. ' : ''}${esc(x.label)}</button>`).join('')}</div>`;
+      if (kind === 'car') extra += `<label>${esc(L.alsoShow)}</label><div class="sc-checks">${['photo', 'badges', 'model', 'year', 'fuel'].map((k) =>
+        `<label><input type="checkbox" data-cs="${k}" ${S.carShow[k] ? 'checked' : ''}> ${esc(L.cs[k])}</label>`).join('')}</div>`;
+    }
     if (S.type === 'badge') {
       const list = C.P.ach.badges.filter((b) => b.earned);
       extra = list.length ? `<label>${esc(L.badgePick)}</label><div class="sc-badges" id="scBadge">${list.map((b) => `<button data-v="${b.id}" class="${b.id === S.badge ? 'on' : ''}" title="${esc(C.badgeTitle(b, S.lang))}" style="--bc:${b.color}">${b.icon}</button>`).join('')}</div>` : '';
@@ -484,10 +522,22 @@
         <label><input type="checkbox" id="scCode" ${S.showCode ? 'checked' : ''}> ${esc(L.showCode)}</label></div>`;
     const on = (id, key, after) => { const b = document.getElementById(id); if (b) b.onclick = (e) => { const x = e.target.closest('button'); if (!x) return; S[key] = x.dataset.v; after ? after() : (controls(), draw()); }; };
     on('scType', 'type', () => { if (S.type === 'badge' && !S.badge) S.badge = (C.P.ach.showcase[0] || {}).id || null; controls(); draw(); });
-    on('scCar', 'car'); on('scPer', 'period'); on('scBadge', 'badge'); on('scSize', 'size'); on('scLang', 'lang', () => { relabel(); controls(); draw(); });
+    on('scCar', 'car'); on('scPer', 'period');
+    const pk = document.getElementById('scPick');
+    if (pk) pk.onclick = (e) => {
+      const x = e.target.closest('button'); if (!x || x.disabled) return;
+      const kind = S.type, all = curItems(), max = kind === 'recap' && S.size === 'square' ? 4 : MAX[kind];
+      let p = picked(kind, all).slice();
+      if (p.includes(x.dataset.v)) p = p.filter((k) => k !== x.dataset.v);
+      else { if (p.length >= max) p.shift(); p.push(x.dataset.v); }   // full: the oldest choice makes room
+      S[kind + 'Pick'] = p; save(); controls(); draw();
+    };
+    el.querySelectorAll('[data-cs]').forEach((c) => (c.onchange = () => { S.carShow[c.dataset.cs] = c.checked; save(); draw(); })); on('scBadge', 'badge'); on('scSize', 'size', () => { save(); controls(); draw(); }); on('scLang', 'lang', () => { relabel(); controls(); draw(); });
     document.getElementById('scName').onchange = (e) => { S.showName = e.target.checked; draw(); };
     document.getElementById('scCode').onchange = (e) => { S.showCode = e.target.checked; draw(); };
   }
+  const save = () => { try { localStorage.setItem('mk_cards', JSON.stringify({ carPick: S.carPick, recapPick: S.recapPick, carShow: S.carShow, size: S.size })); } catch (_) {} };
+  const restore = () => { try { const v = JSON.parse(localStorage.getItem('mk_cards') || 'null'); if (v) { S.carPick = v.carPick || null; S.recapPick = v.recapPick || null; Object.assign(S.carShow, v.carShow || {}); if (SIZES[v.size]) S.size = v.size; } } catch (_) {} };
   function relabel() {
     const L = t();
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -512,7 +562,7 @@
   }
 
   function open(ctx, opts) {
-    C = ctx; opts = opts || {};
+    C = ctx; opts = opts || {}; if (!open._restored) { restore(); open._restored = true; }
     S.lang = ['lv', 'en', 'ru'].includes(ctx.lang) ? ctx.lang : 'lv';
     S.type = opts.type || S.type || 'car';
     if (opts.badge) S.badge = opts.badge;
