@@ -95,14 +95,17 @@ body.mapbody{display:flex;flex-direction:column}
 
 @media (max-width:760px){
   .panel{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0;max-height:72vh;height:auto;transition:max-height .25s ease;padding-bottom:env(safe-area-inset-bottom)}
-  .panel.min{max-height:232px}
+  .panel.min{max-height:var(--peek,232px)}
+  .panel.tall{max-height:90vh}
   .panel.card{max-height:58vh}
   .panel.card .ptop{display:none}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .chips::-webkit-scrollbar{display:none}
   .panel.min .pbody{overflow:hidden}
-  .grab{display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:8px auto 0;cursor:pointer;flex:none}
-  .ptop{padding-top:8px}
+  .grab{display:block;position:relative;width:100%;height:22px;cursor:grab;flex:none;touch-action:none}
+  .grab::before{content:'';position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--muted);opacity:.55}
+  .ptop{touch-action:pan-x}
+  .ptop{padding-top:2px}
   .legend{left:10px;bottom:auto;top:66px}
   .locate{bottom:auto;top:66px;right:10px}
   .leaflet-top.leaflet-right{top:52px}

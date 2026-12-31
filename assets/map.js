@@ -290,11 +290,57 @@
   // ------------------------------------------------------------ panel
   const panel = document.getElementById('panel');
   const narrow = () => matchMedia('(max-width:760px)').matches;
-  const expand = (open) => {
-    panel.classList.toggle('min', !open);
-    panel.classList.toggle('card', open && (state.view === 'station' || state.view === 'place'));
+  // Phones: a bottom sheet with three heights (min = search + chips, open, tall). Drag the handle or the top part, or the
+  // list when it's scrolled to the top; a quick flick goes to the next height; tapping the handle switches min ↔ open.
+  const peek = () => {
+    if (panel.classList.contains('card')) return 150;
+    const top = panel.getBoundingClientRect().top;
+    const last = ['grades', 'layers'].map((id) => document.getElementById(id)).find((el) => el && el.offsetHeight);
+    return last ? Math.round(last.getBoundingClientRect().bottom - top + 14) : 232;
   };
-  document.getElementById('grab').addEventListener('click', () => panel.classList.toggle('min'));
+  const setSheet = (name) => {
+    panel.style.transition = ''; panel.style.maxHeight = '';
+    panel.classList.toggle('min', name === 'min');
+    panel.classList.toggle('tall', name === 'tall');
+    if (name === 'min') panel.style.setProperty('--peek', peek() + 'px');
+  };
+  const expand = (open) => {
+    panel.classList.toggle('card', open && (state.view === 'station' || state.view === 'place'));
+    setSheet(open ? 'open' : 'min');
+  };
+  const snapSheet = (h, v) => {
+    const vh = innerHeight, card = panel.classList.contains('card');
+    const pts = [['min', peek()], ['open', vh * (card ? 0.58 : 0.72)], ['tall', vh * 0.9]];
+    let i = pts.reduce((b, p, k) => (Math.abs(p[1] - h) < Math.abs(pts[b][1] - h) ? k : b), 0);
+    if (v < -0.45) { const up = pts.findIndex((p) => p[1] > h + 8); i = up < 0 ? 2 : up; }
+    else if (v > 0.45) { let dn = -1; pts.forEach((p, k) => { if (p[1] < h - 8) dn = k; }); i = dn < 0 ? 0 : dn; }
+    setSheet(pts[i][0]);
+  };
+  document.getElementById('grab').addEventListener('click', () => setSheet(panel.classList.contains('min') ? 'open' : 'min'));
+  let drag = null;
+  panel.addEventListener('touchstart', (e) => {
+    if (!narrow() || e.touches.length !== 1) { drag = null; return; }
+    const t = e.touches[0], body = e.target.closest('.pbody');
+    if (body && body.scrollTop > 0 && !panel.classList.contains('min')) { drag = null; return; }
+    drag = { x: t.clientX, y: t.clientY, h: panel.getBoundingClientRect().height, body: !!body, on: false, ly: t.clientY, lt: Date.now(), v: 0 };
+  }, { passive: true });
+  panel.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const t = e.touches[0], dy = t.clientY - drag.y, dx = t.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) { if (Math.abs(dx) > 10) drag = null; return; }
+      if (drag.body && dy < 0 && !panel.classList.contains('min')) { drag = null; return; }   // scrolling the list
+      drag.on = true; panel.style.transition = 'none';
+    }
+    e.preventDefault();
+    const now = Date.now();
+    drag.v = (t.clientY - drag.ly) / Math.max(1, now - drag.lt); drag.ly = t.clientY; drag.lt = now;
+    panel.style.maxHeight = Math.max(90, Math.min(innerHeight * 0.92, drag.h - dy)) + 'px';
+  }, { passive: false });
+  const endDrag = () => { const d = drag; drag = null; if (d && d.on) snapSheet(panel.getBoundingClientRect().height, d.v); };
+  panel.addEventListener('touchend', endDrag);
+  panel.addEventListener('touchcancel', endDrag);
+  addEventListener('resize', () => { if (narrow() && panel.classList.contains('min')) panel.style.setProperty('--peek', peek() + 'px'); });
   if (narrow()) expand(false);
 
   const promo = () => `<div class="promo"><b>${MK.t('promoH')}</b>${MK.t('promoP')}<br><a href="join">${MK.t('promoA')}</a></div>`;
