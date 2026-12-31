@@ -275,6 +275,18 @@
     g.fillStyle = 'rgba(255,255,255,.07)'; rr(g, pad - 16, y0, W - (pad - 16) * 2, 190, 34); g.fill();
     const cd = S.showCode ? await code() : null;
     let x = pad + 14;
+    if (S.showName && !cd) {   // name only: avatar + name in the middle
+      g.font = `800 40px ${F}`;
+      const nm = C.P.profile.nickname, nw = Math.min(W - 400, g.measureText(nm).width), r = 54, tot = r * 2 + 26 + Math.max(nw, 200);
+      x = (W - tot) / 2 + r * 2 + 26;
+      const av = await avatar(), cx = (W - tot) / 2 + r, cy = y0 + 95;
+      g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
+      if (av) drawCover(g, av, cx - r, cy - r, r * 2, r * 2); else { g.fillStyle = ACC; g.fillRect(cx - r, cy - r, r * 2, r * 2); g.fillStyle = '#04221e'; g.font = `800 56px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((nm || '?').charAt(0).toUpperCase(), cx, cy + 3); }
+      g.restore();
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#fff'; fitText(g, nm, W - 400, 40, 800); g.fillText(nm, x, y0 + 92);
+      g.fillStyle = ACC; g.font = `800 32px ${F}`; g.fillText('mykarr.app', x, y0 + 140);
+      return;
+    }
     if (S.showName) {
       const av = await avatar(), r = 54, cx = x + r, cy = y0 + 95;
       g.save(); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.clip();
@@ -298,7 +310,6 @@
       g.fillStyle = 'rgba(255,255,255,.75)'; g.font = `600 30px ${F}`; g.textAlign = 'center'; g.fillText(L.footer, W / 2, y0 + 82);
       g.fillStyle = ACC; g.font = `800 36px ${F}`; g.fillText('mykarr.app', W / 2, y0 + 132);
     }
-    if (S.showName && !cd) { g.fillStyle = ACC; g.font = `800 32px ${F}`; g.fillText('mykarr.app', x, y0 + 140); }
   }
   function head(g, W, top, title, sub) {
     wordmark(g, W, top, 46);
@@ -320,9 +331,10 @@
       const ph = Math.round(H * (S.size === 'story' ? 0.42 : S.size === 'square' ? 0.40 : 0.44));
       // trading-card frame
       g.save(); rr(g, 40, 40, W - 80, H - 80, 44); g.clip();
+      g.save(); g.beginPath(); g.rect(40, 40, W - 80, ph); g.clip();
       if (img) drawCover(g, img, 40, 40, W - 80, ph); else { g.fillStyle = '#18202e'; g.fillRect(40, 40, W - 80, ph); g.font = `${ph * 0.45}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🚗', W / 2, 40 + ph / 2); g.textBaseline = 'alphabetic'; }
       const fade = g.createLinearGradient(0, 40 + ph * 0.45, 0, 40 + ph); fade.addColorStop(0, 'rgba(11,15,23,0)'); fade.addColorStop(1, 'rgba(11,15,23,1)'); g.fillStyle = fade; g.fillRect(40, 40, W - 80, ph);
-      g.restore();
+      g.restore(); g.restore();
       g.strokeStyle = GOLD; g.lineWidth = 6; rr(g, 40, 40, W - 80, H - 80, 44); g.stroke();
       g.strokeStyle = 'rgba(242,194,48,.35)'; g.lineWidth = 2; rr(g, 56, 56, W - 112, H - 112, 34); g.stroke();
       // corner wordmark pill
@@ -384,22 +396,31 @@
       const L = t(), b = C.P.ach.by[S.badge] || (C.P.ach.badges.filter((x) => x.earned)[0]);
       if (!b || !b.earned) { wordmark(g, W, 110, 46); emptyCard(g, W, H, L.noBadge); return false; }
       wordmark(g, W, 120, 46);
-      g.textAlign = 'center'; g.fillStyle = GOLD; g.font = `800 44px ${F}`; g.letterSpacing = '4px'; g.fillText(L.unlocked.toUpperCase(), W / 2, 210); g.letterSpacing = '0px';
-      const avail = H - 260 - 240, R = Math.min(230, avail * 0.30), cx = W / 2, cy = 250 + R + 30;
-      // rays
-      g.save(); g.translate(cx, cy); for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.fillStyle = i % 2 ? 'rgba(242,194,48,.10)' : 'rgba(13,216,191,.08)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-40, -R * 2.2); g.lineTo(40, -R * 2.2); g.closePath(); g.fill(); } g.restore();
+      // One block (headline, medal, name, level, text, date) centred between the wordmark and the footer, sized to the card.
+      const k = S.size === 'story' ? 1.3 : S.size === 'square' ? 0.85 : 1;
+      const lv = b.cat === 'secret' ? L.secretB : b.single ? '' : L.levels[Math.min(4, b.level - 1)] + ' · ' + L.level.replace('{n}', b.level);
+      const txt = C.badgeEarnedText(b, S.lang); g.font = `600 ${Math.round(32 * k)}px ${F}`;
+      const lines = wrap(g, txt, W - 240).slice(0, 3);
+      const R = Math.round((S.size === 'story' ? 290 : S.size === 'square' ? 150 : 210));
+      const hHead = 60 * k, hMedal = 2 * R + 40 * k, hName = 90 * k, hLv = lv ? 58 * k : 0, hTxt = lines.length * 46 * k, hOn = b.earnedOn ? 62 * k : 0;
+      const top = 160, bottom = H - 270, block = hHead + hMedal + hName + hLv + hTxt + hOn;
+      let y = top + Math.max(0, (bottom - top - block) / 2);
+      g.textAlign = 'center'; g.fillStyle = GOLD; g.font = `800 ${Math.round(44 * k)}px ${F}`; g.letterSpacing = '4px'; g.fillText(L.unlocked.toUpperCase(), W / 2, y + 44 * k); g.letterSpacing = '0px';
+      y += hHead;
+      const cx = W / 2, cy = y + 20 * k + R;
+      g.save(); g.translate(cx, cy); for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); g.fillStyle = i % 2 ? 'rgba(242,194,48,.10)' : 'rgba(13,216,191,.08)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-R * 0.18, -R * 2.2); g.lineTo(R * 0.18, -R * 2.2); g.closePath(); g.fill(); } g.restore();
       const rg = g.createRadialGradient(cx, cy - R * 0.3, R * 0.1, cx, cy, R); rg.addColorStop(0, '#2a3346'); rg.addColorStop(1, '#141a26');
       g.fillStyle = rg; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = b.color; g.lineWidth = 16; g.stroke();
-      g.font = `${R * 1.0}px ${F}`; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(b.icon, cx, cy + R * 0.06); g.textBaseline = 'alphabetic';
-      if (!b.single) { g.fillStyle = b.color; g.beginPath(); g.arc(cx + R * 0.72, cy + R * 0.72, 52, 0, Math.PI * 2); g.fill(); g.fillStyle = '#0b0f17'; g.font = `900 52px ${F}`; g.textBaseline = 'middle'; g.fillText(String(b.level), cx + R * 0.72, cy + R * 0.72 + 3); g.textBaseline = 'alphabetic'; }
-      let y = cy + R + 100;
-      g.fillStyle = '#fff'; fitText(g, C.badgeTitle(b, S.lang), W - 160, 76, 900); g.fillText(C.badgeTitle(b, S.lang), W / 2, y);
-      const lv = b.cat === 'secret' ? L.secretB : b.single ? '' : L.levels[Math.min(4, b.level - 1)] + ' · ' + L.level.replace('{n}', b.level);
-      if (lv) { y += 56; g.fillStyle = b.color; fitText(g, lv, W - 160, 38, 800); g.fillText(lv, W / 2, y); }
-      const txt = C.badgeEarnedText(b, S.lang); g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 32px ${F}`;
-      wrap(g, txt, W - 240).slice(0, 3).forEach((l) => { y += 46; g.fillText(l, W / 2, y); });
-      if (b.earnedOn) { y += 54; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 28px ${F}`; g.fillText(L.on.replace('{d}', b.earnedOn.toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' })), W / 2, y); }
+      g.strokeStyle = b.color; g.lineWidth = Math.round(16 * k); g.stroke();
+      g.font = `${R}px ${F}`; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(b.icon, cx, cy + R * 0.06); g.textBaseline = 'alphabetic';
+      if (!b.single) { const br = 52 * k; g.fillStyle = b.color; g.beginPath(); g.arc(cx + R * 0.72, cy + R * 0.72, br, 0, Math.PI * 2); g.fill(); g.fillStyle = '#0b0f17'; g.font = `900 ${Math.round(br)}px ${F}`; g.textBaseline = 'middle'; g.fillText(String(b.level), cx + R * 0.72, cy + R * 0.72 + 3); g.textBaseline = 'alphabetic'; }
+      y += hMedal;
+      y += 76 * k; g.fillStyle = '#fff'; fitText(g, C.badgeTitle(b, S.lang), W - 160, Math.round(76 * k), 900); g.fillText(C.badgeTitle(b, S.lang), W / 2, y);
+      y += hName - 76 * k;
+      if (lv) { y += 44 * k; g.fillStyle = b.color; fitText(g, lv, W - 160, Math.round(38 * k), 800); g.fillText(lv, W / 2, y); y += hLv - 44 * k; }
+      g.fillStyle = 'rgba(255,255,255,.72)'; g.font = `600 ${Math.round(32 * k)}px ${F}`;
+      lines.forEach((l) => { y += 46 * k; g.fillText(l, W / 2, y - 8 * k); });
+      if (b.earnedOn) { y += 54 * k; g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 ${Math.round(28 * k)}px ${F}`; g.fillText(L.on.replace('{d}', b.earnedOn.toLocaleDateString(loc(), { day: 'numeric', month: 'long', year: 'numeric' })), W / 2, y); }
       return true;
     },
     async scout(g, W, H) {
