@@ -735,7 +735,7 @@
           ${loc ? `<div class="pf-meta">📍 ${esc(loc)}</div>` : ''}
           ${since ? `<div class="pf-meta pf-small">${esc(T('profileMemberSince', { date: since.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) }))}</div>` : ''}
           ${pr.bio ? `<div class="pf-bio">${esc(pr.bio)}</div>` : ''}
-          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><a class="pf-btn2" href="garage">🚗 ${esc(w('garage'))}</a><button class="pf-btn2" id="btnCards">🎴 ${esc(w('cards'))}</button><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
+          <div class="pf-actions"><button class="pf-btn" id="btnEdit">✎ ${esc(T('profileEdit'))}</button><button class="pf-btn2" id="btnCards">🎴 ${esc(w('cards'))}</button><button class="pf-btn2" id="btnOut">${esc(T('signOut'))}</button></div>
           <div class="pf-meta pf-small" style="margin-top:12px">${esc(w('signedAs'))} ${esc(user.email || '')}</div></div>
       </div>
       ${questDone < 6 ? `<div class="pf-card pf-pad pf-quest"><h2 class="pf-h">${esc(T('questTitle'))}</h2>
