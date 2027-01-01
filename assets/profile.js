@@ -727,6 +727,8 @@
     const QUEST = [['photo', 'questPhoto', '📷'], ['nickname', 'questNickname', '@'], ['location', 'questLocation', '📍'], ['bio', 'questBio', '✍️'], ['firstCar', 'questCar', '🚗'], ['carPhoto', 'questCarPhoto', '📸']];
     const levelsEarned = A.badges.reduce((s, b) => s + b.level, 0), levelsTotal = A.badges.reduce((s, b) => s + b.levels.length, 0);
     const goal = A.nextGoal;
+    try { localStorage.setItem('mk_next_goal', JSON.stringify(goal ? { uid: user.id, icon: goal.hidden ? '❔' : goal.icon, title: badgeTitle(goal), text: badgeText(goal),
+      progress: goal.progress, target: goal.target, fraction: goal.fraction } : { uid: user.id })); } catch (_) {} // home-me.js shows it
     app.innerHTML = `
       <div class="pf-card">
         <div class="pf-cover" style="${P.coverUrl ? `background-image:url('${esc(P.coverUrl)}')` : ''}">

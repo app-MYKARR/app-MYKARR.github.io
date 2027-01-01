@@ -12,8 +12,11 @@
 <meta property="og:image:height" content="675">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=20261222d">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}
+/* signed in (and not ?about): the personal home page (assets/home-me.js) instead of the public one */
+try{if(localStorage.getItem('sb-agnolfwvnnorbohlezsb-auth-token')&&!/[?&]about=/.test(location.search))document.documentElement.classList.add('me-mode')}catch(e){}
+if(document.documentElement.classList.contains('me-mode'))document.write('<link rel="stylesheet" href="assets/profile.css?v=20261231b"><link rel="stylesheet" href="assets/garage.css?v=20270101f"><link rel="stylesheet" href="assets/home-me.css?v=20270101a">')</script>
+<link rel="stylesheet" href="assets/site.css?v=20270101a">
 <style>
 /* hero */
 .hero{position:relative;overflow:hidden;padding:56px 0 40px}
@@ -124,6 +127,7 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   <div class="langs"><span class="langcur" role="button" tabindex="0" aria-haspopup="true" aria-label="Valoda / Language / Язык"></span><div class="langmenu"><button data-set="lv">Latviešu</button><button data-set="en">English</button><button data-set="ru">Русский</button></div></div>
 </div></header>
 
+<div id="pub">
 <section class="hero"><div class="wrap">
   <div>
     <span class="pill"><span class="dot"></span><span data-t="beta">Slēgtais tests · Google Play</span></span>
@@ -253,12 +257,22 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
   </div>
 </div></section>
 
+</div>
+<main id="me" class="wrap me" aria-live="polite"></main>
+
 <footer><div class="in">
   <nav><a href="join" data-t="lJoin">Pievienoties testam</a><a href="map" data-t="navMap2">Karte</a><a href="story" data-t="lStory">MYKARR ceļš</a><a href="testeri" data-t="lTest">Testētājiem</a><a href="feedback" data-t="lFb">Atsauksmes</a><a href="privacy" data-t="lPriv">Privātuma politika</a><a href="terms" data-t="lTerms">Lietošanas noteikumi</a><a href="delete-account" data-t="lDel">Konta dzēšana</a></nav>
   <span>© 2026 Ralfs Karro · Mārupe</span>
 </div></footer>
 
 <script src="assets/site.js?v=20261222d"></script>
+<script>
+if (document.documentElement.classList.contains('me-mode')) {
+  for (const src of ['assets/app-texts.js?v=20261230b', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js', 'assets/home-me.js?v=20270101a']) {
+    const el = document.createElement('script'); el.src = src; el.async = false; document.body.appendChild(el);
+  }
+}
+</script>
 <script>
 MK = window.MK || {};
 MK.texts = {

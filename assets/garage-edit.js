@@ -137,7 +137,20 @@
   };
 
   // garage.js may have loaded the cars before this file arrived: ask now and draw again.
-  sb.auth.getSession().then(({ data }) => { if (data && data.session) GR.edit.load().then(() => { if (STATUS.allowed) GR.render(); }); });
+  sb.auth.getSession().then(({ data }) => { if (data && data.session) GR.edit.load().then(() => { if (STATUS.allowed) { GR.render(); openFromLink(); } }); });
+  // mykarr.app/garage?add=fuel (from the signed-in home page): open that form once the cars are in
+  function openFromLink() {
+    const want = new URLSearchParams(location.search).get('add'); if (!want) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      if (++tries > 40) { clearInterval(t); return; }
+      if (!GR.G()) return;
+      clearInterval(t);
+      history.replaceState(null, '', location.pathname);
+      const car = GR.G().cars.length ? GR.currentCar() : null;
+      if (want === 'car' || !car) carForm(null); else if (FORMS[want]) FORMS[want](car, null);
+    }, 250);
+  }
 
   // ------------------------------------------------------------ saving
   const errText = (e) => {
