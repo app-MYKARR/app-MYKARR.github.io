@@ -155,12 +155,8 @@
   sb.auth.getSession().then(({ data }) => { if (data && data.session) GR.edit.load().then(() => { if (STATUS.allowed) GR.render(); }); });
 
   // ------------------------------------------------------------ install (Home Screen app)
-  // Android Chrome: the browser's own one-tap install (beforeinstallprompt).
-  // iPhone: no browser there lets a page install itself (Apple allows only the Share menu), so "Install" shows
+  // iPhone only (Android people get the real app from Google Play). No browser there lets a page install itself (Apple allows only the Share menu), so "Install" shows
   // a big arrow at that browser's Share button and the 2 taps left. Every iPhone browser can do it since iOS 16.4.
-  const INS = { prompt: null };
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); INS.prompt = e; if (GR.G()) GR.render(); });
-  addEventListener('appinstalled', () => { INS.prompt = null; hideInstall(3650); if (GR.G()) GR.render(); });
   const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const iosBrowser = () => { const ua = navigator.userAgent;
@@ -170,17 +166,12 @@
   const installHidden = () => { try { return Number(localStorage.getItem('mk_install_hide') || 0) > Date.now(); } catch (_) { return false; } };
   function iosTip() {
     if (standalone() || installHidden()) return '';
-    if (!INS.prompt && !isIOS()) return '';
+    if (!isIOS()) return '';
     return `<div class="ge-ios"><div class="ge-ins-ic"><img src="img/icon-192.png" alt=""></div>
       <div class="ge-ins-t"><b>${esc(x('insH'))}</b><span>${esc(x('insP'))}</span></div>
       <button class="pf-btn" data-ge="install">${esc(x('install'))}</button><button class="iconbtn" data-ge="iosok" aria-label="${esc(x('later'))}" title="${esc(x('later'))}">✕</button></div>`;
   }
   async function install() {
-    if (INS.prompt) {
-      const ev = INS.prompt; INS.prompt = null;
-      try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') hideInstall(3650); } catch (_) {}
-      GR.render(); return;
-    }
     const br = iosBrowser();
     const where = { safari: 'bottom', chrome: 'top', firefox: 'bottomright', edge: 'bottomright', other: 'top' }[br];
     const el = document.createElement('div');
