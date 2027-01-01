@@ -332,7 +332,7 @@
     const D = carData(car);
     app.innerHTML = `
       <div class="gr-top"><h1>${esc(w('title'))}</h1>${canEdit() ? '' : `<span class="pf-muted pf-small">👁 ${esc(w('viewOnly'))}</span>`}</div>
-      ${canEdit() ? E().top() : ''}
+      ${E() ? E().top() : ''}
       ${G.cars.length > 1 ? `<div class="gr-cars" role="tablist">${G.cars.map((c) => `<button role="tab" aria-selected="${c.id === car.id}" class="${c.id === car.id ? 'on' : ''}" data-car="${esc(c.id)}">
         <span class="th">${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='🚗'">` : '🚗'}</span>
         <b>${esc(carName(c))}${c.shared ? ' 👥' : ''}</b>${c.plate ? `<small>${esc(c.plate.toUpperCase())}</small>` : '<small>&nbsp;</small>'}</button>`).join('')}</div>` : ''}
