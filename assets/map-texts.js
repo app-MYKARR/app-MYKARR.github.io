@@ -2,6 +2,7 @@
 // lvExtra holds the Latvian texts that only the script uses.
 MK.texts = {
   lvExtra: {
+    pStill: 'Joprojām pareizi', pWrong: 'Cena ir cita', pReport: 'Ziņot cenu', pReportH: 'Kādas cenas ir uz sūkņiem? Aizpildi, ko redzi.', pPumpQ: 'Kāda ir cena uz sūkņa?', pHint: 'Jābūt ne tālāk par 300 m no stacijas. Pārlūks vienreiz nosaka atrašanās vietu; saglabājam tikai attālumu.', pNone: 'Ievadi vismaz vienu cenu.', pBad: 'Cenai jābūt no 0,50 līdz 4,00 €.', pLoc: 'Atrašanās vietu neizdevās noteikt. Atļauj to pārlūkam un mēģini vēlreiz.', pFar: 'Tev jābūt ne tālāk par 300 m no stacijas.', pOwn: 'Savu cenu apstiprināt nevar.', pAlready: 'Tu šo cenu jau apstiprināji.', pNoPrice: 'Šai markai vēl nav cenas, ko apstiprināt.', pThanks: 'Paldies! Cena ir kartē.', pConfirmed: 'Paldies! Apstiprināts.',
     ratingsH: 'Vērtējumi', rCount: '{n} vērtējumi', rFew: 'Vērtējumi: {n} (vidējo rāda no 3)', rNone: 'Vēl nav vērtējumu',
     signIn: 'Pieslēdzies', signInHint: 'Pieslēdzies ar MYKARR kontu, lai vērtētu vietas un ieteiktu jaunas.', rSignIn: 'ar MYKARR kontu, lai vērtētu.',
     rRate: 'Novērtē šo vietu', rYours: 'Tavs vērtējums', rSave: 'Saglabāt', rUpdate: 'Atjaunināt', rRemove: 'Noņemt manu vērtējumu',
@@ -35,6 +36,7 @@ MK.texts = {
     chain: 'tīkls', away: 'km',
   },
   en: {
+    pStill: 'Still accurate', pWrong: 'Price is different', pReport: 'Report price', pReportH: 'What do the pumps say? Fill in what you see.', pPumpQ: 'What\'s the price on the pump?', pHint: 'You need to be within 300 m of the station. Your browser checks your location once; we keep only the distance.', pNone: 'Enter at least one price.', pBad: 'A price must be between 0.50 and 4.00 €.', pLoc: 'Couldn\'t get your location. Allow it in the browser and try again.', pFar: 'You need to be within 300 m of the station.', pOwn: 'You can\'t confirm your own price.', pAlready: 'You already confirmed this price.', pNoPrice: 'There\'s no price for this grade to confirm yet.', pThanks: 'Thanks! The price is on the map.', pConfirmed: 'Thanks! Confirmed.',
     ratingsH: 'Ratings', rCount: '{n} ratings', rFew: 'Ratings: {n} (the average shows from 3)', rNone: 'No ratings yet',
     signIn: 'Sign in', signInHint: 'Sign in with your MYKARR account to rate places and suggest new ones.', rSignIn: 'with your MYKARR account to rate.',
     rRate: 'Rate this place', rYours: 'Your rating', rSave: 'Save', rUpdate: 'Update', rRemove: 'Remove my rating',
@@ -70,6 +72,7 @@ MK.texts = {
     chain: 'chain', away: 'km',
   },
   ru: {
+    pStill: 'Всё ещё верно', pWrong: 'Цена другая', pReport: 'Сообщить цену', pReportH: 'Какие цены на колонках? Заполни то, что видишь.', pPumpQ: 'Какая цена на колонке?', pHint: 'Нужно быть не дальше 300 м от заправки. Браузер один раз определит местоположение; мы храним только расстояние.', pNone: 'Введи хотя бы одну цену.', pBad: 'Цена должна быть от 0,50 до 4,00 €.', pLoc: 'Не удалось определить местоположение. Разреши его в браузере и попробуй снова.', pFar: 'Нужно быть не дальше 300 м от заправки.', pOwn: 'Свою цену подтвердить нельзя.', pAlready: 'Ты уже подтвердил эту цену.', pNoPrice: 'Для этой марки пока нет цены для подтверждения.', pThanks: 'Спасибо! Цена на карте.', pConfirmed: 'Спасибо! Подтверждено.',
     ratingsH: 'Оценки', rCount: 'Оценок: {n}', rFew: 'Оценок: {n} (среднее — от 3)', rNone: 'Оценок пока нет',
     signIn: 'Войди', signInHint: 'Войди в аккаунт MYKARR, чтобы оценивать места и предлагать новые.', rSignIn: 'в аккаунт MYKARR, чтобы оценить.',
     rRate: 'Оцени это место', rYours: 'Твоя оценка', rSave: 'Сохранить', rUpdate: 'Обновить', rRemove: 'Убрать мою оценку',

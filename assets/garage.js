@@ -1,10 +1,11 @@
-// MYKARR web garage (garage.html): the signed-in user's cars as in the app, VIEW ONLY.
+// MYKARR web garage (garage.html): the signed-in user's cars as in the app.
 // Reads cars + car_items with supabase-js (RLS: own cars and cars shared with you) and
 // works numbers out the same way the app does:
 //   reminders   lib/services/reminder_engine.dart  (keep in step)
 //   fuel stats  lib/services/fuel_stats.dart
 //   spending    lib/services/dashboard_data.dart
-// Nothing is ever written from here: the live 1.1.1 app must keep reading every record as it is.
+// This file only reads. Adding and editing is in assets/garage-edit.js (window.GR below), which writes only
+// through the checked RPCs in supabase/web_edit.sql, so every record stays readable by the live app.
 // Labels come from the app (assets/app-texts.js, made by tool/make_web_texts.py).
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -19,6 +20,7 @@
     lv: {
       title: 'Garāža', loading: 'Ielādē…', loadErr: 'Neizdevās ielādēt garāžu. Pārbaudi internetu un mēģini vēlreiz.', retry: 'Mēģināt vēlreiz',
       signInH: 'Tava garāža datorā', signInP: 'Pieslēdzies ar to pašu MYKARR kontu, ko izmanto lietotnē, lai redzētu savus auto, izmaksas, ierakstus un atgādinājumus.',
+      noCarsEdit: 'Garāžā vēl nav neviena auto. Pievieno to šeit vai MYKARR lietotnē.',
       signIn: 'Pieslēgties', noCars: 'Garāžā vēl nav neviena auto. Pievieno auto MYKARR lietotnē, un tas parādīsies arī šeit.',
       noCarsSync: 'Ja auto lietotnē jau ir, pārbaudi, vai lietotnē esi pieslēdzies ar šo pašu kontu.',
       viewOnly: 'Šeit vari skatīties un lejupielādēt. Pievienot un labot var MYKARR lietotnē.',
@@ -46,6 +48,7 @@
     en: {
       title: 'Garage', loading: 'Loading…', loadErr: 'Couldn\'t load your garage. Check your internet and try again.', retry: 'Try again',
       signInH: 'Your garage on the computer', signInP: 'Sign in with the same MYKARR account you use in the app to see your cars, costs, records and reminders.',
+      noCarsEdit: 'No cars in your garage yet. Add one here or in the MYKARR app.',
       signIn: 'Sign in', noCars: 'No cars in your garage yet. Add a car in the MYKARR app and it shows up here too.',
       noCarsSync: 'If the app already has cars, check that the app is signed in with this same account.',
       viewOnly: 'Here you can look and download. Adding and editing happens in the MYKARR app.',
@@ -73,6 +76,7 @@
     ru: {
       title: 'Гараж', loading: 'Загрузка…', loadErr: 'Не удалось загрузить гараж. Проверь интернет и попробуй ещё раз.', retry: 'Попробовать снова',
       signInH: 'Твой гараж на компьютере', signInP: 'Войди с тем же аккаунтом MYKARR, что и в приложении, чтобы видеть свои авто, расходы, записи и напоминания.',
+      noCarsEdit: 'В гараже пока нет авто. Добавь его здесь или в приложении MYKARR.',
       signIn: 'Войти', noCars: 'В гараже пока нет авто. Добавь авто в приложении MYKARR, и оно появится здесь.',
       noCarsSync: 'Если в приложении авто уже есть, проверь, что там выполнен вход с этим же аккаунтом.',
       viewOnly: 'Здесь можно смотреть и скачивать. Добавлять и изменять — в приложении MYKARR.',
@@ -155,10 +159,10 @@
 
   async function load() {
     const uid = session.user.id;
-    const rows = await selectAll('cars', 'id,owner_id,position,data');
+    const [rows] = await Promise.all([selectAll('cars', 'id,owner_id,position,data'), E() ? E().load() : null]);
     const cars = rows.map((r) => {
       const d = parse(r.data) || {};
-      return { ...d, rowId: String(r.id), id: String(r.id), dataId: d.id != null ? String(d.id) : null, position: r.position ?? 0,
+      return { ...d, raw: d, rowId: String(r.id), id: String(r.id), dataId: d.id != null ? String(d.id) : null, position: r.position ?? 0,
         shared: !!(r.owner_id && r.owner_id !== uid), make: d.make || '', model: d.model || '', nickname: d.nickname || '', plate: d.plate || '',
         year: d.year, mileage: n0(d.mileage), fuel: d.fuel || 'petrol', ownedSince: date(d.ownedSince), photoFile: d.photoFile || null };
     }).sort((a, b) => a.position - b.position);
@@ -304,6 +308,8 @@
   const ui = { car: null, kind: 'all', year: 'all', q: '', show: 50, table: false, recTable: false };
   try { ui.car = new URLSearchParams(location.search).get('car') || localStorage.getItem('mk_garage_car'); } catch (_) {}
   const currentCar = () => G.cars.find((c) => c.id === ui.car) || G.cars[0];
+  const E = () => window.GR && window.GR.edit; // assets/garage-edit.js
+  const canEdit = () => !!(E() && E().allowed());
   const carName = (c) => c.nickname || [c.make, c.model].filter(Boolean).join(' ') || '—';
 
   // ------------------------------------------------------------ render
@@ -318,14 +324,15 @@
     if (loadState === 'error') { app.innerHTML = `<div class="pf-loading">${esc(w('loadErr'))}<br><br><button class="pf-btn2" id="rTry">${esc(w('retry'))}</button></div>`; $('rTry').onclick = refresh; return; }
     if (!G) { app.innerHTML = `<div class="pf-loading">${esc(w('loading'))}</div>`; if (loadState !== 'loading') refresh(); return; }
     if (!G.cars.length) {
-      app.innerHTML = `<div class="pf-card pf-pad gr-empty"><div class="gr-hero">🏠</div><h1 class="pf-h">${esc(w('title'))}</h1><p>${esc(w('noCars'))}</p><p class="pf-muted pf-small">${esc(w('noCarsSync'))}</p>
-        <a class="pf-btn2" href="profile">${esc(w('profile'))}</a></div>`;
+      app.innerHTML = `<div class="pf-card pf-pad gr-empty"><div class="gr-hero">🏠</div><h1 class="pf-h">${esc(w('title'))}</h1><p>${esc(w(canEdit() ? 'noCarsEdit' : 'noCars'))}</p><p class="pf-muted pf-small">${esc(w('noCarsSync'))}</p>
+        ${canEdit() ? E().empty() + ' ' : ''}<a class="pf-btn2" href="profile">${esc(w('profile'))}</a></div>`;
       return;
     }
     const car = currentCar(); ui.car = car.id;
     const D = carData(car);
     app.innerHTML = `
-      <div class="gr-top"><h1>${esc(w('title'))}</h1><span class="pf-muted pf-small">👁 ${esc(w('viewOnly'))}</span></div>
+      <div class="gr-top"><h1>${esc(w('title'))}</h1>${canEdit() ? '' : `<span class="pf-muted pf-small">👁 ${esc(w('viewOnly'))}</span>`}</div>
+      ${canEdit() ? E().top() : ''}
       ${G.cars.length > 1 ? `<div class="gr-cars" role="tablist">${G.cars.map((c) => `<button role="tab" aria-selected="${c.id === car.id}" class="${c.id === car.id ? 'on' : ''}" data-car="${esc(c.id)}">
         <span class="th">${G.photo.has(c.id) ? `<img src="${esc(G.photo.get(c.id))}" alt="" onerror="this.outerHTML='🚗'">` : '🚗'}</span>
         <b>${esc(carName(c))}${c.shared ? ' 👥' : ''}</b>${c.plate ? `<small>${esc(c.plate.toUpperCase())}</small>` : '<small>&nbsp;</small>'}</button>`).join('')}</div>` : ''}
@@ -334,7 +341,8 @@
       ${attentionCard(D)}
       ${chartCard(D)}
       ${remCard(D)}
-      ${recordsCard(D)}`;
+      ${recordsCard(D)}
+      ${canEdit() ? E().fab() : ''}`;
     bindChart(D);
   }
 
@@ -469,11 +477,12 @@
     const body = D.remStates.length ? `<div class="gr-rems">${D.remStates.map((s) => {
       const r = s.rem, ev = [r.intervalKm ? num(r.intervalKm) + ' km' : '', r.intervalMonths ? w('months', { n: r.intervalMonths }) : ''].filter(Boolean).join(' / ');
       const due = [s.dueDate ? w('dueOn', { d: dstr(s.dueDate) }) : '', s.dueKm != null ? w('dueAt', { km: num(s.dueKm) }) : ''].filter(Boolean).join(' · ');
-      return `<div class="gr-rem ${s.status}"><div class="gr-rem-h"><b>${esc(remTitle(r))}</b><span class="gr-pill ${s.status}">${icon[s.status]} ${esc(remSummary(s))}</span></div>
+      return `<div class="gr-rem ${s.status}${canEdit() ? ' ge-click' : ''}"${canEdit() ? ` data-ge="rem" data-id="${esc(r.id)}" tabindex="0"` : ''}><div class="gr-rem-h"><b>${esc(remTitle(r))}</b><span class="gr-pill ${s.status}">${icon[s.status]} ${esc(remSummary(s))}</span></div>
         <div class="pf-muted pf-small">${esc([catLabel(r.category), ev ? w('every', { v: ev }) : '', due].filter(Boolean).join(' · '))}</div>
         <div class="pf-muted pf-small">${esc(w('lastDone', { d: dstr(s.lastDate) + (s.lastKm ? ', ' + num(s.lastKm) + ' km' : '') }))}${s.fromRecord ? ' · ' + esc(w('fromRecord')) : ''}</div></div>`;
     }).join('')}</div>` : `<p class="pf-muted">${esc(w('noRem'))}</p>`;
-    return `<div class="pf-card pf-pad" id="remCard"><h2 class="pf-h">${esc(w('remH'))}</h2>${body}</div>`;
+    const addBtn = canEdit() ? `<button class="pf-btn2" data-ge="new" data-kind="reminder" style="margin-top:12px">＋ ${esc(w('remH'))}</button>` : '';
+    return `<div class="pf-card pf-pad" id="remCard"><h2 class="pf-h">${esc(w('remH'))}</h2>${canEdit() && !D.remStates.length ? '' : body}${addBtn}</div>`;
   }
 
   function filtered(D) {
@@ -561,7 +570,8 @@
       <dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(w('link'))} ↗</a></p>` : ''}
       ${s.notes ? `<h3>${esc(w('notes'))}</h3><p class="gr-notes">${esc(s.notes)}</p>` : ''}
-      ${photos.length ? `<h3>${esc(w('photos'))}</h3><div class="gr-photos" id="dPhotos">${photos.map(([, b]) => `<div class="gr-ph">${b ? `<i>${esc(w('before'))}</i>` : ''}</div>`).join('')}</div>` : ''}</div>`;
+      ${photos.length ? `<h3>${esc(w('photos'))}</h3><div class="gr-photos" id="dPhotos">${photos.map(([, b]) => `<div class="gr-ph">${b ? `<i>${esc(w('before'))}</i>` : ''}</div>`).join('')}</div>` : ''}
+      ${canEdit() && !r.derived ? E().recordButtons(r) : ''}</div>`;
     modal.classList.add('on'); sheet.scrollTop = 0;
     $('dClose').onclick = closeSheet;
     if (photos.length) {
@@ -613,6 +623,16 @@
   addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40 && G && !ui.table) { lastW = innerWidth; const c = app.querySelector('.gr-chart'); if (c) render(); } }, 200); });
   app.addEventListener('input', (e) => { if (e.target.id === 'q') { ui.q = e.target.value; ui.show = 50; rerenderRecords(); } });
   app.addEventListener('change', (e) => { if (e.target.id === 'yr') { ui.year = e.target.value; ui.show = 50; rerenderRecords(); } });
+
+  // ------------------------------------------------------------ for assets/garage-edit.js
+  window.GR = {
+    sb, esc, lang: () => lang, G: () => G, currentCar, carData, carName, closeSheet, modal, sheet, num, parseDate: date,
+    fuelTypeLabel, gradeLabel, catLabel, ticketType, ticketStatus, remTitle,
+    refresh: () => refresh(),
+    render: () => render(),
+    signedIn: () => !!session,
+    selectCar(id) { ui.car = id; ui.kind = 'all'; ui.year = 'all'; ui.q = ''; ui.show = 50; },
+  };
 
   // ------------------------------------------------------------ start
   async function refresh() {

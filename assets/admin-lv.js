@@ -1628,4 +1628,12 @@ window.ADM_LV = {"MYKARR admin":"MYKARR admins",
 "Added {1} · done {2}":"Pievienots {1} · izdarīts {2}",
 "🗑 Delete":"🗑 Dzēst",
 "Delete “{1}”? It can't be undone (tick it as done instead to keep it).":"Dzēst “{1}”? To nevar atsaukt (lai paturētu, labāk atzīmē kā izdarītu).",
-"Official prices fetched every 30 minutes (started by Supabase, run on GitHub: tool/chain_prices.py).":"Oficiālās cenas nolasa ik pēc 30 minūtēm (palaiž Supabase, darbina GitHub: tool/chain_prices.py)."};
+"Official prices fetched every 30 minutes (started by Supabase, run on GitHub: tool/chain_prices.py).":"Oficiālās cenas nolasa ik pēc 30 minūtēm (palaiž Supabase, darbina GitHub: tool/chain_prices.py).",
+"🌐 Website editing":"🌐 Labošana vietnē",
+"Adding and editing cars, fill-ups, service, reminders and tickets on mykarr.app/garage, and reporting or 👍 prices on the web map. For people without the app (iPhone).":"Auto, uzpilžu, servisa, atgādinājumu un sodu pievienošana un labošana vietnē mykarr.app/garage, kā arī cenu ziņošana un 👍 tīmekļa kartē. Cilvēkiem bez lietotnes (iPhone).",
+"Open to everyone":"Atvērts visiem",
+"Only staff and Beta testers":"Tikai komandai un beta testētājiem",
+"Close it again":"Aizvērt atpakaļ",
+"Open it to everyone":"Atvērt visiem",
+"Open website editing to every signed-in account?":"Atvērt labošanu vietnē visiem pieslēgtajiem kontiem?",
+"Run {1} in Supabase → SQL Editor first.":"Vispirms palaid {1} Supabase → SQL Editor."};

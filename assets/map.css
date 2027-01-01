@@ -169,3 +169,13 @@ body.mapbody{display:flex;flex-direction:column}
 .zoomhint{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:500;padding:7px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .2s}
 .zoomhint.show{opacity:.95}
 @media (min-width:900px){.zoomhint{left:calc(50% + 200px)}}
+
+/* prices from the website */
+.prow:has(.pvote){grid-template-columns:56px 1fr auto}
+.pvote{display:flex;gap:4px}
+.pvote .iconbtn{width:38px;height:38px;font-size:17px}
+.pform{margin-top:12px;padding:12px;border:1.5px solid var(--accent);border-radius:12px;display:flex;flex-direction:column;gap:8px}
+.pform .ph{font-weight:700}
+.pform .pg{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center}
+.pform input{font:inherit;font-size:18px;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0}
+.pform input:focus{border-color:var(--accent);outline:none}

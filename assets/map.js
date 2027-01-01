@@ -119,13 +119,15 @@
   };
   const rk = (kind, id) => kind + ':' + id;
   const acc = {
-    user: null, mine: new Map(), summary: new Map(), onlyMine: false, edit: null,
+    user: null, mine: new Map(), summary: new Map(), onlyMine: false, edit: null, canPrice: false,
     async load() {
       if (!sb) return;
       try {
         const { data } = await sb.auth.getSession();
         this.user = data.session ? data.session.user : null;
         if (!this.user) return;
+        // reporting and 👍 prices on the website: while testing only staff + beta testers (web_edit.sql)
+        sb.rpc('web_edit_status').then(({ data }) => { this.canPrice = !!(data && data.allowed); if (this.canPrice && state.view === 'station' && state.sel) reopen(); }).catch(() => {});
         const r = await sb.rpc('my_place_ratings');
         this.mine = new Map((r.data || []).map((x) => [rk(x.place_kind, x.place_id), { stars: x.stars, tags: x.tags || [] }]));
       } catch (_) { this.user = null; }
@@ -385,17 +387,19 @@
     const rows = MK.grades.map((g) => [g, priceOf(s, g)]).filter(([, p]) => p);
     const prices = rows.length
       ? rows.map(([g, p]) => `<div class="prow"><span class="gl" style="background:${MK.gradeColor(g)}">${MK.gradeLabel(g)}</span>
-          <div><div class="v${MK.isGuess(p) ? ' guess' : ''}">${MK.isGuess(p) ? '~' : ''}${fmt(p.price)} <small class="muted" style="font-size:13px">€/l</small></div><div class="s">${sourceLine(s, p)}</div></div></div>`).join('')
+          <div><div class="v${MK.isGuess(p) ? ' guess' : ''}">${MK.isGuess(p) ? '~' : ''}${fmt(p.price)} <small class="muted" style="font-size:13px">€/l</small></div><div class="s">${sourceLine(s, p)}</div></div>
+          ${acc.canPrice ? `<div class="pvote"><button class="iconbtn" data-pconf="${g}" title="${MK.t('pStill')}" aria-label="${MK.t('pStill')}">👍</button><button class="iconbtn" data-prep="${g}" title="${MK.t('pWrong')}" aria-label="${MK.t('pWrong')}">👎</button></div>` : ''}</div>`).join('')
       : `<div class="empty" style="padding:6px 0">${MK.t('noPrices')}</div>`;
     pbody.innerHTML = `${backBtn()}<div class="card2">
       <h3>${esc(stationName(s))}</h3>
       <div class="addr">${esc(s.address || '')}${s.brand && s.name && s.brand !== s.name ? ' · ' + esc(s.brand) : ''}</div>
       ${s.hours ? `<div class="hrs">🕒 ${esc(s.hours)}</div>` : ''}
       <div class="prices">${prices}</div>
+      ${acc.canPrice ? `<div class="acts"><button class="btn small ghost" data-prep="">⛽ ${MK.t('pReport')}</button></div><div id="preport"></div><div class="rmsg" id="pmsg"></div>` : ''}
       <div class="hist" id="hist"></div>
       <div class="acts"><a class="btn small" href="${navUrl(s.lat, s.lon)}" target="_blank" rel="noopener">${MK.t('navigate')}</a></div>
       ${ratingBlock('fuel', s.id)}
-    </div>${promo()}`;
+    </div>${acc.canPrice ? '' : promo()}`;
     focus([s.lat, s.lon]);
     history.replaceState(null, '', '?s=' + encodeURIComponent(s.id));
     draw();
@@ -500,6 +504,57 @@
   }
   const reopen = () => { if (state.sel) (state.view === 'station' ? openStation : openPlace)(state.sel, !state.prev); };
   const say = (id, text, ok) => { const el = document.getElementById(id); if (el) { el.textContent = text; el.className = (id === 'rmsg' ? 'rmsg ' : 'smsg ') + (ok ? 'ok' : 'err'); } };
+  // ---------------------------------------------- prices from the website (report_price_here / confirm_fuel_price)
+  // Same rules as the app: signed in, within 300 m of the station (the browser's location is sent only for
+  // that check; the server keeps the distance, not the position).
+  const priceErr = (err) => {
+    const m = String((err && err.message) || err);
+    for (const [c, k] of [['too_far', 'pFar'], ['own_report', 'pOwn'], ['already_confirmed', 'pAlready'], ['no_price', 'pNoPrice'], ['too_many', 'eTooMany'], ['blocked', 'eBlocked'], ['bad_price', 'pBad']]) if (m.includes(c)) return MK.t(k);
+    return MK.t('eGeneric');
+  };
+  const hereNow = () => new Promise((res) => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition((p) => res({ lat: p.coords.latitude, lon: p.coords.longitude }), () => res(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+  async function refreshPrices() {
+    const rows = await MK.rpc('latest_fuel_prices').catch(() => null); if (!rows) return;
+    const priced = {}; for (const p of rows) (priced[p.station_id] = priced[p.station_id] || {})[p.grade] = p;
+    fuel.priced = priced; pricesOk = true; draw();
+  }
+  function priceForm(only) {
+    const s = state.sel, box = document.getElementById('preport'); if (!s || !box) return;
+    const grades = only ? [only] : MK.grades;
+    box.innerHTML = `<div class="pform"><div class="ph">${MK.t(only ? 'pPumpQ' : 'pReportH')}</div>
+      ${grades.map((g) => { const p = priceOf(s, g); return `<label class="pg"><span class="gl" style="background:${MK.gradeColor(g)}">${MK.gradeLabel(g)}</span>
+        <input inputmode="decimal" data-pg="${g}" placeholder="${p ? fmt(p.price) : ''}" autocomplete="off"></label>`; }).join('')}
+      <div class="muted" style="font-size:13px">${MK.t('pHint')}</div>
+      <div class="acts"><button class="btn small" data-psend>${MK.t('send')}</button><button class="btn small ghost" data-pcancel>${MK.t('cancel')}</button></div></div>`;
+    const first = box.querySelector('input'); if (first) first.focus();
+  }
+  async function sendPrices() {
+    const s = state.sel; if (!s) return;
+    const vals = [...document.querySelectorAll('[data-pg]')].map((i) => [i.dataset.pg, Number(String(i.value).replace(',', '.').trim())]).filter(([, v]) => v > 0);
+    if (!vals.length) { say('pmsg', MK.t('pNone')); return; }
+    if (vals.some(([, v]) => !(v >= 0.5 && v <= 4))) { say('pmsg', MK.t('pBad')); return; }
+    say('pmsg', MK.t('rLocating'), true);
+    const me = await hereNow(); if (!me) { say('pmsg', MK.t('pLoc')); return; }
+    state.me = me; showMe();
+    for (const [g, v] of vals) {
+      const r = await sb.rpc('report_price_here', { p_station_id: s.id, p_grade: g, p_price: Math.round(v * 1000) / 1000, p_lat: me.lat, p_lon: me.lon });
+      if (r.error) { say('pmsg', priceErr(r.error)); return; }
+    }
+    await refreshPrices(); reopen(); say('pmsg', MK.t('pThanks'), true);
+  }
+  async function confirmPrice(g) {
+    const s = state.sel; if (!s) return;
+    say('pmsg', MK.t('rLocating'), true);
+    const me = await hereNow(); if (!me) { say('pmsg', MK.t('pLoc')); return; }
+    state.me = me; showMe();
+    const r = await sb.rpc('confirm_fuel_price', { p_station_id: s.id, p_grade: g, p_lat: me.lat, p_lon: me.lon });
+    if (r.error) { say('pmsg', priceErr(r.error)); return; }
+    await refreshPrices(); reopen(); say('pmsg', MK.t('pConfirmed'), true);
+  }
+
   async function saveRating() {
     const e = acc.edit; if (!e) return;
     if (!e.stars) { say('rmsg', MK.t('rPick')); return; }
@@ -589,6 +644,10 @@
       if (acc.edit.tags.has(t)) acc.edit.tags.delete(t); else if (acc.edit.tags.size < 5) acc.edit.tags.add(t); else { say('rmsg', MK.t('eTags')); return; }
       tg.classList.toggle('on', acc.edit.tags.has(t)); return;
     }
+    const pc = e.target.closest('[data-pconf]'); if (pc) { confirmPrice(pc.dataset.pconf); return; }
+    const pr = e.target.closest('[data-prep]'); if (pr) { priceForm(pr.dataset.prep); return; }
+    if (e.target.closest('[data-psend]')) { sendPrices(); return; }
+    if (e.target.closest('[data-pcancel]')) { document.getElementById('preport').innerHTML = ''; return; }
     if (e.target.closest('[data-rsave]')) { saveRating(); return; }
     if (e.target.closest('[data-rdel]')) { removeRating(); return; }
     if (e.target.closest('[data-issue]')) { issueForm(); return; }

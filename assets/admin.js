@@ -3893,7 +3893,23 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         <div style="text-align:right"><div style="font-size:20px;font-weight:800">${t.people}</div><div class="muted" style="font-size:12px">people</div></div></div>`).join('')}</div>`;
     if ($('rNew')) $('rNew').onclick = () => editRoleType(null);
     el.querySelectorAll('[data-r]').forEach((it) => it.onclick = () => roleDetail(R.byKey[it.dataset.r]));
+    if (isAdmin) webEditCard(el);
   };
+
+  // 🌐 Website editing (supabase/web_edit.sql): adding/editing cars and records on mykarr.app/garage and reporting prices
+  // on the web map. Closed = admins, the MYKARR team and Beta testers only; open = every signed-in account.
+  async function webEditCard(el) {
+    let st; try { st = await rpc('web_edit_status'); } catch (e) { el.insertAdjacentHTML('afterbegin', `<div class="card"><h3>🌐 Website editing</h3><div class="none">Run <b>supabase/web_edit.sql</b> in Supabase → SQL Editor first.</div></div>`); return; }
+    const open = !!(st && st.open);
+    el.insertAdjacentHTML('afterbegin', `<div class="card" id="weCard"><h3>🌐 Website editing</h3>
+      <p class="muted" style="font-size:14px;margin:0 0 10px">Adding and editing cars, fill-ups, service, reminders and tickets on mykarr.app/garage, and reporting or 👍 prices on the web map. For people without the app (iPhone).</p>
+      <div class="row" style="align-items:center;gap:10px"><span class="chip ${open ? 't' : 'n'}" data-open="${open ? 1 : 0}">${open ? 'Open to everyone' : 'Only staff and Beta testers'}</span>
+        <button class="${open ? 'btn2' : 'btn1'}" id="weToggle">${open ? 'Close it again' : 'Open it to everyone'}</button></div></div>`);
+    $('weToggle').onclick = async () => {
+      if (!open && !confirm('Open website editing to every signed-in account?')) return;
+      if (await act(() => rpc('admin_set_web_edit', { p_open: !open }), 'Saved')) loaders.roles();
+    };
+  }
 
   async function roleDetail(t) {
     const R = roleData, isAdmin = R.me.admin;
