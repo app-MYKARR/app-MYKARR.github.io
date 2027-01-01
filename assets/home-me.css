@@ -60,3 +60,16 @@ html.me-mode .me{display:block;padding:28px 20px 40px}
 .me-cars{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
 .me-cars button{border:1.5px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
 .me-cars button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card2))}
+
+/* + button on the home page: on every screen size (the car card has no add buttons any more) */
+.me-fab{display:block}
+@media (min-width:900px){.me-fab{display:block;right:28px;bottom:28px}}
+.ge-menu a{display:flex;flex-direction:column;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-weight:700;padding:18px 10px;border-radius:16px;text-decoration:none;text-align:center}
+.ge-menu a:hover{border-color:var(--accent)}
+.me-spotf{display:flex;gap:8px;margin:10px 0}
+.me-spotf input{flex:1;min-width:0}
+.me-spotres{display:flex;flex-direction:column;gap:6px}
+.me-spot{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;padding:10px 12px;border-radius:12px;cursor:pointer}
+.me-spot:hover{border-color:var(--accent)}
+.me-spot span{color:var(--muted);font-size:13px}
+.me-fuelh .pf-btn2{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

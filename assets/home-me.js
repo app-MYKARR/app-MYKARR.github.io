@@ -13,7 +13,8 @@
     : /Android/i.test(navigator.userAgent) ? 'android' : 'web';
   const lang = () => (['lv', 'en', 'ru'].includes(MK.lang()) ? MK.lang() : 'lv');
   const W = {
-    lv: { hi: ['Labrīt', 'Labdien', 'Labvakar'], today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
+    lv: { addH: 'Ko pievienot?', addReminder: '🔔 Atgādinājums', addTicket: '🎫 Sods', addMileage: '📍 Nobraukums', addNewCar: '🚗 Jauns auto', spotPick: '📍 Izvēlēties ielu', spotH: 'Kur rādīt cenas?', spotP: 'Ieraksti ielu vai vietu, un parādīsim lētākās stacijas ap to.', spotPh: 'piem., Lielirbes iela, Rīga', spotGo: 'Meklēt', spotNone: 'Neko neatradām. Pamēģini pievienot pilsētu.', spotClear: 'Atpakaļ uz ierasto staciju', spotSearching: 'Meklē…', spotCredit: 'Meklēšana: © OpenStreetMap', nearSpot: 'Ap {p}, {km} km rādiusā', close: 'Aizvērt',
+      hi: ['Labrīt', 'Labdien', 'Labvakar'], today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
       garage: 'Atvērt garāžu', addFuel: '⛽ Uzpilde', addService: '🔧 Serviss', noCar: 'Garāžā vēl nav auto.', addCar: '🚗 Pievienot auto', noCarApp: 'Pievieno auto MYKARR lietotnē, un tas parādīsies šeit.',
       fuelH: 'Lētākā {g} tev tuvumā', fuelHAll: 'Lētākā {g} Latvijā', nearUsual: 'Ap tavu ierasto staciju, {km} km rādiusā', nearMe: 'Ap tevi, {km} km rādiusā', useLoc: '📍 Rādīt pie manis',
       noPrices: 'Tuvumā vēl nav apstiprinātu cenu.', map: 'Atvērt karti →', fuelEv: 'Tev ir elektroauto: uzlādes stacijas ir kartē.', mapEv: 'Uzlādes stacijas kartē →',
@@ -22,7 +23,8 @@
       newsH: 'Jaunumi', inviteH: 'Tevi aicina', inviteShare: '{n} aicina tevi kopā braukt ar “{c}”.', inviteTransfer: '{n} grib nodot tev auto “{c}”.', accept: 'Pieņemt', decline: 'Noraidīt',
       invH: 'Uzaicini draugus', invP: 'Tavs kods: {c}. Draugi, kas pievienojas ar to, tev dod nozīmīti.', copy: 'Kopēt saiti', copied: 'Nokopēts ✓', joined: 'Pievienojušies: {n}',
       about: 'Par MYKARR', load: 'Ielādē…', err: 'Neizdevās ielādēt. Pārbaudi internetu.', retry: 'Mēģināt vēlreiz', done: 'Gatavs ✓', weekdays: ['svētdiena', 'pirmdiena', 'otrdiena', 'trešdiena', 'ceturtdiena', 'piektdiena', 'sestdiena'] },
-    en: { hi: ['Good morning', 'Good afternoon', 'Good evening'], today: 'Today is {d}.', car: 'Your car', km: 'Mileage', month: 'This month', next: 'Next up', none: 'No reminders',
+    en: { addH: 'What to add?', addReminder: '🔔 Reminder', addTicket: '🎫 Ticket', addMileage: '📍 Mileage', addNewCar: '🚗 New car', spotPick: '📍 Pick a street', spotH: 'Where to show prices?', spotP: 'Type a street or place and we show the cheapest stations around it.', spotPh: 'e.g. Lielirbes iela, Rīga', spotGo: 'Search', spotNone: 'Nothing found. Try adding the town.', spotClear: 'Back to my usual station', spotSearching: 'Searching…', spotCredit: 'Search: © OpenStreetMap', nearSpot: 'Around {p}, within {km} km', close: 'Close',
+      hi: ['Good morning', 'Good afternoon', 'Good evening'], today: 'Today is {d}.', car: 'Your car', km: 'Mileage', month: 'This month', next: 'Next up', none: 'No reminders',
       garage: 'Open the garage', addFuel: '⛽ Fill-up', addService: '🔧 Service', noCar: 'No car in your garage yet.', addCar: '🚗 Add a car', noCarApp: 'Add a car in the MYKARR app and it shows up here.',
       fuelH: 'Cheapest {g} near you', fuelHAll: 'Cheapest {g} in Latvia', nearUsual: 'Around your usual station, within {km} km', nearMe: 'Around you, within {km} km', useLoc: '📍 Show near me',
       noPrices: 'No confirmed prices nearby yet.', map: 'Open the map →', fuelEv: 'You drive electric: charging points are on the map.', mapEv: 'Charging points on the map →',
@@ -31,7 +33,8 @@
       newsH: 'News', inviteH: 'You\'re invited', inviteShare: '{n} invites you to share “{c}”.', inviteTransfer: '{n} wants to hand “{c}” over to you.', accept: 'Accept', decline: 'Decline',
       invH: 'Invite friends', invP: 'Your code: {c}. Friends who join with it earn you a badge.', copy: 'Copy link', copied: 'Copied ✓', joined: 'Joined: {n}',
       about: 'About MYKARR', load: 'Loading…', err: 'Couldn\'t load. Check your internet.', retry: 'Try again', done: 'Done ✓', weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
-    ru: { hi: ['Доброе утро', 'Добрый день', 'Добрый вечер'], today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
+    ru: { addH: 'Что добавить?', addReminder: '🔔 Напоминание', addTicket: '🎫 Штраф', addMileage: '📍 Пробег', addNewCar: '🚗 Новое авто', spotPick: '📍 Выбрать улицу', spotH: 'Где показать цены?', spotP: 'Напиши улицу или место, и мы покажем самые дешёвые заправки вокруг.', spotPh: 'напр., Lielirbes iela, Rīga', spotGo: 'Искать', spotNone: 'Ничего не нашли. Попробуй добавить город.', spotClear: 'Назад к обычной заправке', spotSearching: 'Ищем…', spotCredit: 'Поиск: © OpenStreetMap', nearSpot: 'Вокруг {p}, до {km} км', close: 'Закрыть',
+      hi: ['Доброе утро', 'Добрый день', 'Добрый вечер'], today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
       garage: 'Открыть гараж', addFuel: '⛽ Заправка', addService: '🔧 Сервис', noCar: 'В гараже пока нет авто.', addCar: '🚗 Добавить авто', noCarApp: 'Добавь авто в приложении MYKARR, и оно появится здесь.',
       fuelH: 'Самый дешёвый {g} рядом', fuelHAll: 'Самый дешёвый {g} в Латвии', nearUsual: 'Вокруг твоей обычной заправки, до {km} км', nearMe: 'Вокруг тебя, до {km} км', useLoc: '📍 Показать рядом со мной',
       noPrices: 'Рядом пока нет подтверждённых цен.', map: 'Открыть карту →', fuelEv: 'У тебя электромобиль: зарядные станции на карте.', mapEv: 'Зарядные станции на карте →',
@@ -89,6 +92,8 @@
 
   // ---- data
   let S = null, user = null;
+  // the street picked in the fuel card (kept on this computer / phone only)
+  function savedSpot() { try { const v = JSON.parse(localStorage.getItem('mk_home_spot') || 'null'); return v && isFinite(v.lat) && isFinite(v.lon) ? v : null; } catch (_) { return null; } }
   async function load() {
     const { data } = await sb.auth.getSession();
     if (!data.session) { document.documentElement.classList.remove('me-mode'); return null; }
@@ -115,7 +120,7 @@
     let items = [];
     if (car) items = (await one(sb.from('car_items').select('kind,data').in('car_id', [car.id, car.dataId].filter(Boolean)))) || [];
     return { uid, nick: prof && prof.nickname, cars, car, items: items.map((i) => ({ kind: i.kind, ...(parse(i.data) || {}) })),
-      invites: invites || [], news: news || [], pts, events: events || [], ref: Array.isArray(ref) ? ref[0] : ref, edit: edit || {}, fuel, me: null };
+      invites: invites || [], news: news || [], pts, events: events || [], ref: Array.isArray(ref) ? ref[0] : ref, edit: edit || {}, fuel, me: savedSpot() };
   }
 
   function carSummary() {
@@ -165,13 +170,12 @@
     if (S.car) {
       const c = S.car, name = c.nickname || [c.make, c.model].filter(Boolean).join(' ');
       const nx = C.next;
-      const add = S.edit.allowed ? `<a class="pf-btn" href="garage?add=fuel">${esc(w('addFuel'))}</a><a class="pf-btn2" href="garage?add=service">${esc(w('addService'))}</a>` : '';
       parts.push(card('me-car', `<div class="me-carh"><div><div class="pf-muted pf-small">${esc(w('car'))}</div><h2>${esc(name)}${c.shared ? ' 👥' : ''}</h2></div>
         ${c.plate ? `<div class="gr-plate"><b>LV</b>${esc(String(c.plate).toUpperCase())}</div>` : ''}</div>
         <div class="me-nums"><div><span>${esc(w('km'))}</span><b>${num(C.km)} <small>km</small></b></div><div><span>${esc(w('month'))}</span><b>${esc(eur(C.month))}</b></div>
           <div class="me-next ${nx ? nx.status : ''}"><span>${esc(w('next'))}</span><b>${esc(nx ? remTitle(nx.rem) : '–')}</b><em>${esc(nx ? remSummary(nx) : w('none'))}</em></div></div>
         ${S.cars.length > 1 ? `<div class="me-cars">${S.cars.map((x) => `<button data-car="${esc(x.id)}" class="${x.id === c.id ? 'on' : ''}">${esc(x.nickname || [x.make, x.model].filter(Boolean).join(' '))}${x.shared ? ' 👥' : ''}</button>`).join('')}</div>` : ''}
-        <div class="me-acts">${add}<a class="pf-btn2" href="garage?car=${encodeURIComponent(c.id)}">${esc(w('garage'))} →</a></div>`));
+        <div class="me-acts"><a class="pf-btn2" href="garage?car=${encodeURIComponent(c.id)}">${esc(w('garage'))} →</a></div>`));
     } else {
       parts.push(card('me-car', `<h2 class="pf-h">🚗 ${esc(w('noCar'))}</h2><p class="pf-muted">${esc(S.edit.allowed ? '' : w('noCarApp'))}</p>${S.edit.allowed ? `<a class="pf-btn" href="garage?add=car">${esc(w('addCar'))}</a>` : ''}`));
     }
@@ -186,7 +190,7 @@
     }
     parts.push(`<div class="me-col">${side.join('')}</div>`);
     parts.push(`<p class="me-about"><a href="/?about=1">${esc(w('about'))}</a></p>`);
-    root.innerHTML = `<div class="me-grid">${parts.join('')}</div>`;
+    root.innerHTML = `<div class="me-grid">${parts.join('')}</div>${S.edit.allowed ? `<button class="ge-fab me-fab" data-me="add" aria-label="+">＋</button>` : ''}`;
   }
 
   function fuelCard(C) {
@@ -202,9 +206,9 @@
     list.sort((a, b) => a.p - b.p || (a.d ?? 0) - (b.d ?? 0));
     const top = list.slice(0, 5);
     const head = centre ? w('fuelH', { g: gl }) : w('fuelHAll', { g: gl });
-    const sub = S.me ? w('nearMe', { km: R }) : usual ? w('nearUsual', { km: R }) : '';
+    const sub = S.me ? w('nearSpot', { p: S.me.label || '', km: R }) : usual ? w('nearUsual', { km: R }) : '';
     return card('me-fuel', `<div class="me-fuelh"><div><h2 class="pf-h">⛽ ${esc(head)}</h2>${sub ? `<div class="pf-muted pf-small">${esc(sub)}</div>` : ''}</div>
-      ${S.me ? '' : `<button class="pf-btn2" id="meLoc">${esc(w('useLoc'))}</button>`}</div>
+      <button class="pf-btn2" data-me="spot">${esc(S.me ? '✏️ ' + (S.me.label || w('spotPick')) : w('spotPick'))}</button></div>
       ${top.length ? `<div class="me-prices">${top.map((x, i) => `<a class="me-price${i === 0 ? ' best' : ''}" href="map?s=${encodeURIComponent(x.s.id)}">
         <b>${x.p.toFixed(3)}</b><span><strong>${esc(x.s.brand || x.s.name || '')}</strong> ${esc(x.s.address || '')}</span>${x.d != null ? `<em>${x.d.toFixed(1)} km</em>` : ''}</a>`).join('')}</div>`
         : `<p class="pf-muted">${esc(w('noPrices'))}</p>`}
@@ -245,14 +249,75 @@
     if (sw) { try { localStorage.setItem('mk_home_car', sw.dataset.car); } catch (_) {} S = await load(); render(); return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = w('copied'); } catch (_) { prompt('', cp.dataset.copy); } return; }
-    if (e.target.closest('#meLoc')) {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((p) => { S.me = { lat: p.coords.latitude, lon: p.coords.longitude }; render(); }, () => {}, { timeout: 10000, maximumAge: 300000 });
-      return;
-    }
     if (e.target.closest('[data-retry]')) start();
   });
   document.addEventListener('mk:lang', () => render());
+
+  // ---- small window: the + menu and the street picker
+  let modal = null;
+  function openSheet(html) {
+    if (!modal) {
+      modal = document.createElement('div'); modal.className = 'pf-modal'; modal.innerHTML = '<div class="pf-sheet"></div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-me="close"]')) closeSheet(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+    }
+    modal.firstChild.innerHTML = html; modal.classList.add('on');
+    return modal.firstChild;
+  }
+  const closeSheet = () => { if (modal) modal.classList.remove('on'); };
+  const sheetHead = (t) => `<div class="gr-det-h"><h2>${esc(t)}</h2><button class="iconbtn" data-me="close" aria-label="${esc(w('close'))}">✕</button></div>`;
+
+  function addMenu() {
+    const c = S.car;
+    const link = (k) => 'garage?' + (c ? 'car=' + encodeURIComponent(c.id) + '&' : '') + 'add=' + k;
+    const opts = c ? [['fuel', w('addFuel')], ['service', w('addService')], ['reminder', w('addReminder')], ['ticket', w('addTicket')], ['mileage', w('addMileage')], ['car', w('addNewCar')]]
+      : [['car', w('addCar')]];
+    const name = c ? (c.nickname || [c.make, c.model].filter(Boolean).join(' ')) : '';
+    openSheet(`<div class="ge-form">${sheetHead(w('addH'))}${name ? `<div class="pf-muted pf-small" style="margin-bottom:10px">${esc(name)}${c.shared ? ' 👥' : ''}</div>` : ''}
+      <div class="ge-menu">${opts.map(([k, t]) => { const m = t.match(/^(\S+)\s+(.*)$/); return `<a href="${esc(link(k))}"><span>${esc(m ? m[1] : '')}</span>${esc(m ? m[2] : t)}</a>`; }).join('')}</div></div>`);
+  }
+
+  function spotPicker() {
+    const el = openSheet(`<div class="ge-form">${sheetHead(w('spotH'))}<p class="pf-muted">${esc(w('spotP'))}</p>
+      <form class="me-spotf"><input type="search" name="q" placeholder="${esc(w('spotPh'))}" autocomplete="street-address" value="${esc(S.me && S.me.q || '')}"><button class="pf-btn" type="submit">${esc(w('spotGo'))}</button></form>
+      <div class="me-spotres"></div>
+      ${S.me ? `<button class="linkbtn" data-me="spotclear">↩ ${esc(w('spotClear'))}</button>` : ''}
+      <div class="pf-muted pf-small" style="margin-top:12px">${esc(w('spotCredit'))}</div></div>`);
+    const f = el.querySelector('form'), res = el.querySelector('.me-spotres');
+    setTimeout(() => f.q.focus(), 50);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = f.q.value.trim(); if (q.length < 3) return;
+      res.innerHTML = `<p class="pf-muted">${esc(w('spotSearching'))}</p>`;
+      try {
+        // OpenStreetMap's search, only when the button is pressed (their rules: no search-as-you-type)
+        const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=lv&limit=6&addressdetails=0&accept-language=' + lang() + '&q=' + encodeURIComponent(q);
+        const list = await fetch(u).then((r) => r.json());
+        if (!Array.isArray(list) || !list.length) { res.innerHTML = `<p class="pf-muted">${esc(w('spotNone'))}</p>`; return; }
+        res.innerHTML = list.map((r, i) => { const parts = String(r.display_name || '').split(', ');
+          return `<button class="me-spot" data-i="${i}"><b>${esc(parts.slice(0, 2).join(', '))}</b><span>${esc(parts.slice(2, 5).join(', '))}</span></button>`; }).join('');
+        res.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => {
+          const r = list[Number(b.dataset.i)], parts = String(r.display_name || '').split(', ');
+          const label = parts[0] && /^\d/.test(parts[0]) && parts[1] ? parts[1] + ' ' + parts[0] : parts[0];
+          S.me = { lat: Number(r.lat), lon: Number(r.lon), label, q };
+          try { localStorage.setItem('mk_home_spot', JSON.stringify(S.me)); } catch (_) {}
+          closeSheet(); render();
+        }));
+      } catch (_) { res.innerHTML = `<p class="pf-muted">${esc(w('err'))}</p>`; }
+    });
+  }
+
+  root.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-me]'); if (!m) return;
+    if (m.dataset.me === 'add') addMenu();
+    else if (m.dataset.me === 'spot') spotPicker();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-me="spotclear"]')) return;
+    S.me = null; try { localStorage.removeItem('mk_home_spot'); } catch (_) {}
+    closeSheet(); render();
+  });
 
   async function start() {
     render();
