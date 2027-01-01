@@ -318,6 +318,14 @@ h1 em{font-style:normal;color:var(--accent)}
       ['Sava adrese: mykarr.app', 'Mājaslapa tagad ir mykarr.app, un MYKARR e-pasti nāk no hello@mykarr.app. Tie vairs nenonāk mēstulēs.'],
       ['An address of its own: mykarr.app', 'The website now lives at mykarr.app, and MYKARR emails come from hello@mykarr.app. They no longer land in spam.'],
       ['Свой адрес: mykarr.app', 'Сайт теперь на mykarr.app, а письма MYKARR приходят с hello@mykarr.app. Они больше не попадают в спам.']],
+    ['2026-12-31', '🎴', false,
+      ['Kartītes dalīšanai', 'Tavs auto kā kolekcijas kartīte, gada kopsavilkums, ietaupījums un nozīmītes kā bilde sociālajiem tīkliem, ar tavu ielūguma kodu. Paziņojumi tagad pienāk precīzi laikā.'],
+      ['Cards to share', 'Your car as a trading card, your year in review, your savings and badges as a picture for social media, with your invite code. Notifications now arrive right on time.'],
+      ['Карточки для соцсетей', 'Твоё авто как коллекционная карточка, итоги года, экономия и значки картинкой для соцсетей, с твоим кодом приглашения. Уведомления теперь приходят точно вовремя.']],
+    ['2027-01-01', '💻', true,
+      ['MYKARR pārlūkā, arī iPhone', 'Pievieno auto, uzpildes, servisu, sodus un atgādinājumus no datora vai iPhone, ziņo cenas kartē. Pieslēdzoties sākumlapa kļūst par tavu: auto, lētākā degviela pie tavas ielas, punkti un ielūgumi.'],
+      ['MYKARR in the browser, iPhone too', 'Add cars, fill-ups, services, tickets and reminders from a computer or an iPhone, and report prices on the map. Once you sign in, the home page becomes yours: your car, the cheapest fuel near your street, points and invites.'],
+      ['MYKARR в браузере, и на iPhone', 'Добавляй авто, заправки, сервис, штрафы и напоминания с компьютера или iPhone, сообщай цены на карте. После входа главная страница становится твоей: авто, самое дешёвое топливо у твоей улицы, очки и приглашения.']],
   ];
   const NEXT = [
     ['now', '🧪', ['Slēgtais tests', 'Testētāji lieto MYKARR katru dienu, un es laboju to, ko viņi atrod.'], ['The closed test', 'Testers use MYKARR every day and I fix what they find.'], ['Закрытый тест', 'Тестировщики пользуются MYKARR каждый день, а я исправляю то, что они находят.']],
@@ -325,8 +333,8 @@ h1 em{font-style:normal;color:var(--accent)}
     ['later', '🍎', ['iPhone (App Store)', 'Viss, kas ir Android, arī iPhone.'], ['iPhone (App Store)', 'Everything Android has, on iPhone too.'], ['iPhone (App Store)', 'Всё, что есть на Android, и на iPhone.']],
     ['later', '🤝', ['Kopiena un tirgus', 'Jautājumi un atbildes, sludinājumi, auto saieti kartē.'], ['Community and marketplace', 'Questions and answers, listings, car meets on the map.'], ['Сообщество и рынок', 'Вопросы и ответы, объявления, встречи автолюбителей на карте.']],
   ];
-  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map','app','people','launch','map','launch'];
-  const S = { saves: 308, lines: 71900, texts: 1695, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 30 Dec 2026 (app + website + server code, saved changes in both repos since 19 Nov)
+  const CAT = ['launch','app','app','app','app','app','app','app','app','launch','launch','people','map','people','map','launch','app','map','map','app','people','launch','map','launch','people','launch'];
+  const S = { saves: 349, lines: 74900, texts: 1695, features: 7 };   // map layers: fuel, car washes, charging, repairs, parts, tyres, roads   // counted on 1 Jan 2027 (app + website + server code, saved changes in both repos since 19 Nov)
   let places = null, filter = 'all', counted = false;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = () => (T[MK.lang()] ? MK.lang() : 'lv');
