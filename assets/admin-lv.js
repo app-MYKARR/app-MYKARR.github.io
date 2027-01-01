@@ -1627,4 +1627,5 @@ window.ADM_LV = {"MYKARR admin":"MYKARR admins",
 "Added {1}":"Pievienots {1}",
 "Added {1} · done {2}":"Pievienots {1} · izdarīts {2}",
 "🗑 Delete":"🗑 Dzēst",
-"Delete “{1}”? It can't be undone (tick it as done instead to keep it).":"Dzēst “{1}”? To nevar atsaukt (lai paturētu, labāk atzīmē kā izdarītu)."};
+"Delete “{1}”? It can't be undone (tick it as done instead to keep it).":"Dzēst “{1}”? To nevar atsaukt (lai paturētu, labāk atzīmē kā izdarītu).",
+"Official prices fetched every 30 minutes (started by Supabase, run on GitHub: tool/chain_prices.py).":"Oficiālās cenas nolasa ik pēc 30 minūtēm (palaiž Supabase, darbina GitHub: tool/chain_prices.py)."};

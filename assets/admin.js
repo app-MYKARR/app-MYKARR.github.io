@@ -2048,7 +2048,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     let rows;
     try { rows = await rpc('admin_chain_health'); } catch (e) { failed(el, e); return; }
     if (!rows.length) { el.innerHTML = '<div class="none">No chain runs yet.</div>'; return; }
-    el.innerHTML = `<p class="muted" style="margin-top:0">Official prices fetched 3× a day by the GitHub Action (tool/chain_prices.py).</p><div class="cards">` + rows.map((c) => {
+    el.innerHTML = `<p class="muted" style="margin-top:0">Official prices fetched every 30 minutes (started by Supabase, run on GitHub: tool/chain_prices.py).</p><div class="cards">` + rows.map((c) => {
       const stale = !c.last_success || (Date.now() - new Date(c.last_success)) > 26 * 3600e3;
       const bad = stale || c.last_ok === false;
       const probs = Array.isArray(c.last_problems) ? c.last_problems : [];
