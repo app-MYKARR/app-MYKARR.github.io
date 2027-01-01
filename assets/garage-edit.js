@@ -35,6 +35,10 @@
       eClosed: 'Labošana vietnē vēl nav atvērta tavam kontam.', eMember: 'Tev vairs nav piekļuves šim auto.', eOwner: 'To var tikai auto īpašnieks.',
       eMany: 'Pārāk daudz izmaiņu. Pamēģini pēc brīža.', eNet: 'Neizdevās saglabāt. Pārbaudi internetu un mēģini vēlreiz.', ePhoto: 'Foto neizdevās augšupielādēt.',
       iosH: 'Lieto MYKARR kā lietotni', iosP: 'Safari apakšā spied Kopīgot ⬆︎, tad “Pievienot sākuma ekrānam”. MYKARR atvērsies kā lietotne.', gotIt: 'Skaidrs',
+      iosChrome: 'Chrome adreses joslā spied Kopīgot ⬆︎ (labajā pusē), ritini uz leju un izvēlies “Pievienot sākuma ekrānam”. MYKARR atvērsies kā lietotne.',
+      iosFirefox: 'Firefox apakšā spied izvēlni ☰, tad Kopīgot ⬆︎ un “Pievienot sākuma ekrānam”. MYKARR atvērsies kā lietotne.',
+      iosEdge: 'Edge apakšā spied izvēlni ⋯, tad Kopīgot ⬆︎ un “Pievienot sākuma ekrānam”. MYKARR atvērsies kā lietotne.',
+      iosOther: 'Atver pārlūka Kopīgot ⬆︎ izvēlni un izvēlies “Pievienot sākuma ekrānam”. Ja tās nav, atver šo lapu Safari.',
       syncNote: 'Viss, ko pievieno šeit, parādās arī MYKARR lietotnē tajā pašā kontā.',
     },
     en: {
@@ -62,6 +66,10 @@
       eClosed: 'Editing on the website isn\'t open for your account yet.', eMember: 'You no longer have access to this car.', eOwner: 'Only the car\'s owner can do that.',
       eMany: 'Too many changes. Try again in a moment.', eNet: 'Couldn\'t save. Check your internet and try again.', ePhoto: 'Couldn\'t upload the photo.',
       iosH: 'Use MYKARR like an app', iosP: 'In Safari tap Share ⬆︎ at the bottom, then “Add to Home Screen”. MYKARR opens like an app.', gotIt: 'Got it',
+      iosChrome: 'In Chrome tap Share ⬆︎ in the address bar (on the right), scroll down and pick “Add to Home Screen”. MYKARR opens like an app.',
+      iosFirefox: 'In Firefox tap the menu ☰ at the bottom, then Share ⬆︎ and “Add to Home Screen”. MYKARR opens like an app.',
+      iosEdge: 'In Edge tap the menu ⋯ at the bottom, then Share ⬆︎ and “Add to Home Screen”. MYKARR opens like an app.',
+      iosOther: 'Open your browser\'s Share ⬆︎ menu and pick “Add to Home Screen”. If it isn\'t there, open this page in Safari.',
       syncNote: 'Everything you add here also shows up in the MYKARR app on the same account.',
     },
     ru: {
@@ -89,6 +97,10 @@
       eClosed: 'Изменения на сайте для твоего аккаунта ещё не открыты.', eMember: 'У тебя больше нет доступа к этому авто.', eOwner: 'Это может только владелец авто.',
       eMany: 'Слишком много изменений. Попробуй чуть позже.', eNet: 'Не удалось сохранить. Проверь интернет и попробуй снова.', ePhoto: 'Не удалось загрузить фото.',
       iosH: 'Используй MYKARR как приложение', iosP: 'В Safari нажми «Поделиться» ⬆︎ внизу, затем «На экран „Домой“». MYKARR откроется как приложение.', gotIt: 'Понятно',
+      iosChrome: 'В Chrome нажми «Поделиться» ⬆︎ в адресной строке (справа), прокрути вниз и выбери «На экран „Домой“». MYKARR откроется как приложение.',
+      iosFirefox: 'В Firefox нажми меню ☰ внизу, затем «Поделиться» ⬆︎ и «На экран „Домой“». MYKARR откроется как приложение.',
+      iosEdge: 'В Edge нажми меню ⋯ внизу, затем «Поделиться» ⬆︎ и «На экран „Домой“». MYKARR откроется как приложение.',
+      iosOther: 'Открой меню «Поделиться» ⬆︎ в браузере и выбери «На экран „Домой“». Если его нет, открой эту страницу в Safari.',
       syncNote: 'Всё, что добавляешь здесь, видно и в приложении MYKARR с этим же аккаунтом.',
     },
   };
@@ -148,7 +160,11 @@
     const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
     let hidden = false; try { hidden = localStorage.getItem('mk_ios_tip') === '1'; } catch (_) {}
     if (!ios || standalone || hidden) return '';
-    return `<div class="ge-ios"><b>📲 ${esc(x('iosH'))}</b><span>${esc(x('iosP'))}</span><button class="pf-btn2" data-ge="iosok">${esc(x('gotIt'))}</button></div>`;
+    // Every iPhone browser can add to the Home Screen since iOS 16.4; only where the Share button sits differs.
+    const ua = navigator.userAgent;
+    const how = /CriOS/.test(ua) ? 'iosChrome' : /FxiOS/.test(ua) ? 'iosFirefox' : /EdgiOS/.test(ua) ? 'iosEdge'
+      : /(OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram)/.test(ua) ? 'iosOther' : 'iosP';
+    return `<div class="ge-ios"><b>📲 ${esc(x('iosH'))}</b><span>${esc(x(how))}</span><button class="pf-btn2" data-ge="iosok">${esc(x('gotIt'))}</button></div>`;
   }
 
   // ------------------------------------------------------------ saving
