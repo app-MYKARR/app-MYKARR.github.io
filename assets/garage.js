@@ -29,6 +29,7 @@
       avgPrice: 'Vid. degvielas cena', kmYear: 'Šogad nobraukts', invested: 'Ieguldīts būvē', ownedSince: 'Pieder kopš {d}', allTimeSub: 'serviss, degviela, sodi',
       chartH: 'Izmaksas pa mēnešiem', chartSub: 'Pēdējie 12 mēneši', fuel: 'Degviela', service: 'Serviss', tickets: 'Sodi', total: 'Kopā',
       showTable: 'Tabula', showChart: 'Grafiks', month: 'Mēnesis', noSpend: 'Pēdējos 12 mēnešos izmaksu nav.',
+      remDone: '✓ Atzīmēt kā veiktu', remAdd: 'Jauns atgādinājums', remAll: 'Rādīt visus ({n})', remLess: 'Rādīt mazāk', remAllOk: 'Viss kārtībā: {n} atgādinājumi, nekas nedeg.', remOpen: 'Atvērt', remClose: 'Aizvērt',
       remH: 'Atgādinājumi', noRem: 'Atgādinājumu nav. Tos var iestatīt lietotnē.', dueOn: 'līdz {d}', dueAt: 'pie {km} km', every: 'ik {v}',
       months: '{n} mēn.', lastDone: 'Pēdējo reizi: {d}', fromRecord: 'pēc servisa ieraksta',
       recH: 'Ieraksti', k_all: 'Visi', k_fuel: 'Uzpildes', k_service: 'Serviss', k_mileage: 'Nobraukums', k_modification: 'Būve', k_ticket: 'Sodi',
@@ -57,6 +58,7 @@
       avgPrice: 'Avg. fuel price', kmYear: 'Driven this year', invested: 'Invested in the build', ownedSince: 'Owned since {d}', allTimeSub: 'service, fuel, tickets',
       chartH: 'Costs by month', chartSub: 'Last 12 months', fuel: 'Fuel', service: 'Service', tickets: 'Tickets', total: 'Total',
       showTable: 'Table', showChart: 'Chart', month: 'Month', noSpend: 'No costs in the last 12 months.',
+      remDone: '✓ Mark as done', remAdd: 'New reminder', remAll: 'Show all ({n})', remLess: 'Show less', remAllOk: 'All good: {n} reminders, nothing urgent.', remOpen: 'Open', remClose: 'Close',
       remH: 'Reminders', noRem: 'No reminders. You can set them up in the app.', dueOn: 'by {d}', dueAt: 'at {km} km', every: 'every {v}',
       months: '{n} mo.', lastDone: 'Last done: {d}', fromRecord: 'from a service record',
       recH: 'Records', k_all: 'All', k_fuel: 'Fill-ups', k_service: 'Service', k_mileage: 'Mileage', k_modification: 'Build', k_ticket: 'Tickets',
@@ -85,6 +87,7 @@
       avgPrice: 'Ср. цена топлива', kmYear: 'Пройдено в этом году', invested: 'Вложено в тюнинг', ownedSince: 'Владею с {d}', allTimeSub: 'сервис, топливо, штрафы',
       chartH: 'Расходы по месяцам', chartSub: 'Последние 12 месяцев', fuel: 'Топливо', service: 'Сервис', tickets: 'Штрафы', total: 'Всего',
       showTable: 'Таблица', showChart: 'График', month: 'Месяц', noSpend: 'За последние 12 месяцев расходов нет.',
+      remDone: '✓ Отметить выполненным', remAdd: 'Новое напоминание', remAll: 'Показать все ({n})', remLess: 'Показать меньше', remAllOk: 'Всё в порядке: {n} напоминаний, ничего срочного.', remOpen: 'Открыть', remClose: 'Закрыть',
       remH: 'Напоминания', noRem: 'Напоминаний нет. Их можно настроить в приложении.', dueOn: 'до {d}', dueAt: 'на {km} км', every: 'каждые {v}',
       months: '{n} мес.', lastDone: 'Последний раз: {d}', fromRecord: 'по записи сервиса',
       recH: 'Записи', k_all: 'Все', k_fuel: 'Заправки', k_service: 'Сервис', k_mileage: 'Пробег', k_modification: 'Тюнинг', k_ticket: 'Штрафы',
@@ -472,17 +475,33 @@
     svg.addEventListener('mouseleave', hide);
   }
 
+  // reminders: folded card (remembered; folded by default on phones), needs-attention ones first,
+  // the ok ones behind "Show all", and "Mark as done" = a service form linked to the reminder (like the app)
   function remCard(D) {
     const icon = { overdue: '⚠', urgent: '!', dueSoon: '◷', ok: '✓' };
-    const body = D.remStates.length ? `<div class="gr-rems">${D.remStates.map((s) => {
+    let open; try { open = localStorage.getItem('gr_rem_open'); } catch (_) {}
+    open = open == null ? !matchMedia('(max-width:640px)').matches : open === '1';
+    const hot = D.remStates.filter((s) => s.status !== 'ok'), n = D.remStates.length;
+    const counts = ['overdue', 'urgent', 'dueSoon', 'ok'].map((k) => [k, D.remStates.filter((s) => s.status === k).length]).filter(([, c]) => c);
+    const chips = counts.map(([k, c]) => `<span class="gr-pill ${k}">${icon[k]} ${c}</span>`).join('');
+    const list = ui.remAll || !hot.length ? D.remStates : hot;
+    const row = (s) => {
       const r = s.rem, ev = [r.intervalKm ? num(r.intervalKm) + ' km' : '', r.intervalMonths ? w('months', { n: r.intervalMonths }) : ''].filter(Boolean).join(' / ');
       const due = [s.dueDate ? w('dueOn', { d: dstr(s.dueDate) }) : '', s.dueKm != null ? w('dueAt', { km: num(s.dueKm) }) : ''].filter(Boolean).join(' · ');
       return `<div class="gr-rem ${s.status}${canEdit() ? ' ge-click' : ''}"${canEdit() ? ` data-ge="rem" data-id="${esc(r.id)}" tabindex="0"` : ''}><div class="gr-rem-h"><b>${esc(remTitle(r))}</b><span class="gr-pill ${s.status}">${icon[s.status]} ${esc(remSummary(s))}</span></div>
         <div class="pf-muted pf-small">${esc([catLabel(r.category), ev ? w('every', { v: ev }) : '', due].filter(Boolean).join(' · '))}</div>
-        <div class="pf-muted pf-small">${esc(w('lastDone', { d: dstr(s.lastDate) + (s.lastKm ? ', ' + num(s.lastKm) + ' km' : '') }))}${s.fromRecord ? ' · ' + esc(w('fromRecord')) : ''}</div></div>`;
-    }).join('')}</div>` : `<p class="pf-muted">${esc(w('noRem'))}</p>`;
-    const addBtn = canEdit() ? `<button class="pf-btn2" data-ge="new" data-kind="reminder" style="margin-top:12px">＋ ${esc(w('remH'))}</button>` : '';
-    return `<div class="pf-card pf-pad" id="remCard"><h2 class="pf-h">${esc(w('remH'))}</h2>${canEdit() && !D.remStates.length ? '' : body}${addBtn}</div>`;
+        <div class="pf-muted pf-small">${esc(w('lastDone', { d: dstr(s.lastDate) + (s.lastKm ? ', ' + num(s.lastKm) + ' km' : '') }))}${s.fromRecord ? ' · ' + esc(w('fromRecord')) : ''}</div>
+        ${canEdit() && s.status !== 'ok' ? `<button class="pf-btn gr-remdone" data-ge="done" data-id="${esc(r.id)}">${esc(w('remDone'))}</button>` : ''}</div>`;
+    };
+    const body = n ? `${!hot.length ? `<p class="pf-muted pf-small" style="margin:0 0 10px">${esc(w('remAllOk', { n }))}</p>` : ''}
+      ${hot.length || ui.remAll ? `<div class="gr-rems">${list.map(row).join('')}</div>` : ''}
+      ${hot.length && hot.length < n ? `<button class="linkbtn" data-remall>${esc(ui.remAll ? w('remLess') : w('remAll', { n }))}</button>` : ''}
+      ${!hot.length ? `<button class="linkbtn" data-remall>${esc(ui.remAll ? w('remLess') : w('remAll', { n }))}</button>` : ''}`
+      : `<p class="pf-muted">${esc(w('noRem'))}</p>`;
+    const addBtn = canEdit() ? `<button class="pf-btn2" data-ge="new" data-kind="reminder" style="margin-top:12px">＋ ${esc(w('remAdd'))}</button>` : '';
+    return `<div class="pf-card pf-pad${open ? '' : ' gr-fold'}" id="remCard">
+      <button class="gr-foldh" data-remfold aria-expanded="${open}"><h2 class="pf-h">${esc(w('remH'))}</h2><span class="gr-foldchips">${chips}</span><span class="gr-chev" aria-label="${esc(w(open ? 'remClose' : 'remOpen'))}">▾</span></button>
+      <div class="gr-foldb">${canEdit() && !n ? '' : body}${addBtn}</div></div>`;
   }
 
   function filtered(D) {
@@ -609,6 +628,8 @@
   };
   app.addEventListener('click', (e) => {
     const c = e.target.closest('[data-car]');
+    if (e.target.closest('[data-remfold]')) { const card = document.getElementById('remCard'); const open = card.classList.contains('gr-fold'); card.classList.toggle('gr-fold', !open); e.target.closest('[data-remfold]').setAttribute('aria-expanded', open); try { localStorage.setItem('gr_rem_open', open ? '1' : '0'); } catch (_) {} return; }
+    if (e.target.closest('[data-remall]')) { ui.remAll = !ui.remAll; render(); return; }
     if (c) { ui.car = c.dataset.car; ui.kind = 'all'; ui.year = 'all'; ui.q = ''; ui.show = 50; try { localStorage.setItem('mk_garage_car', ui.car); } catch (_) {} render(); return; }
     const v = e.target.closest('[data-view]'); if (v) { ui.table = v.dataset.view === 'table'; render(); return; }
     const k = e.target.closest('[data-kind]'); if (k) { ui.kind = k.dataset.kind; ui.show = 50; rerenderRecords(); return; }

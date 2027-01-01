@@ -215,3 +215,15 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px 0}
 @media (max-width:480px){.ge-two{grid-template-columns:1fr}.pf-sheet{padding:18px 16px}}
 
+
+/* folding reminders card */
+.gr-foldh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left}
+.gr-foldh .pf-h{margin:0}
+.gr-foldchips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.gr-foldchips .gr-pill{font-size:12px;padding:2px 8px}
+.gr-chev{transition:transform .2s;color:var(--muted);font-size:18px}
+.gr-fold .gr-chev{transform:rotate(-90deg)}
+.gr-foldb{margin-top:14px}
+.gr-fold .gr-foldb{display:none}
+.gr-remdone{margin-top:10px;font-size:14px;padding:8px 14px}
+@media (max-width:640px){.gr-rem{padding:10px 12px}.gr-rem-h{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.gr-rem-h .gr-pill{font-size:13px}}

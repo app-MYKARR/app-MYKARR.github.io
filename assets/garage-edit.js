@@ -419,13 +419,14 @@
   }
 
   // ------------------------------------------------------------ service
-  function serviceForm(car, item) {
+  // preset = "Mark as done" from a reminder (ReminderScreen._logService: its category, linked, title = keyword or title)
+  function serviceForm(car, item, preset) {
     const D = GR.carData(car), old = item ? raw('service', item.id) || item : null;
     const oldDate = old ? GR.parseDate(old.date) : null;
-    const cat0 = old ? old.category : 'Oil Change';
+    const cat0 = old ? old.category : preset ? preset.category || 'Other' : 'Oil Change';
     openForm(x('addService') + (old ? ' · ' + x('edit') : ''), `
       ${sel('sCat', x('category'), CATS.map((c) => [c, GR.catLabel(c)]), CATS.includes(cat0) ? cat0 : cat0)}
-      ${inp('sTitle', x('title'), old ? old.title : GR.catLabel(cat0), 'maxlength="80"')}
+      ${inp('sTitle', x('title'), old ? old.title : preset && preset.title ? preset.title : GR.catLabel(cat0), 'maxlength="80"')}
       ${two(dateF('sDate', x('date'), oldDate || new Date()), numF('sKm', x('km'), old ? old.mileage : D.currentKm || '', 'inputmode="numeric"'))}
       ${numF('sCost', x('cost'), old ? old.cost : '')}
       <div id="sRem"></div>
@@ -434,7 +435,8 @@
       ${old && old.details && Object.keys(old.details).length ? `<div class="pf-muted pf-small">${esc(x('remDetails'))}</div>` : ''}`,
     () => run(() => saveService(car, old, oldDate)), old ? { del: () => deleteItem(old.id) } : {});
     if (old && !CATS.includes(cat0)) $('sCat').insertAdjacentHTML('beforeend', `<option value="${esc(cat0)}" selected>${esc(GR.catLabel(cat0))}</option>`);
-    S.svc = { car, old, titleAuto: !old };
+    S.svc = { car, old, titleAuto: !old && !(preset && preset.title) };
+    if (preset) S.svc.rem = preset.reminderId;
     drawRemPick();
     drawPhotos();
   }
@@ -584,6 +586,7 @@
     else if (a === 'car' && car) carForm(car);
     else if (a === 'new' && car) FORMS[b.dataset.kind](car, null);
     else if (a === 'edit' && car) { const r = raw(b.dataset.kind, b.dataset.id); if (r) FORMS[b.dataset.kind](car, r); }
+    else if (a === 'done' && car && STATUS.allowed) { const r = raw('reminder', b.dataset.id); if (r) serviceForm(car, null, { category: r.category, reminderId: r.id, title: (r.keyword || '').trim() || r.title }); }
     else if (a === 'rem' && car && STATUS.allowed) { const r = raw('reminder', b.dataset.id); if (r) reminderForm(car, r); }
     else if (a === 'del') { deleteItemDirect(b.dataset.id); }
     else if (a === 'paid') markPaid(b.dataset.id);

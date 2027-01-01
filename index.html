@@ -15,7 +15,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}
 /* signed in (and not ?about): the personal home page (assets/home-me.js) instead of the public one */
 try{if(localStorage.getItem('sb-agnolfwvnnorbohlezsb-auth-token')&&!/[?&]about=/.test(location.search))document.documentElement.classList.add('me-mode')}catch(e){}
-if(document.documentElement.classList.contains('me-mode'))document.write('<link rel="stylesheet" href="assets/profile.css?v=20261231b"><link rel="stylesheet" href="assets/garage.css?v=20270101f"><link rel="stylesheet" href="assets/home-me.css?v=20270101d">')</script>
+if(document.documentElement.classList.contains('me-mode'))document.write('<link rel="stylesheet" href="assets/profile.css?v=20261231b"><link rel="stylesheet" href="assets/garage.css?v=20270101g"><link rel="stylesheet" href="assets/home-me.css?v=20270101e">')</script>
 <link rel="stylesheet" href="assets/site.css?v=20270101a">
 <style>
 /* hero */
@@ -268,7 +268,7 @@ ol.steps li::before{content:counter(s);position:absolute;left:18px;top:16px;widt
 <script src="assets/site.js?v=20261222d"></script>
 <script>
 if (document.documentElement.classList.contains('me-mode')) {
-  for (const src of ['assets/app-texts.js?v=20261230b', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js', 'assets/home-me.js?v=20270101e']) {
+  for (const src of ['assets/app-texts.js?v=20261230b', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js', 'assets/home-me.js?v=20270101f']) {
     const el = document.createElement('script'); el.src = src; el.async = false; document.body.appendChild(el);
   }
 }

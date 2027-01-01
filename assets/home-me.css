@@ -85,3 +85,6 @@ html.me-mode .me{display:block;padding:28px 20px 40px}
 .me-invprog{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px}
 .me-invcode{display:flex;align-items:center;justify-content:space-between;border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
 .me-invcode b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:.18em}
+
+.me-wl{list-style:none;padding:0;margin:4px 0 16px;display:flex;flex-direction:column;gap:8px}
+.me-wl li{background:var(--card2);border-radius:10px;padding:9px 12px;font-weight:600}
