@@ -35,7 +35,7 @@
       newsH: 'News', inviteH: 'You\'re invited', inviteShare: '{n} invites you to share “{c}”.', inviteTransfer: '{n} wants to hand “{c}” over to you.', accept: 'Accept', decline: 'Decline',
       invH: 'Invite friends', invP: 'Your code: {c}. Friends who join with it earn you a badge.', copy: 'Copy link', copied: 'Copied ✓', joined: 'Joined: {n}',
       about: 'About MYKARR', load: 'Loading…', err: 'Couldn\'t load. Check your internet.', retry: 'Try again', done: 'Done ✓', weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
-    ru: { invJoinedOne: 'друг присоединился', invJoinedMany: 'друзей присоединились', invZero: 'Пока никого. Приведи первого друга!', invNext: 'Ещё {n} до значка 📣 «{b}», уровень {l}', invMax: 'Все уровни значка «{b}» получены 🎉', invCover: '🎁 Награда: обложка «{c}»', invShare: '📤 Поделиться', invCode: 'Твой код', invWhy: 'Друзья получают учёт авто, карту цен и напоминания. Ты получаешь значки и обложки.', shareText: 'Присоединяйся к MYKARR: расходы на авто, напоминания и карта самого дешёвого топлива. Мой код: {c}',
+    ru: { invJoinedOne: 'друг присоединился', invJoinedMany: 'друзей присоединились', invJoinedFew: 'друга присоединились', invZero: 'Пока никого. Приведи первого друга!', invNext: 'Ещё {n} до значка 📣 «{b}», уровень {l}', invMax: 'Все уровни значка «{b}» получены 🎉', invCover: '🎁 Награда: обложка «{c}»', invShare: '📤 Поделиться', invCode: 'Твой код', invWhy: 'Друзья получают учёт авто, карту цен и напоминания. Ты получаешь значки и обложки.', shareText: 'Присоединяйся к MYKARR: расходы на авто, напоминания и карта самого дешёвого топлива. Мой код: {c}',
       addH: 'Что добавить?', addReminder: '🔔 Напоминание', addTicket: '🎫 Штраф', addMileage: '📍 Пробег', addNewCar: '🚗 Новое авто', spotPick: '📍 Выбрать улицу', spotH: 'Где показать цены?', spotP: 'Напиши улицу или место, и мы покажем самые дешёвые заправки вокруг.', spotPh: 'напр., Lielirbes iela, Rīga', spotGo: 'Искать', spotNone: 'Ничего не нашли. Попробуй добавить город.', spotClear: 'Назад к обычной заправке', spotSearching: 'Ищем…', spotCredit: 'Поиск: © OpenStreetMap', nearSpot: 'Вокруг {p}, до {km} км', close: 'Закрыть',
       hi: ['Доброе утро', 'Добрый день', 'Добрый вечер'], today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
       garage: 'Открыть гараж', addFuel: '⛽ Заправка', addService: '🔧 Сервис', noCar: 'В гараже пока нет авто.', addCar: '🚗 Добавить авто', noCarApp: 'Добавь авто в приложении MYKARR, и оно появится здесь.',
@@ -223,7 +223,7 @@
     const prevStep = lvl ? steps[lvl - 1] : 0, frac = next ? (n - prevStep) / (next - prevStep) : 1;
     const dots = steps.map((x, i) => `<i class="${n >= x ? 'on' : ''}" title="${x}">${i + 1}</i>`).join('');
     return card('me-invite', `<h2 class="pf-h">🎟 ${esc(w('invH'))}</h2>
-      <div class="me-invtop"><div class="me-invn"><b>${num(n)}</b><span>${esc(w(new Intl.PluralRules(loc()).select(n) === 'one' ? 'invJoinedOne' : 'invJoinedMany'))}</span></div>
+      <div class="me-invtop"><div class="me-invn"><b>${num(n)}</b><span>${esc(w({ one: 'invJoinedOne', few: lang() === 'ru' ? 'invJoinedFew' : 'invJoinedMany' }[new Intl.PluralRules(loc()).select(n)] || 'invJoinedMany'))}</span></div>
         <div class="me-invlv">${dots}</div></div>
       ${n ? '' : `<p class="pf-muted pf-small">${esc(w('invZero'))}</p>`}
       <div class="me-invprog"><div class="pf-bar"><i style="width:${Math.round(Math.max(0.04, frac) * 100)}%"></i></div>
