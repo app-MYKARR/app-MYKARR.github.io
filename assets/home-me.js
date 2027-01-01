@@ -1,6 +1,6 @@
 // MYKARR home page for signed-in people (index.html adds class "me-mode" on <html> when a session key is there and the
 // address has no ?about). Signed out, or ?about=1, shows the public page as before.
-// Reads only (RLS / RPCs): profiles, cars, car_items, my_car_invites, active_announcements, latest_fuel_prices,
+// Reads only (RLS / RPCs): profiles, cars, car_items, my_car_invites, active_announcements_for (this device), latest_fuel_prices,
 // my_scout_points, active_game_events, my_referral, web_edit_status. Accept / Decline of a car invite = answer_car_invite.
 // The next badge goal comes from the last profile visit (profile.js saves it in localStorage mk_next_goal).
 (function () {
@@ -8,6 +8,9 @@
   if (!root || !document.documentElement.classList.contains('me-mode')) return;
   const sb = supabase.createClient(MK.supabaseUrl, MK.supabaseKey, { auth: { persistSession: true } });
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // which phone: banners for the other kind of phone are left out (device_targeting.sql); a computer sees them all
+  const DEVICE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Android/i.test(navigator.userAgent) ? 'android' : 'web';
   const lang = () => (['lv', 'en', 'ru'].includes(MK.lang()) ? MK.lang() : 'lv');
   const W = {
     lv: { hi: ['Labrīt', 'Labdien', 'Labvakar'], today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
@@ -95,7 +98,7 @@
     const [prof, carRows, invites, news, pts, events, ref, edit, fuel] = await Promise.all([
       one(sb.from('profiles').select('nickname').eq('id', uid).maybeSingle()),
       one(sb.from('cars').select('id,owner_id,position,data')),
-      one(sb.rpc('my_car_invites')), one(sb.rpc('active_announcements')), one(sb.rpc('my_scout_points')),
+      one(sb.rpc('my_car_invites')), one(sb.rpc('active_announcements_for', { p_platform: DEVICE }).then((r) => (r && r.error ? sb.rpc('active_announcements') : r))), one(sb.rpc('my_scout_points')),
       one(sb.rpc('active_game_events')), one(sb.rpc('my_referral')), one(sb.rpc('web_edit_status')),
       MK.loadFuel().catch(() => null),
     ]);

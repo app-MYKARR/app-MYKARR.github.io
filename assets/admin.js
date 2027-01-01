@@ -1229,6 +1229,8 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const list = $('annList'); loading(list);
     let rows;
     try { rows = await rpc('admin_announcements'); } catch (e) { failed(list, e); return; }
+    const plat = new Map(); try { (await rpc('admin_announcement_platforms')).forEach((p) => plat.set(p.id, p.platforms)); } catch (_) {}
+    const devOf = (a) => { const p = plat.get(a.id); return p && p.length === 1 ? p[0] : /^https:\/\/play\.google\.com\//.test(a.link_url || '') ? 'android' : ''; };
     if (!rows.length) { list.innerHTML = '<div class="none">No banners yet.</div>'; return; }
     list.innerHTML = '<div class="list">' + rows.map((a, i) => {
       const live = showingNow(a), l = annLang(a, 'lv');
@@ -1236,14 +1238,14 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       const icon = ANN_ICON[a.kind] || 'ℹ️';
       return `<div class="item click" data-i="${i}"><div style="font-size:22px;${live ? '' : 'opacity:.4'}">${icon}</div><div class="main">
         <div class="t">${esc(a['title_' + l])}</div>
-        <div class="s">${status} · ${day(a.created_at)} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
+        <div class="s">${status} · ${day(a.created_at)}${devOf(a) ? ' · ' + (devOf(a) === 'ios' ? '🍎 iPhone' : '🤖 Android') : ''} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
         <div class="acts">${live ? `<button class="btn2 btnsm" data-end="${a.id}">End now</button>` : ''}</div></div>`;
     }).join('') + '</div>';
     list.querySelectorAll('[data-end]').forEach((b) => b.onclick = async (e) => {
       e.stopPropagation();
       if (await act(() => rpc('admin_end_announcement', { p_id: +b.dataset.end }), 'Ended')) loaders.news();
     });
-    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i] }));
+    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i], platforms: plat.get(rows[+it.dataset.i].id) }));
   };
 
   // Banner looks (supabase/announcement_kinds.sql; the app has the same list in announcement_banner.dart).
@@ -1314,6 +1316,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
   function audText(r) {
     if (r.personal) return 'one person';
     const a = r.audience || {}, bits = [];
+    if (a.platform) bits.push(a.platform === 'ios' ? '🍎 iPhone' : '🤖 Android');
     if (r.audience_lang) bits.push(r.audience_lang.toUpperCase());
     if (a.fuel) bits.push(a.fuel); if (a.region) bits.push(a.region);
     if (a.inactive_days) bits.push('away ' + a.inactive_days + '+ d'); if (a.below_build) bits.push('build < ' + a.below_build);
@@ -1372,6 +1375,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
 
   // ---- The one editor: banner / push / both
   const AUD_LANG = [['', 'All'], ['lv', 'LV'], ['ru', 'RU'], ['en', 'EN']];
+  const AUD_DEVICE = [['', '📱 All phones'], ['android', '🤖 Android only'], ['ios', '🍎 iPhone only']];
   const AUD_FUEL = [['', 'Any fuel'], ['petrol', 'Petrol'], ['diesel', 'Diesel'], ['lpg', 'LPG']];
   const AUD_REGION = [['', 'All Latvia'], ['riga', 'Rīga'], ['vidzeme', 'Vidzeme'], ['kurzeme', 'Kurzeme'], ['zemgale', 'Zemgale'], ['latgale', 'Latgale']];
   const AUD_AWAY = [['', 'Anyone'], ['7', 'Not opened 7+ days'], ['14', '14+ days'], ['30', '30+ days']];
@@ -1387,6 +1391,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     }
     let mode = o.mode || 'banner', kind = a ? a.kind : tpl ? tpl.kind || 'info' : 'info', lang = 'lv', open = tpl ? tpl.open || 'home' : 'home';
     const aud = { lang: '', fuel: '', region: '', away: '', acc: '', build: '' };
+    let device = (o.platforms && o.platforms.length === 1 ? o.platforms[0] : '') || '';
     let later = false;
     const t = {};
     LANGS.forEach((l) => {
@@ -1400,6 +1405,8 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit banner' : tpl ? esc(tpl.name) : 'New message'}</h2>
       <label>What is it</label><div class="seg" id="mMode" style="display:inline-flex"><button data-m="banner">📰 Home banner</button><button data-m="push">📲 Push</button><button data-m="both">📰 + 📲 Both</button></div>
       <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', ANN_KINDS.map(([k, i, n]) => [k, i + ' ' + n]), 'k')}</div>
+      <label>Which phones</label>${chips('mDevice', AUD_DEVICE, 'v')}
+      <div class="muted" style="font-size:12px" id="mDevHint">For the banner: the app and the website on that kind of phone (a computer shows every banner). A banner linking to Google Play is Android only by itself.</div>
       <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
       <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
       <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>
@@ -1422,7 +1429,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       const hasPush = () => mode !== 'banner', hasBanner = () => mode !== 'push';
       const audience = () => {
         const x = {};
-        if (aud.fuel) x.fuel = aud.fuel; if (aud.region) x.region = aud.region;
+        if (device) x.platform = device; if (aud.fuel) x.fuel = aud.fuel; if (aud.region) x.region = aud.region;
         if (aud.away) x.inactive_days = +aud.away; if (aud.acc) x.signed_in = aud.acc === '1';
         const b = parseInt(q('#mBuild').value, 10); if (b > 0) x.below_build = b;
         return x;
@@ -1447,6 +1454,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         c.querySelectorAll('#mOpen button').forEach((b) => b.classList.toggle('on', b.dataset.o === open));
         [['#mLang', 'lang'], ['#mFuel', 'fuel'], ['#mRegion', 'region'], ['#mAway', 'away'], ['#mAcc', 'acc']].forEach(([id, k]) =>
           c.querySelectorAll(id + ' button').forEach((b) => b.classList.toggle('on', b.dataset.v === aud[k])));
+        c.querySelectorAll('#mDevice button').forEach((b) => b.classList.toggle('on', b.dataset.v === device));
         c.querySelectorAll('#mWhen button').forEach((b) => b.classList.toggle('on', (b.dataset.w === '1') === later));
         q('#mAt').hidden = !later;
         q('#mBannerOpts').hidden = q('#mBannerDays').hidden = !hasBanner();
@@ -1471,6 +1479,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       pick('#anDays', (b) => { days = +b.dataset.d; });
       pick('#mOpen', (b) => { open = b.dataset.o; });
       [['#mLang', 'lang'], ['#mFuel', 'fuel'], ['#mRegion', 'region'], ['#mAway', 'away'], ['#mAcc', 'acc']].forEach(([id, k]) => pick(id, (b) => { aud[k] = b.dataset.v; recount(); }));
+      pick('#mDevice', (b) => { device = b.dataset.v; recount(); });
       pick('#mWhen', (b) => { later = b.dataset.w === '1'; });
       q('#mBuild').oninput = recount;
       q('#anTitle').oninput = () => { t['title_' + lang] = q('#anTitle').value; prev(); };
@@ -1511,7 +1520,10 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
         if (hasBanner()) {
           const params = { p_id: a ? a.id : null, p_kind: kind, p_link_url: link, p_days: days };
           LANGS.forEach((l) => { params['p_title_' + l] = t['title_' + l]; params['p_body_' + l] = t['body_' + l]; });
-          if (!(await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published'))) { q('#anSave').disabled = false; return; }
+          const id = await act(() => rpc('admin_save_announcement', params), a ? 'Saved' : 'Published');
+          if (!id) { q('#anSave').disabled = false; return; }
+          // which phones see it (device_targeting.sql); older servers without it just show it to everyone
+          try { await rpc('admin_set_announcement_platforms', { p_id: typeof id === 'number' ? id : a ? a.id : id, p_platforms: device ? [device] : [] }); } catch (_) {}
         }
         if (hasPush()) {
           const { title, body } = texts();
