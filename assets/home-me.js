@@ -10,7 +10,7 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lang = () => (['lv', 'en', 'ru'].includes(MK.lang()) ? MK.lang() : 'lv');
   const W = {
-    lv: { hi: 'Sveiks, {n}!', hiNo: 'Sveiks!', today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
+    lv: { hi: ['Labrīt', 'Labdien', 'Labvakar'], today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
       garage: 'Atvērt garāžu', addFuel: '⛽ Uzpilde', addService: '🔧 Serviss', noCar: 'Garāžā vēl nav auto.', addCar: '🚗 Pievienot auto', noCarApp: 'Pievieno auto MYKARR lietotnē, un tas parādīsies šeit.',
       fuelH: 'Lētākā {g} tev tuvumā', fuelHAll: 'Lētākā {g} Latvijā', nearUsual: 'Ap tavu ierasto staciju, {km} km rādiusā', nearMe: 'Ap tevi, {km} km rādiusā', useLoc: '📍 Rādīt pie manis',
       noPrices: 'Tuvumā vēl nav apstiprinātu cenu.', map: 'Atvērt karti →', fuelEv: 'Tev ir elektroauto: uzlādes stacijas ir kartē.', mapEv: 'Uzlādes stacijas kartē →',
@@ -19,7 +19,7 @@
       newsH: 'Jaunumi', inviteH: 'Tevi aicina', inviteShare: '{n} aicina tevi kopā braukt ar “{c}”.', inviteTransfer: '{n} grib nodot tev auto “{c}”.', accept: 'Pieņemt', decline: 'Noraidīt',
       invH: 'Uzaicini draugus', invP: 'Tavs kods: {c}. Draugi, kas pievienojas ar to, tev dod nozīmīti.', copy: 'Kopēt saiti', copied: 'Nokopēts ✓', joined: 'Pievienojušies: {n}',
       about: 'Par MYKARR', load: 'Ielādē…', err: 'Neizdevās ielādēt. Pārbaudi internetu.', retry: 'Mēģināt vēlreiz', done: 'Gatavs ✓', weekdays: ['svētdiena', 'pirmdiena', 'otrdiena', 'trešdiena', 'ceturtdiena', 'piektdiena', 'sestdiena'] },
-    en: { hi: 'Hi, {n}!', hiNo: 'Hi!', today: 'Today is {d}.', car: 'Your car', km: 'Mileage', month: 'This month', next: 'Next up', none: 'No reminders',
+    en: { hi: ['Good morning', 'Good afternoon', 'Good evening'], today: 'Today is {d}.', car: 'Your car', km: 'Mileage', month: 'This month', next: 'Next up', none: 'No reminders',
       garage: 'Open the garage', addFuel: '⛽ Fill-up', addService: '🔧 Service', noCar: 'No car in your garage yet.', addCar: '🚗 Add a car', noCarApp: 'Add a car in the MYKARR app and it shows up here.',
       fuelH: 'Cheapest {g} near you', fuelHAll: 'Cheapest {g} in Latvia', nearUsual: 'Around your usual station, within {km} km', nearMe: 'Around you, within {km} km', useLoc: '📍 Show near me',
       noPrices: 'No confirmed prices nearby yet.', map: 'Open the map →', fuelEv: 'You drive electric: charging points are on the map.', mapEv: 'Charging points on the map →',
@@ -28,7 +28,7 @@
       newsH: 'News', inviteH: 'You\'re invited', inviteShare: '{n} invites you to share “{c}”.', inviteTransfer: '{n} wants to hand “{c}” over to you.', accept: 'Accept', decline: 'Decline',
       invH: 'Invite friends', invP: 'Your code: {c}. Friends who join with it earn you a badge.', copy: 'Copy link', copied: 'Copied ✓', joined: 'Joined: {n}',
       about: 'About MYKARR', load: 'Loading…', err: 'Couldn\'t load. Check your internet.', retry: 'Try again', done: 'Done ✓', weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
-    ru: { hi: 'Привет, {n}!', hiNo: 'Привет!', today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
+    ru: { hi: ['Доброе утро', 'Добрый день', 'Добрый вечер'], today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
       garage: 'Открыть гараж', addFuel: '⛽ Заправка', addService: '🔧 Сервис', noCar: 'В гараже пока нет авто.', addCar: '🚗 Добавить авто', noCarApp: 'Добавь авто в приложении MYKARR, и оно появится здесь.',
       fuelH: 'Самый дешёвый {g} рядом', fuelHAll: 'Самый дешёвый {g} в Латвии', nearUsual: 'Вокруг твоей обычной заправки, до {km} км', nearMe: 'Вокруг тебя, до {km} км', useLoc: '📍 Показать рядом со мной',
       noPrices: 'Рядом пока нет подтверждённых цен.', map: 'Открыть карту →', fuelEv: 'У тебя электромобиль: зарядные станции на карте.', mapEv: 'Зарядные станции на карте →',
@@ -101,8 +101,14 @@
     ]);
     const cars = (carRows || []).map((r) => { const d = parse(r.data) || {}; return { ...d, id: String(r.id), dataId: d.id ? String(d.id) : null, position: r.position ?? 0, shared: !!(r.owner_id && r.owner_id !== uid) }; })
       .sort((a, b) => a.position - b.position);
-    let saved = null; try { saved = localStorage.getItem('mk_garage_car'); } catch (_) {}
-    const car = cars.find((c) => c.id === saved) || cars.find((c) => !c.shared) || cars[0] || null;
+    let saved = null; try { saved = localStorage.getItem('mk_home_car'); } catch (_) {}
+    let car = cars.find((c) => c.id === saved) || null;
+    if (!car && cars.length > 1) {
+      const mine = (await one(sb.from('car_items').select('car_id,updated_at').eq('created_by', uid).order('updated_at', { ascending: false }).limit(1))) || [];
+      const last = mine[0] && cars.find((c) => c.id === String(mine[0].car_id) || c.dataId === String(mine[0].car_id));
+      car = (last && !last.shared ? last : null) || cars.find((c) => !c.shared) || last || cars[0];
+    }
+    car = car || cars[0] || null;
     let items = [];
     if (car) items = (await one(sb.from('car_items').select('kind,data').in('car_id', [car.id, car.dataId].filter(Boolean)))) || [];
     return { uid, nick: prof && prof.nickname, cars, car, items: items.map((i) => ({ kind: i.kind, ...(parse(i.data) || {}) })),
@@ -132,31 +138,37 @@
     return { km, month, next: states[0] || null, grade, usual: usual ? usual[0] : null };
   }
 
+  const closedNews = () => { try { return JSON.parse(localStorage.getItem('mk_news_closed') || '[]'); } catch (_) { return []; } };
+
   // ---- drawing
   const card = (cls, html) => `<div class="pf-card pf-pad me-card ${cls}">${html}</div>`;
   function render() {
     if (!S) { root.innerHTML = `<div class="pf-loading">${esc(w('load'))}</div>`; return; }
     const now = new Date(), L = lang(), C = carSummary();
     const dstr = ((W[lang()] || W.en).weekdays)[now.getDay()] + ', ' + now.toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
-    const news = S.news.map((a) => ({ t: a['title_' + L] || a.title_en || a.title_lv, b: a['body_' + L] || a.body_en || a.body_lv, u: a.link_url, k: a.kind }));
+    const closed = closedNews();
+    const news = S.news.filter((a) => !closed.includes(a.id)).map((a) => ({ id: a.id, t: a['title_' + L] || a.title_en || a.title_lv, b: a['body_' + L] || a.body_en || a.body_lv, u: a.link_url, k: a.kind }));
     const parts = [];
-    parts.push(`<div class="me-hello"><h1>${esc(S.nick ? w('hi', { n: S.nick }) : w('hiNo'))}</h1><p class="pf-muted">${esc(w('today', { d: dstr }))}</p></div>`);
+    // by the time of day, so no "Sveiks / Sveika" (the app doesn't know anyone's gender)
+    const h = now.getHours(), hi = (W[lang()] || W.en).hi[h >= 5 && h < 11 ? 0 : h >= 11 && h < 18 ? 1 : 2];
+    parts.push(`<div class="me-hello"><h1>${esc(S.nick ? hi + ', ' + S.nick + '!' : hi + '!')}</h1><p class="pf-muted">${esc(w('today', { d: dstr }))}</p></div>`);
     // car invitations first: they wait for an answer
     if (S.invites.length) parts.push(card('me-inv', `<h2 class="pf-h">🤝 ${esc(w('inviteH'))}</h2>${S.invites.map((i) => {
       const c = parse(i.car_data) || {}, name = c.nickname || [c.make, c.model].filter(Boolean).join(' ');
       return `<div class="me-invrow"><span>${esc(w(i.kind === 'transfer' ? 'inviteTransfer' : 'inviteShare', { n: i.from_name || '', c: name }))}</span>
         <span><button class="pf-btn" data-inv="${esc(i.id)}" data-ok="1">${esc(w('accept'))}</button> <button class="pf-btn2" data-inv="${esc(i.id)}" data-ok="0">${esc(w('decline'))}</button></span></div>`; }).join('')}`));
-    if (news.length) parts.push(`<div class="me-news">${news.map((a) => `<div class="me-newsi k-${esc(a.k)}"><b>${esc(a.t)}</b>${a.b ? `<span>${esc(a.b)}</span>` : ''}${/^https:\/\//.test(a.u || '') ? `<a href="${esc(a.u)}" target="_blank" rel="noopener">↗</a>` : ''}</div>`).join('')}</div>`);
+    if (news.length) parts.push(`<div class="me-news">${news.map((a) => `<div class="me-newsi k-${esc(a.k)}"><b>${esc(a.t)}</b>${a.b ? `<span>${esc(a.b)}</span>` : ''}${/^https:\/\//.test(a.u || '') ? `<a href="${esc(a.u)}" target="_blank" rel="noopener">↗</a>` : ''}<button class="me-x" data-close="${esc(a.id)}" aria-label="✕">✕</button></div>`).join('')}</div>`);
     // the car
     if (S.car) {
       const c = S.car, name = c.nickname || [c.make, c.model].filter(Boolean).join(' ');
       const nx = C.next;
       const add = S.edit.allowed ? `<a class="pf-btn" href="garage?add=fuel">${esc(w('addFuel'))}</a><a class="pf-btn2" href="garage?add=service">${esc(w('addService'))}</a>` : '';
-      parts.push(card('me-car', `<div class="me-carh"><div><div class="pf-muted pf-small">${esc(w('car'))}${S.cars.length > 1 ? ' · ' + S.cars.length : ''}</div><h2>${esc(name)}${c.shared ? ' 👥' : ''}</h2></div>
+      parts.push(card('me-car', `<div class="me-carh"><div><div class="pf-muted pf-small">${esc(w('car'))}</div><h2>${esc(name)}${c.shared ? ' 👥' : ''}</h2></div>
         ${c.plate ? `<div class="gr-plate"><b>LV</b>${esc(String(c.plate).toUpperCase())}</div>` : ''}</div>
         <div class="me-nums"><div><span>${esc(w('km'))}</span><b>${num(C.km)} <small>km</small></b></div><div><span>${esc(w('month'))}</span><b>${esc(eur(C.month))}</b></div>
           <div class="me-next ${nx ? nx.status : ''}"><span>${esc(w('next'))}</span><b>${esc(nx ? remTitle(nx.rem) : '–')}</b><em>${esc(nx ? remSummary(nx) : w('none'))}</em></div></div>
-        <div class="me-acts">${add}<a class="pf-btn2" href="garage">${esc(w('garage'))} →</a></div>`));
+        ${S.cars.length > 1 ? `<div class="me-cars">${S.cars.map((x) => `<button data-car="${esc(x.id)}" class="${x.id === c.id ? 'on' : ''}">${esc(x.nickname || [x.make, x.model].filter(Boolean).join(' '))}${x.shared ? ' 👥' : ''}</button>`).join('')}</div>` : ''}
+        <div class="me-acts">${add}<a class="pf-btn2" href="garage?car=${encodeURIComponent(c.id)}">${esc(w('garage'))} →</a></div>`));
     } else {
       parts.push(card('me-car', `<h2 class="pf-h">🚗 ${esc(w('noCar'))}</h2><p class="pf-muted">${esc(S.edit.allowed ? '' : w('noCarApp'))}</p>${S.edit.allowed ? `<a class="pf-btn" href="garage?add=car">${esc(w('addCar'))}</a>` : ''}`));
     }
@@ -224,6 +236,10 @@
       if (error) { inv.disabled = false; alert(w('err')); return; }
       S = await load(); render(); return;
     }
+    const cl = e.target.closest('[data-close]');
+    if (cl) { const ids = closedNews(); ids.push(Number(cl.dataset.close)); try { localStorage.setItem('mk_news_closed', JSON.stringify(ids.slice(-50))); } catch (_) {} render(); return; }
+    const sw = e.target.closest('[data-car]');
+    if (sw) { try { localStorage.setItem('mk_home_car', sw.dataset.car); } catch (_) {} S = await load(); render(); return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = w('copied'); } catch (_) { prompt('', cp.dataset.copy); } return; }
     if (e.target.closest('#meLoc')) {

@@ -54,3 +54,9 @@ html.me-mode .me{display:block;padding:28px 20px 40px}
 .me-about{text-align:center;margin:8px 0 0}
 .me-about a{color:var(--muted);font-size:14px}
 .me-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.me-newsi{position:relative;padding-right:40px}
+.me-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+.me-x:hover{background:var(--card2);color:var(--fg)}
+.me-cars{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.me-cars button{border:1.5px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer}
+.me-cars button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card2))}
