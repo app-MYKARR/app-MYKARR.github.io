@@ -215,23 +215,3 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:4px 0}
 @media (max-width:480px){.ge-two{grid-template-columns:1fr}.pf-sheet{padding:18px 16px}}
 
-/* install banner + iPhone guide */
-.ge-ios{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:10px 10px 10px 12px;margin:0 0 14px}
-.ge-ins-ic img{width:44px;height:44px;border-radius:11px;display:block}
-.ge-ins-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
-.ge-ins-t b{font-size:15px}
-.ge-ins-t span{font-size:13px;color:var(--muted)}
-.ge-ios .pf-btn{padding:9px 14px;font-size:15px;flex:none}
-.ge-ios .iconbtn{flex:none;width:34px;height:34px}
-.ge-guide{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-.ge-gcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;max-width:380px;width:100%}
-.ge-gcard h3{margin:0 0 8px;font-size:19px}
-.ge-gcard ol{margin:0 0 14px;padding-left:22px}
-.ge-gcard li{margin:6px 0}
-.ge-arrow{position:fixed;font-size:58px;line-height:1;color:var(--accent);text-shadow:0 2px 12px rgba(0,0,0,.6);animation:geBob 1s ease-in-out infinite}
-.ge-guide.bottom .ge-arrow{bottom:8px;left:50%;margin-left:-22px;transform:rotate(180deg)}
-.ge-guide.bottomright .ge-arrow{bottom:8px;right:18px;transform:rotate(180deg)}
-.ge-guide.top .ge-arrow{top:6px;right:14px}
-@keyframes geBob{50%{translate:0 10px}}
-.ge-guide.top .ge-arrow{animation-name:geBobUp}
-@keyframes geBobUp{50%{translate:0 -10px}}

@@ -11,11 +11,6 @@
   // ------------------------------------------------------------ texts
   const X = {
     lv: {
-      insH: 'Uzliec MYKARR uz sākuma ekrāna', insP: 'Atveras kā lietotne, bez pārlūka joslām.', install: 'Uzstādīt', later: 'Vēlāk', gotIt: 'Skaidrs',
-      g1_safari: 'Spied Kopīgot ⬆︎ ekrāna apakšā (bultiņa rāda, kur).', g1_chrome: 'Spied Kopīgot ⬆︎ adreses joslā augšā pa labi (vai apakšā, ja josla ir pārvietota).',
-      g1_firefox: 'Spied izvēlni ☰ apakšā pa labi, tad Kopīgot ⬆︎.', g1_edge: 'Spied izvēlni ⋯ apakšā, tad Kopīgot ⬆︎.', g1_other: 'Atver pārlūka Kopīgot ⬆︎ izvēlni.',
-      g2: 'Ritini sarakstu uz leju un izvēlies “Pievienot sākuma ekrānam”. Ja tā nav, saraksta pašā apakšā spied “Rediģēt darbības…” un pievieno to.', g3: 'Spied “Pievienot”. MYKARR ikona parādīsies sākuma ekrānā.',
-      gOther: 'Ja šīs izvēles nav, atver mykarr.app/garage Safari vai Chrome.',
       add: 'Pievienot', addCar: 'Pievienot auto', editCar: 'Labot auto', newCar: 'Jauns auto', addFuel: 'Uzpilde', addService: 'Serviss', addReminder: 'Atgādinājums',
       addTicket: 'Sods', addMileage: 'Nobraukums', addWhat: 'Ko pievienot?', beta: '🧪 Labošana vietnē ir testā: to redz tikai komanda un beta testētāji.',
       save: 'Saglabāt', cancel: 'Atcelt', del: 'Dzēst', edit: 'Labot', saving: 'Saglabā…', saved: 'Saglabāts ✓', deleted: 'Izdzēsts',
@@ -42,11 +37,6 @@
       syncNote: 'Viss, ko pievieno šeit, parādās arī MYKARR lietotnē tajā pašā kontā.',
     },
     en: {
-      insH: 'Put MYKARR on your Home Screen', insP: 'Opens like an app, without the browser bars.', install: 'Install', later: 'Later', gotIt: 'Got it',
-      g1_safari: 'Tap Share ⬆︎ at the bottom of the screen (the arrow shows where).', g1_chrome: 'Tap Share ⬆︎ in the address bar, top right (or at the bottom if you moved the bar).',
-      g1_firefox: 'Tap the menu ☰ at the bottom right, then Share ⬆︎.', g1_edge: 'Tap the menu ⋯ at the bottom, then Share ⬆︎.', g1_other: 'Open your browser\'s Share ⬆︎ menu.',
-      g2: 'Scroll the list down and pick “Add to Home Screen”. If it isn\'t there, tap “Edit Actions…” at the very bottom and add it.', g3: 'Tap “Add”. The MYKARR icon appears on your Home Screen.',
-      gOther: 'If that option isn\'t there, open mykarr.app/garage in Safari or Chrome.',
       add: 'Add', addCar: 'Add a car', editCar: 'Edit car', newCar: 'New car', addFuel: 'Fill-up', addService: 'Service', addReminder: 'Reminder',
       addTicket: 'Ticket', addMileage: 'Mileage', addWhat: 'What do you want to add?', beta: '🧪 Editing on the website is in testing: only the team and beta testers see it.',
       save: 'Save', cancel: 'Cancel', del: 'Delete', edit: 'Edit', saving: 'Saving…', saved: 'Saved ✓', deleted: 'Deleted',
@@ -73,11 +63,6 @@
       syncNote: 'Everything you add here also shows up in the MYKARR app on the same account.',
     },
     ru: {
-      insH: 'Добавь MYKARR на экран «Домой»', insP: 'Открывается как приложение, без панелей браузера.', install: 'Установить', later: 'Позже', gotIt: 'Понятно',
-      g1_safari: 'Нажми «Поделиться» ⬆︎ внизу экрана (стрелка показывает где).', g1_chrome: 'Нажми «Поделиться» ⬆︎ в адресной строке справа вверху (или внизу, если ты её перенёс).',
-      g1_firefox: 'Нажми меню ☰ внизу справа, затем «Поделиться» ⬆︎.', g1_edge: 'Нажми меню ⋯ внизу, затем «Поделиться» ⬆︎.', g1_other: 'Открой меню «Поделиться» ⬆︎ в браузере.',
-      g2: 'Прокрути список вниз и выбери «На экран „Домой“». Если его нет, в самом низу нажми «Редактировать действия…» и добавь его.', g3: 'Нажми «Добавить». Иконка MYKARR появится на экране «Домой».',
-      gOther: 'Если такого пункта нет, открой mykarr.app/garage в Safari или Chrome.',
       add: 'Добавить', addCar: 'Добавить авто', editCar: 'Изменить авто', newCar: 'Новое авто', addFuel: 'Заправка', addService: 'Сервис', addReminder: 'Напоминание',
       addTicket: 'Штраф', addMileage: 'Пробег', addWhat: 'Что добавить?', beta: '🧪 Изменения на сайте в тесте: их видят только команда и бета-тестеры.',
       save: 'Сохранить', cancel: 'Отмена', del: 'Удалить', edit: 'Изменить', saving: 'Сохраняю…', saved: 'Сохранено ✓', deleted: 'Удалено',
@@ -133,11 +118,11 @@
       try { const { data } = await sb.rpc('web_edit_status'); STATUS = data || STATUS; } catch (_) { STATUS = { allowed: false, open: false }; }
     },
     allowed: () => !!STATUS.allowed,
-    top: () => (!STATUS.allowed ? iosTip() : `<div class="ge-top">
+    top: () => (!STATUS.allowed ? '' : `<div class="ge-top">
         <button class="pf-btn" data-ge="add">＋ ${esc(x('add'))}</button>
         <button class="pf-btn2" data-ge="car">✎ ${esc(x('editCar'))}</button>
         <button class="pf-btn2" data-ge="newcar">🚗 ${esc(x('newCar'))}</button></div>
-        ${STATUS.open ? '' : `<div class="ge-beta">${esc(x('beta'))}</div>`}${iosTip()}`),
+        ${STATUS.open ? '' : `<div class="ge-beta">${esc(x('beta'))}</div>`}`),
     empty: () => (STATUS.allowed ? `<button class="pf-btn" data-ge="newcar">🚗 ${esc(x('addCar'))}</button>${STATUS.open ? '' : `<div class="ge-beta">${esc(x('beta'))}</div>`}` : ''),
     fab: () => (STATUS.allowed ? `<button class="ge-fab" data-ge="add" aria-label="${esc(x('add'))}">＋</button>` : ''),
     recordButtons(r) {
@@ -153,36 +138,6 @@
 
   // garage.js may have loaded the cars before this file arrived: ask now and draw again.
   sb.auth.getSession().then(({ data }) => { if (data && data.session) GR.edit.load().then(() => { if (STATUS.allowed) GR.render(); }); });
-
-  // ------------------------------------------------------------ install (Home Screen app)
-  // iPhone only (Android people get the real app from Google Play). No browser there lets a page install itself (Apple allows only the Share menu), so "Install" shows
-  // a big arrow at that browser's Share button and the 2 taps left. Every iPhone browser can do it since iOS 16.4.
-  const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = () => navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  const iosBrowser = () => { const ua = navigator.userAgent;
-    return /CriOS/.test(ua) ? 'chrome' : /FxiOS/.test(ua) ? 'firefox' : /EdgiOS/.test(ua) ? 'edge'
-      : /(OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram)/.test(ua) ? 'other' : 'safari'; };
-  function hideInstall(days) { try { localStorage.setItem('mk_install_hide', String(Date.now() + days * 864e5)); } catch (_) {} }
-  const installHidden = () => { try { return Number(localStorage.getItem('mk_install_hide') || 0) > Date.now(); } catch (_) { return false; } };
-  function iosTip() {
-    if (standalone() || installHidden()) return '';
-    if (!isIOS()) return '';
-    return `<div class="ge-ios"><div class="ge-ins-ic"><img src="img/icon-192.png" alt=""></div>
-      <div class="ge-ins-t"><b>${esc(x('insH'))}</b><span>${esc(x('insP'))}</span></div>
-      <button class="pf-btn" data-ge="install">${esc(x('install'))}</button><button class="iconbtn" data-ge="iosok" aria-label="${esc(x('later'))}" title="${esc(x('later'))}">✕</button></div>`;
-  }
-  async function install() {
-    const br = iosBrowser();
-    const where = { safari: 'bottom', chrome: 'top', firefox: 'bottomright', edge: 'bottomright', other: 'top' }[br];
-    const el = document.createElement('div');
-    el.className = 'ge-guide ' + where; el.id = 'geGuide';
-    el.innerHTML = `<div class="ge-arrow" aria-hidden="true">⬆︎</div>
-      <div class="ge-gcard"><h3>${esc(x('insH'))}</h3><ol>
-        <li>${esc(x('g1_' + br))}</li><li>${esc(x('g2'))}</li><li>${esc(x('g3'))}</li></ol>
-        ${br === 'other' ? `<p class="pf-muted pf-small">${esc(x('gOther'))}</p>` : ''}
-        <button class="pf-btn2 wide" data-ge="gclose">${esc(x('gotIt'))}</button></div>`;
-    document.body.appendChild(el);
-  }
 
   // ------------------------------------------------------------ saving
   const errText = (e) => {
@@ -622,9 +577,6 @@
     else if (a === 'close') GR.closeSheet();
     else if (a === 'fsave' && S.form) S.form.onSave();
     else if (a === 'fdel' && S.form && S.form.onDel) S.form.onDel();
-    else if (a === 'iosok') { hideInstall(14); b.closest('.ge-ios').remove(); }
-    else if (a === 'install') install();
-    else if (a === 'gclose') { const g = $('geGuide'); if (g) g.remove(); }
     else if (a === 'grade') { F.grade = F.grade === b.dataset.g ? '' : b.dataset.g; document.querySelectorAll('#fGrades button').forEach((y) => y.classList.toggle('on', y.dataset.g === F.grade)); }
     else if (a === 'near') {
       const list = $('fList'); if (list) list.innerHTML = `<div class="pf-muted pf-small">${esc(x('locating'))}</div>`;
