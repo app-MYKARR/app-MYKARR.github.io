@@ -13,7 +13,8 @@
     : /Android/i.test(navigator.userAgent) ? 'android' : 'web';
   const lang = () => (['lv', 'en', 'ru'].includes(MK.lang()) ? MK.lang() : 'lv');
   const W = {
-    lv: { addH: 'Ko pievienot?', addReminder: '🔔 Atgādinājums', addTicket: '🎫 Sods', addMileage: '📍 Nobraukums', addNewCar: '🚗 Jauns auto', spotPick: '📍 Izvēlēties ielu', spotH: 'Kur rādīt cenas?', spotP: 'Ieraksti ielu vai vietu, un parādīsim lētākās stacijas ap to.', spotPh: 'piem., Lielirbes iela, Rīga', spotGo: 'Meklēt', spotNone: 'Neko neatradām. Pamēģini pievienot pilsētu.', spotClear: 'Atpakaļ uz ierasto staciju', spotSearching: 'Meklē…', spotCredit: 'Meklēšana: © OpenStreetMap', nearSpot: 'Ap {p}, {km} km rādiusā', close: 'Aizvērt',
+    lv: { invJoinedOne: 'draugs pievienojies', invJoinedMany: 'draugi pievienojušies', invZero: 'Vēl neviens. Esi pirmais, kas atved draugu!', invNext: 'Vēl {n} līdz nozīmītei 📣 {b}, {l}. līmenis', invMax: 'Visi nozīmītes “{b}” līmeņi iegūti 🎉', invCover: '🎁 Balva: vāciņš “{c}”', invShare: '📤 Dalīties', invCode: 'Tavs kods', invWhy: 'Draugi dabū auto izsekošanu, cenu karti un atgādinājumus. Tu dabū nozīmītes un vāciņus.', shareText: 'Pievienojies MYKARR: auto izdevumi, atgādinājumi un lētākās degvielas karte. Mans kods: {c}',
+      addH: 'Ko pievienot?', addReminder: '🔔 Atgādinājums', addTicket: '🎫 Sods', addMileage: '📍 Nobraukums', addNewCar: '🚗 Jauns auto', spotPick: '📍 Izvēlēties ielu', spotH: 'Kur rādīt cenas?', spotP: 'Ieraksti ielu vai vietu, un parādīsim lētākās stacijas ap to.', spotPh: 'piem., Lielirbes iela, Rīga', spotGo: 'Meklēt', spotNone: 'Neko neatradām. Pamēģini pievienot pilsētu.', spotClear: 'Atpakaļ uz ierasto staciju', spotSearching: 'Meklē…', spotCredit: 'Meklēšana: © OpenStreetMap', nearSpot: 'Ap {p}, {km} km rādiusā', close: 'Aizvērt',
       hi: ['Labrīt', 'Labdien', 'Labvakar'], today: 'Šodien ir {d}.', car: 'Tavs auto', km: 'Nobraukums', month: 'Šis mēnesis', next: 'Nākamais', none: 'Nav atgādinājumu',
       garage: 'Atvērt garāžu', addFuel: '⛽ Uzpilde', addService: '🔧 Serviss', noCar: 'Garāžā vēl nav auto.', addCar: '🚗 Pievienot auto', noCarApp: 'Pievieno auto MYKARR lietotnē, un tas parādīsies šeit.',
       fuelH: 'Lētākā {g} tev tuvumā', fuelHAll: 'Lētākā {g} Latvijā', nearUsual: 'Ap tavu ierasto staciju, {km} km rādiusā', nearMe: 'Ap tevi, {km} km rādiusā', useLoc: '📍 Rādīt pie manis',
@@ -23,7 +24,8 @@
       newsH: 'Jaunumi', inviteH: 'Tevi aicina', inviteShare: '{n} aicina tevi kopā braukt ar “{c}”.', inviteTransfer: '{n} grib nodot tev auto “{c}”.', accept: 'Pieņemt', decline: 'Noraidīt',
       invH: 'Uzaicini draugus', invP: 'Tavs kods: {c}. Draugi, kas pievienojas ar to, tev dod nozīmīti.', copy: 'Kopēt saiti', copied: 'Nokopēts ✓', joined: 'Pievienojušies: {n}',
       about: 'Par MYKARR', load: 'Ielādē…', err: 'Neizdevās ielādēt. Pārbaudi internetu.', retry: 'Mēģināt vēlreiz', done: 'Gatavs ✓', weekdays: ['svētdiena', 'pirmdiena', 'otrdiena', 'trešdiena', 'ceturtdiena', 'piektdiena', 'sestdiena'] },
-    en: { addH: 'What to add?', addReminder: '🔔 Reminder', addTicket: '🎫 Ticket', addMileage: '📍 Mileage', addNewCar: '🚗 New car', spotPick: '📍 Pick a street', spotH: 'Where to show prices?', spotP: 'Type a street or place and we show the cheapest stations around it.', spotPh: 'e.g. Lielirbes iela, Rīga', spotGo: 'Search', spotNone: 'Nothing found. Try adding the town.', spotClear: 'Back to my usual station', spotSearching: 'Searching…', spotCredit: 'Search: © OpenStreetMap', nearSpot: 'Around {p}, within {km} km', close: 'Close',
+    en: { invJoinedOne: 'friend joined', invJoinedMany: 'friends joined', invZero: 'No one yet. Be the first to bring a friend!', invNext: '{n} more to 📣 {b} level {l}', invMax: 'Every “{b}” level earned 🎉', invCover: '🎁 Reward: the “{c}” cover', invShare: '📤 Share', invCode: 'Your code', invWhy: 'Friends get car tracking, the price map and reminders. You get badges and covers.', shareText: 'Join me on MYKARR: car costs, reminders and the cheapest fuel map. My code: {c}',
+      addH: 'What to add?', addReminder: '🔔 Reminder', addTicket: '🎫 Ticket', addMileage: '📍 Mileage', addNewCar: '🚗 New car', spotPick: '📍 Pick a street', spotH: 'Where to show prices?', spotP: 'Type a street or place and we show the cheapest stations around it.', spotPh: 'e.g. Lielirbes iela, Rīga', spotGo: 'Search', spotNone: 'Nothing found. Try adding the town.', spotClear: 'Back to my usual station', spotSearching: 'Searching…', spotCredit: 'Search: © OpenStreetMap', nearSpot: 'Around {p}, within {km} km', close: 'Close',
       hi: ['Good morning', 'Good afternoon', 'Good evening'], today: 'Today is {d}.', car: 'Your car', km: 'Mileage', month: 'This month', next: 'Next up', none: 'No reminders',
       garage: 'Open the garage', addFuel: '⛽ Fill-up', addService: '🔧 Service', noCar: 'No car in your garage yet.', addCar: '🚗 Add a car', noCarApp: 'Add a car in the MYKARR app and it shows up here.',
       fuelH: 'Cheapest {g} near you', fuelHAll: 'Cheapest {g} in Latvia', nearUsual: 'Around your usual station, within {km} km', nearMe: 'Around you, within {km} km', useLoc: '📍 Show near me',
@@ -33,7 +35,8 @@
       newsH: 'News', inviteH: 'You\'re invited', inviteShare: '{n} invites you to share “{c}”.', inviteTransfer: '{n} wants to hand “{c}” over to you.', accept: 'Accept', decline: 'Decline',
       invH: 'Invite friends', invP: 'Your code: {c}. Friends who join with it earn you a badge.', copy: 'Copy link', copied: 'Copied ✓', joined: 'Joined: {n}',
       about: 'About MYKARR', load: 'Loading…', err: 'Couldn\'t load. Check your internet.', retry: 'Try again', done: 'Done ✓', weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] },
-    ru: { addH: 'Что добавить?', addReminder: '🔔 Напоминание', addTicket: '🎫 Штраф', addMileage: '📍 Пробег', addNewCar: '🚗 Новое авто', spotPick: '📍 Выбрать улицу', spotH: 'Где показать цены?', spotP: 'Напиши улицу или место, и мы покажем самые дешёвые заправки вокруг.', spotPh: 'напр., Lielirbes iela, Rīga', spotGo: 'Искать', spotNone: 'Ничего не нашли. Попробуй добавить город.', spotClear: 'Назад к обычной заправке', spotSearching: 'Ищем…', spotCredit: 'Поиск: © OpenStreetMap', nearSpot: 'Вокруг {p}, до {km} км', close: 'Закрыть',
+    ru: { invJoinedOne: 'друг присоединился', invJoinedMany: 'друзей присоединились', invZero: 'Пока никого. Приведи первого друга!', invNext: 'Ещё {n} до значка 📣 «{b}», уровень {l}', invMax: 'Все уровни значка «{b}» получены 🎉', invCover: '🎁 Награда: обложка «{c}»', invShare: '📤 Поделиться', invCode: 'Твой код', invWhy: 'Друзья получают учёт авто, карту цен и напоминания. Ты получаешь значки и обложки.', shareText: 'Присоединяйся к MYKARR: расходы на авто, напоминания и карта самого дешёвого топлива. Мой код: {c}',
+      addH: 'Что добавить?', addReminder: '🔔 Напоминание', addTicket: '🎫 Штраф', addMileage: '📍 Пробег', addNewCar: '🚗 Новое авто', spotPick: '📍 Выбрать улицу', spotH: 'Где показать цены?', spotP: 'Напиши улицу или место, и мы покажем самые дешёвые заправки вокруг.', spotPh: 'напр., Lielirbes iela, Rīga', spotGo: 'Искать', spotNone: 'Ничего не нашли. Попробуй добавить город.', spotClear: 'Назад к обычной заправке', spotSearching: 'Ищем…', spotCredit: 'Поиск: © OpenStreetMap', nearSpot: 'Вокруг {p}, до {km} км', close: 'Закрыть',
       hi: ['Доброе утро', 'Добрый день', 'Добрый вечер'], today: 'Сегодня {d}.', car: 'Твоё авто', km: 'Пробег', month: 'Этот месяц', next: 'Следующее', none: 'Нет напоминаний',
       garage: 'Открыть гараж', addFuel: '⛽ Заправка', addService: '🔧 Сервис', noCar: 'В гараже пока нет авто.', addCar: '🚗 Добавить авто', noCarApp: 'Добавь авто в приложении MYKARR, и оно появится здесь.',
       fuelH: 'Самый дешёвый {g} рядом', fuelHAll: 'Самый дешёвый {g} в Латвии', nearUsual: 'Вокруг твоей обычной заправки, до {km} км', nearMe: 'Вокруг тебя, до {km} км', useLoc: '📍 Показать рядом со мной',
@@ -100,11 +103,11 @@
     user = data.session.user;
     const uid = user.id;
     const one = (p) => p.then((r) => (r && r.error ? null : r ? r.data : null)).catch(() => null);
-    const [prof, carRows, invites, news, pts, events, ref, edit, fuel] = await Promise.all([
+    const [prof, carRows, invites, news, pts, events, ref, edit, people, fuel] = await Promise.all([
       one(sb.from('profiles').select('nickname').eq('id', uid).maybeSingle()),
       one(sb.from('cars').select('id,owner_id,position,data')),
       one(sb.rpc('my_car_invites')), one(sb.rpc('active_announcements_for', { p_platform: DEVICE }).then((r) => (r && r.error ? sb.rpc('active_announcements') : r))), one(sb.rpc('my_scout_points')),
-      one(sb.rpc('active_game_events')), one(sb.rpc('my_referral')), one(sb.rpc('web_edit_status')),
+      one(sb.rpc('active_game_events')), one(sb.rpc('my_referral')), one(sb.rpc('web_edit_status')), one(sb.rpc('my_people_stats')),
       MK.loadFuel().catch(() => null),
     ]);
     const cars = (carRows || []).map((r) => { const d = parse(r.data) || {}; return { ...d, id: String(r.id), dataId: d.id ? String(d.id) : null, position: r.position ?? 0, shared: !!(r.owner_id && r.owner_id !== uid) }; })
@@ -120,7 +123,7 @@
     let items = [];
     if (car) items = (await one(sb.from('car_items').select('kind,data').in('car_id', [car.id, car.dataId].filter(Boolean)))) || [];
     return { uid, nick: prof && prof.nickname, cars, car, items: items.map((i) => ({ kind: i.kind, ...(parse(i.data) || {}) })),
-      invites: invites || [], news: news || [], pts, events: events || [], ref: Array.isArray(ref) ? ref[0] : ref, edit: edit || {}, fuel, me: savedSpot() };
+      invites: invites || [], news: news || [], pts, events: events || [], ref: Array.isArray(ref) ? ref[0] : ref, edit: edit || {}, people: Array.isArray(people) ? people[0] : people, fuel, me: savedSpot() };
   }
 
   function carSummary() {
@@ -183,11 +186,7 @@
     parts.push(fuelCard(C));
     // right column: scout points + next badge, then the invite code
     const side = [pointsCard()];
-    if (S.ref && S.ref.code) {
-      const link = 'https://mykarr.app/invite?c=' + encodeURIComponent(S.ref.code) + '&ref=home';
-      side.push(card('me-invite', `<h2 class="pf-h">🎟 ${esc(w('invH'))}</h2><p class="pf-muted">${esc(w('invP', { c: S.ref.code }))}${S.ref.joined ? ' · ' + esc(w('joined', { n: S.ref.joined })) : ''}</p>
-        <div class="me-acts"><button class="pf-btn2" data-copy="${esc(link)}">🔗 ${esc(w('copy'))}</button></div>`));
-    }
+    if (S.ref && S.ref.code) side.push(inviteCard());
     parts.push(`<div class="me-col">${side.join('')}</div>`);
     parts.push(`<p class="me-about"><a href="/?about=1">${esc(w('about'))}</a></p>`);
     root.innerHTML = `<div class="me-grid">${parts.join('')}</div>${S.edit.allowed ? `<button class="ge-fab me-fab" data-me="add" aria-label="+">＋</button>` : ''}`;
@@ -213,6 +212,26 @@
         <b>${x.p.toFixed(3)}</b><span><strong>${esc(x.s.brand || x.s.name || '')}</strong> ${esc(x.s.address || '')}</span>${x.d != null ? `<em>${x.d.toFixed(1)} km</em>` : ''}</a>`).join('')}</div>`
         : `<p class="pf-muted">${esc(w('noPrices'))}</p>`}
       <a class="me-more" href="map">${esc(w('map'))}</a>`);
+  }
+
+  // invite card: how many friends came, the next Ambassador level (1 / 3 / 10 like achievements.dart) and its cover
+  function inviteCard() {
+    const code = S.ref.code, link = 'https://mykarr.app/invite?c=' + encodeURIComponent(code) + '&ref=home';
+    const pe = S.people || {}, n = Math.max(Number(pe.invited_joined) || 0, Number(S.ref.joined) || 0);
+    const steps = [1, 3, 10], lvl = steps.filter((x) => n >= x).length, next = steps[lvl];
+    const badge = T('bAmbassador'), coverName = (k) => T(k === 1 ? 'coverOnAir' : 'coverConvoy');
+    const prevStep = lvl ? steps[lvl - 1] : 0, frac = next ? (n - prevStep) / (next - prevStep) : 1;
+    const dots = steps.map((x, i) => `<i class="${n >= x ? 'on' : ''}" title="${x}">${i + 1}</i>`).join('');
+    return card('me-invite', `<h2 class="pf-h">🎟 ${esc(w('invH'))}</h2>
+      <div class="me-invtop"><div class="me-invn"><b>${num(n)}</b><span>${esc(w(new Intl.PluralRules(loc()).select(n) === 'one' ? 'invJoinedOne' : 'invJoinedMany'))}</span></div>
+        <div class="me-invlv">${dots}</div></div>
+      ${n ? '' : `<p class="pf-muted pf-small">${esc(w('invZero'))}</p>`}
+      <div class="me-invprog"><div class="pf-bar"><i style="width:${Math.round(Math.max(0.04, frac) * 100)}%"></i></div>
+        <div class="pf-small">${esc(next ? w('invNext', { n: next - n, l: lvl + 1, b: badge }) : w('invMax', { b: badge }))}</div>
+        ${next && (lvl === 0 || lvl === 2) ? `<div class="pf-muted pf-small">${esc(w('invCover', { c: coverName(lvl === 0 ? 1 : 3) }))}</div>` : ''}</div>
+      <div class="me-invcode"><span class="pf-muted pf-small">${esc(w('invCode'))}</span><b>${esc(code)}</b></div>
+      <p class="pf-muted pf-small">${esc(w('invWhy'))}</p>
+      <div class="me-acts">${navigator.share ? `<button class="pf-btn" data-share="${esc(link)}" data-code="${esc(code)}">${esc(w('invShare'))}</button>` : ''}<button class="${navigator.share ? 'pf-btn2' : 'pf-btn'}" data-copy="${esc(link)}">🔗 ${esc(w('copy'))}</button></div>`);
   }
 
   function pointsCard() {
@@ -247,6 +266,8 @@
     if (cl) { const ids = closedNews(); ids.push(Number(cl.dataset.close)); try { localStorage.setItem('mk_news_closed', JSON.stringify(ids.slice(-50))); } catch (_) {} render(); return; }
     const sw = e.target.closest('[data-car]');
     if (sw) { try { localStorage.setItem('mk_home_car', sw.dataset.car); } catch (_) {} S = await load(); render(); return; }
+    const sh = e.target.closest('[data-share]');
+    if (sh) { try { await navigator.share({ title: 'MYKARR', text: w('shareText', { c: sh.dataset.code }), url: sh.dataset.share }); } catch (_) {} return; }
     const cp = e.target.closest('[data-copy]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = w('copied'); } catch (_) { prompt('', cp.dataset.copy); } return; }
     if (e.target.closest('[data-retry]')) start();
