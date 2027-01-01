@@ -1406,7 +1406,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       <label>What is it</label><div class="seg" id="mMode" style="display:inline-flex"><button data-m="banner">📰 Home banner</button><button data-m="push">📲 Push</button><button data-m="both">📰 + 📲 Both</button></div>
       <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', ANN_KINDS.map(([k, i, n]) => [k, i + ' ' + n]), 'k')}</div>
       <label>Which phones</label>${chips('mDevice', AUD_DEVICE, 'v')}
-      <div class="muted" style="font-size:12px" id="mDevHint">For the banner: the app and the website on that kind of phone (a computer shows every banner). A banner linking to Google Play is Android only by itself.</div>
+      <div class="muted" style="font-size:12px" id="mDevHint">For the banner: the app and the website on that kind of phone. A computer shows only banners for all phones. A banner linking to Google Play is Android only by itself.</div>
       <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
       <label for="anTitle">Title</label><input type="text" id="anTitle" maxlength="80">
       <label for="anBody">Text</label><textarea id="anBody" maxlength="500"></textarea>

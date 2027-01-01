@@ -1641,6 +1641,6 @@ window.ADM_LV = {"MYKARR admin":"MYKARR admins",
 "🤖 Android only":"🤖 Tikai Android",
 "🍎 iPhone only":"🍎 Tikai iPhone",
 "Which phones":"Kuriem telefoniem",
-"For the banner: the app and the website on that kind of phone (a computer shows every banner). A banner linking to Google Play is Android only by itself.":"Banerim: lietotne un vietne šāda veida telefonā (datorā redz visus banerus). Baneris ar saiti uz Google Play pats par sevi ir tikai Android.",
+"For the banner: the app and the website on that kind of phone. A computer shows only banners for all phones. A banner linking to Google Play is Android only by itself.":"Banerim: lietotne un vietne šāda veida telefonā. Datorā redz tikai banerus visiem telefoniem. Baneris ar saiti uz Google Play pats par sevi ir tikai Android.",
 "🍎 iPhone":"🍎 iPhone",
 "🤖 Android":"🤖 Android"};
