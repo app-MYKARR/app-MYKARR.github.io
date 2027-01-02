@@ -227,3 +227,35 @@ i.c1{background:var(--c1)}i.c2{background:var(--c2)}i.c3{background:var(--c3)}
 .gr-fold .gr-foldb{display:none}
 .gr-remdone{margin-top:10px;font-size:14px;padding:8px 14px}
 @media (max-width:640px){.gr-rem{padding:10px 12px}.gr-rem-h{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.gr-rem-h .gr-pill{font-size:13px}}
+
+/* ---- add a car, step by step (carWizard in assets/garage-edit.js) */
+.aw-bar{height:4px;border-radius:4px;background:var(--line);margin:8px 0 14px;overflow:hidden}
+.aw-bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.aw-card{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);background:var(--card2,var(--card));border-radius:16px;padding:12px}
+.aw-pic{width:64px;height:64px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--accent) 14%,var(--bg));display:grid;place-items:center;font-size:32px;overflow:hidden}
+.aw-pic img{width:100%;height:100%;object-fit:cover}
+.aw-t{font-weight:800;font-size:17px}
+.aw-dim{color:var(--muted)}
+.aw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.aw-chips span{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.aw-chips:empty{display:none}
+.aw-step{margin-top:16px}
+.aw-q{margin:2px 0 12px!important;font-size:22px}
+.aw-lab{margin:14px 0 6px}
+.aw .ge-stlist.aw-hits{margin-top:10px}
+.aw .aw-hits b{font-size:15px}
+.aw-chosen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:6px}
+.aw-years{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.aw-years button,.aw .ge-chips button{flex:none}
+.aw-years button{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px;cursor:pointer}
+.aw-years button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+.aw-vers{display:flex;flex-direction:column;gap:8px}
+.aw-vers button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid transparent;background:color-mix(in srgb,var(--fg) 6%,var(--bg));color:var(--fg);font:inherit;padding:11px 14px;border-radius:14px;cursor:pointer}
+.aw-vers button b{font-size:16px}
+.aw-vers button span{font-size:13px;color:var(--muted)}
+.aw-vers button:hover{border-color:var(--line)}
+.aw-vers button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.aw-ideas{align-items:center;margin-top:8px}
+.aw-photo{aspect-ratio:16/10;border-radius:16px;background:color-mix(in srgb,var(--accent) 10%,var(--bg));display:grid;place-items:center;font-size:56px;overflow:hidden;margin:6px 0 12px}
+.aw-photo img{width:100%;height:100%;object-fit:cover}
+.aw-done{margin:18px 0 6px!important;font-size:22px}

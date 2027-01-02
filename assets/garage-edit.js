@@ -254,6 +254,7 @@
 
   // ------------------------------------------------------------ car
   function carForm(car) {
+    if (!car) { carWizard(); return; } // a new car: the step-by-step flow below
     const isNew = !car; const d = isNew ? {} : (GR.G().cars.find((c) => c.id === car.id) || car);
     const photoName = isNew ? null : d.photoFile;
     let newPhoto = null, dropPhoto = false;
@@ -304,6 +305,354 @@
       return x('deleted');
     });
   }
+
+
+  // ------------------------------------------------------------ add a car, step by step
+  // Same idea as the app's AddCarScreen (owner 2027-01-02): 1 which car (one search over every
+  // version: "330i", "golf gti 2015"), 2 year + version cards, 3 details, 4 photo, with a car card
+  // on top that fills in as you go. A picked version is also saved as the car's technical details
+  // (kind 'specs', like CarSpecs.fromVersion).
+  const AWX = {
+    lv: { which: 'Ar kādu auto tu brauc?', hint: 'Piemēram “330i”, “Golf GTI 2015” vai “Octavia RS”', popular: 'Populārākās markas',
+      manual: 'Nav sarakstā? Ieraksti pats', none: 'Nekas netika atrasts. Pārbaudi rakstību vai ieraksti pats.', pickNext: 'Tālāk izvēlēsies gadu un versiju',
+      change: 'Mainīt', yearQ: 'Kura gada tas ir?', versionQ: 'Kura versija?', versionHint: 'Izvēloties versiju, dzinējs, jauda un degviela ierakstīsies paši.',
+      genQ: 'Kura paaudze?', notSure: 'Nezinu / nav sarakstā', noVersions: 'Šim gadam versiju vēl nav. Datus vari pievienot vēlāk.',
+      details: 'Par tavu auto', ideas: 'Idejas:', fuelFrom: 'Degviela: {f} (no versijas)', more: 'Vairāk', photoQ: 'Pievieno foto',
+      photoHint: 'Ar foto tava garāža izskatās daudz labāk. To vari pievienot arī vēlāk.', pickPhoto: '📷 Izvēlēties foto', next: 'Tālāk →', back: '← Atpakaļ',
+      step: '{n}. solis no {t}', yourCar: 'Tavs auto', pickFirst: 'Vispirms izvēlies auto', addedT: '{n} ir tavā garāžā! 🎉',
+      addedB: 'Kas tālāk? Pievieno pirmo uzpildi, un MYKARR sāks skaitīt izmaksas un patēriņu.', addFill: '⛽ Pievienot pirmo uzpildi', done: 'Gatavs',
+      hp: '{n} ZS', km: 'Nobraukums (km, nav obligāti)', kmHint: 'Servisi un jauni rādījumi to atjauninās', saveCar: '✓ Saglabāt auto',
+      gear: { m: 'Manuālā', a: 'Automāts', dsg: 'DSG', dct: 'Divsajūgu', cvt: 'Variators' } },
+    en: { which: 'Which car do you drive?', hint: 'Try “330i”, “Golf GTI 2015” or “Octavia RS”', popular: 'Popular makes',
+      manual: 'Not in the list? Type it yourself', none: 'Nothing found. Check the spelling or type it yourself.', pickNext: 'Pick the year and version next',
+      change: 'Change', yearQ: 'Which year is it?', versionQ: 'Which version?', versionHint: 'Picking one fills in the engine, power and fuel type for you.',
+      genQ: 'Which generation?', notSure: 'Not sure / not in the list', noVersions: 'We don\'t have versions for this year yet. You can add the details later.',
+      details: 'About your car', ideas: 'Ideas:', fuelFrom: 'Fuel: {f} (from the version)', more: 'More details', photoQ: 'Add a photo',
+      photoHint: 'A photo makes your garage look great. You can also add one later.', pickPhoto: '📷 Choose a photo', next: 'Next →', back: '← Back',
+      step: 'Step {n} of {t}', yourCar: 'Your car', pickFirst: 'Pick your car first', addedT: '{n} is in your garage! 🎉',
+      addedB: 'What\'s next? Log the first fill-up and MYKARR starts counting your costs and consumption.', addFill: '⛽ Add the first fill-up', done: 'Done',
+      hp: '{n} hp', km: 'Mileage (km, optional)', kmHint: 'Your services and new readings keep it up to date', saveCar: '✓ Save car',
+      gear: { m: 'Manual', a: 'Automatic', dsg: 'DSG', dct: 'Dual-clutch', cvt: 'CVT' } },
+    ru: { which: 'На какой машине ты ездишь?', hint: 'Например «330i», «Golf GTI 2015» или «Octavia RS»', popular: 'Популярные марки',
+      manual: 'Нет в списке? Впиши сам', none: 'Ничего не найдено. Проверь написание или впиши сам.', pickNext: 'Дальше выберешь год и версию',
+      change: 'Изменить', yearQ: 'Какого она года?', versionQ: 'Какая версия?', versionHint: 'Выбери версию, и двигатель, мощность и топливо заполнятся сами.',
+      genQ: 'Какое поколение?', notSure: 'Не знаю / нет в списке', noVersions: 'Для этого года версий пока нет. Данные можно добавить позже.',
+      details: 'О твоей машине', ideas: 'Идеи:', fuelFrom: 'Топливо: {f} (по версии)', more: 'Подробнее', photoQ: 'Добавь фото',
+      photoHint: 'С фото твой гараж выглядит намного лучше. Его можно добавить и позже.', pickPhoto: '📷 Выбрать фото', next: 'Далее →', back: '← Назад',
+      step: 'Шаг {n} из {t}', yourCar: 'Твоя машина', pickFirst: 'Сначала выбери машину', addedT: '{n} теперь в твоём гараже! 🎉',
+      addedB: 'Что дальше? Добавь первую заправку, и MYKARR начнёт считать расходы и потребление.', addFill: '⛽ Добавить первую заправку', done: 'Готово',
+      hp: '{n} л.с.', km: 'Пробег (км, необязательно)', kmHint: 'Сервисы и новые показания обновляют его', saveCar: '✓ Сохранить авто',
+      gear: { m: 'Механика', a: 'Автомат', dsg: 'DSG', dct: 'Робот (2 сцепления)', cvt: 'Вариатор' } },
+  };
+  const ax = (k, p) => { const t = (AWX[GR.lang()] || AWX.en)[k] ?? AWX.en[k] ?? k; return typeof t === 'string' ? t.replace(/\{(\w+)\}/g, (m, q) => (p && p[q] != null ? p[q] : m)) : t; };
+  const POPULAR = ['Volkswagen', 'BMW', 'Audi', 'Mercedes-Benz', 'Škoda', 'Toyota', 'Volvo', 'Opel', 'Ford', 'Honda'];
+  const ALIAS = { Volkswagen: 'vw volks', 'Mercedes-Benz': 'merc mercedes benz mb', BMW: 'bemmi', 'Škoda': 'skoda' };
+  const afold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const awords = (t) => String(t || '').split(/[\s/()·,+\-]+/).map(afold).filter(Boolean);
+  const vYears = (v, g) => (v.y ? [v.y[0], v.y[1] == null ? null : v.y[1]] : [g.y[0], g.y[1]]);
+  const fits = (v, g, y) => { const [a, b] = vYears(v, g); return y >= a - 1 && y <= (b == null ? 9999 : b) + 1; };
+  const covers = (g, y) => y >= g.y[0] && y <= (g.y[1] == null ? 9999 : g.y[1]);
+  const gYears = (g) => `${g.y[0]}–${g.y[1] == null ? '' : g.y[1]}`;
+  const FUEL_OF = { p: 'petrol', d: 'diesel', h: 'hybrid', ph: 'hybrid', e: 'electric', l: 'lpg' };
+  let CAT = null;
+  async function carCatalog() {
+    if (CAT) return CAT;
+    try {
+      const [makes, detail] = await Promise.all([fetch('data/car_makes.json').then((r) => r.json()), fetch('data/car_catalog_detail.json').then((r) => r.json())]);
+      const idx = [];
+      const E = (make, model, g, v, base, vn, eng) => {
+        const bw = awords(base), vw = awords(vn);
+        return { make, model, g, v, bw, vw, vc: afold(vn), mw: awords(`${make} ${ALIAS[make] || ''} ${model}`), all: [...bw, ...vw, ...awords(eng)] };
+      };
+      for (const [make, models] of Object.entries(makes)) {
+        const al = ALIAS[make] || '';
+        for (const model of models) {
+          idx.push(E(make, model, null, null, `${make} ${al} ${model}`, '', ''));
+          for (const g of ((detail[make] || {})[model] || [])) {
+            idx.push(E(make, model, g, null, `${make} ${al} ${model} ${g.g} ${g.c}`, '', ''));
+            for (const v of g.v) idx.push(E(make, model, g, v, `${make} ${al} ${model} ${g.g} ${g.c}`, v.n, v.e));
+          }
+        }
+      }
+      CAT = { makes, detail, idx };
+    } catch (_) { CAT = { makes: {}, detail: {}, idx: [] }; }
+    return CAT;
+  }
+  const canonMake = (c, t) => Object.keys(c.makes).find((m) => afold(m) === afold(t)) || null;
+  const canonModel = (c, make, t) => ((make && c.makes[make]) || []).find((m) => afold(m) === afold(t)) || null;
+  const gensOf = (c, make, model) => ((c.detail[make] || {})[model] || []);
+  // a word starts with the token, or two neighbouring words together do ("c220" = "C 220 d")
+  const inWords = (w, t) => { for (let i = 0; i < w.length; i++) { if (w[i].startsWith(t)) return true; if (i + 1 < w.length && t.length > w[i].length && (w[i] + w[i + 1]).startsWith(t)) return true; } return false; };
+  function carSearch(c, q) {
+    const raw = awords(q); if (!raw.length) return [];
+    let year = null; const toks = []; const now = new Date().getFullYear();
+    for (const t of raw) { const n = +t; if (t.length === 4 && n >= 1950 && n <= now + 1) year = n; else toks.push(t); }
+    if (!toks.length) return [];
+    const out = [];
+    for (const e of c.idx) {
+      if (!toks.every((t) => inWords(e.all, t))) continue;
+      if (!e.v && !e.g) { out.push([1000, e]); continue; }
+      if (!e.v) { if (!toks.some((t) => !inWords(e.mw, t))) continue; if (year && !covers(e.g, year)) continue; out.push([500, e]); continue; }
+      if (year && !fits(e.v, e.g, year)) continue;
+      const inName = toks.filter((t) => !inWords(e.bw, t) && (inWords(e.vw, t) || e.vc.startsWith(t))).length;
+      out.push([100 * inName + Math.floor((vYears(e.v, e.g)[0] - 1950) / 5), e]);
+    }
+    out.sort((a, b) => b[0] - a[0]);
+    return out.slice(0, 25).map(([, e]) => ({ ...e, year }));
+  }
+  function nickIdeas(make, model) {
+    const m = model.toLowerCase(), lang = GR.lang(), out = [];
+    if (lang === 'lv') {
+      const byModel = { golf: 'Golfiņš', passat: 'Pasatiņš', polo: 'Polītis', octavia: 'Oktāvija', fabia: 'Fabija', superb: 'Superbiņš', corolla: 'Korolliņa',
+        yaris: 'Jarisiņš', astra: 'Astrīte', corsa: 'Korsiņa', focus: 'Fokusiņš', fiesta: 'Fiestiņa', mondeo: 'Mondeiņš', civic: 'Civiciņš', rav4: 'Ravčiks',
+        a4: 'Ačetri', a6: 'Asešī', tiguan: 'Tiguāniņš', kodiaq: 'Lācis', 'land cruiser': 'Krūzaks' };
+      const byMake = { BMW: ['Bembis', 'Bēmis'], 'Mercedes-Benz': ['Mersis', 'Mersiks'], Volkswagen: ['Folcis'], Audi: ['Audiņš'], Volvo: ['Volvīts'],
+        Opel: ['Opelītis'], Ford: ['Fordiņš'], Toyota: ['Tojiņa'], 'Škoda': ['Šķodiņa'], Honda: ['Hondiņa'] };
+      for (const [k, v] of Object.entries(byModel)) if (m.startsWith(k)) out.push(v);
+      out.push(...(byMake[make] || []), 'Zvēriņš', 'Mazulis', 'Ikdienas bruņurupucis');
+    } else if (lang === 'ru') {
+      const byMake = { BMW: ['Бэха'], 'Mercedes-Benz': ['Мерс'], Volkswagen: ['Фольц'], Audi: ['Аудюха'], Toyota: ['Тойотка'], 'Škoda': ['Шкодик'] };
+      out.push(...(byMake[make] || []), 'Ласточка', 'Зверь', 'Малыш');
+    } else {
+      const byMake = { BMW: ['The Beemer'], 'Mercedes-Benz': ['The Merc'], Volkswagen: ['The Dub'], Toyota: ['Old Reliable'], Volvo: ['The Tank'] };
+      out.push(...(byMake[make] || []), 'Daily', 'The Beast', 'Project car');
+    }
+    return out.slice(0, 4);
+  }
+  // Latvian plates as you type: capitals, and AB1234 → AB-1234 (only while typing, only letters then digits)
+  function plateFmt(el, longer) {
+    let t = el.value.toUpperCase();
+    if (longer) { const m = /^([A-Z]{1,2})(\d{1,4})$/.exec(t); if (m) t = m[1] + '-' + m[2]; }
+    if (t !== el.value) el.value = t;
+    return t;
+  }
+
+  const W = {};
+  async function carWizard() {
+    Object.assign(W, { step: 0, q: '', hits: [], manual: false, make: '', model: '', chosen: false, gens: [], g: null, v: null, notSure: false,
+      year: '', km: '', plate: '', nick: '', fuel: 'petrol', fuelOpen: false, since: dayVal(new Date()), more: false, photo: null, url: null, busy: false, done: null });
+    GR.sheet.className = 'pf-sheet';
+    GR.modal.classList.add('on');
+    S.form = { onSave: awEnter, busy: false };
+    awDraw();
+    W.cat = await carCatalog();
+  }
+  const awYear = () => { const y = +String(W.year).trim(); return y >= 1900 && y <= new Date().getFullYear() + 1 ? y : null; };
+  const gensForYear = () => { const y = awYear(); return y ? W.gens.filter((g) => covers(g, y)) : []; };
+  const curGen = () => { const c = gensForYear(); return W.g || (c.length === 1 ? c[0] : null); };
+  const hpT = (n) => ax('hp', { n });
+
+  function awCard() {
+    const nick = W.nick.trim(), has = W.chosen && W.make;
+    const title = nick || (has ? `${W.make} ${W.model}` : ax('yourCar'));
+    const y = awYear(), g = curGen();
+    const chips = [nick && has ? `${W.make} ${W.model}` : '', y || '', g ? (g.c || g.g) : '', W.v ? W.v.n : '', W.v && W.v.hp ? hpT(W.v.hp) : '',
+      W.v || W.step >= 2 ? GR.fuelTypeLabel(W.fuel) : '', W.plate.trim()].filter(Boolean);
+    return `<div class="aw-card"><div class="aw-pic">${W.url ? `<img src="${esc(W.url)}" alt="">` : '🚗'}</div>
+      <div><div class="aw-t${has || nick ? '' : ' aw-dim'}">${esc(title)}</div>
+      <div class="aw-chips">${chips.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div></div>`;
+  }
+  const awRefreshCard = () => { const el = $('awCard'); if (el) el.innerHTML = awCard(); };
+
+  function awDraw() {
+    const titles = [ax('which'), ax('versionQ'), ax('details'), ax('photoQ')];
+    let body = '';
+    if (W.done) {
+      GR.sheet.innerHTML = `<div class="ge-form pf-f aw"><div class="gr-det-h"><h2>${esc(x('addCar'))}</h2><button class="iconbtn" data-ge="close" aria-label="✕">✕</button></div>
+        <div id="awCard">${awCard()}</div>
+        <h2 class="aw-done">${esc(ax('addedT', { n: W.done.name }))}</h2><p>${esc(ax('addedB'))}</p>
+        <div class="ge-foot"><span></span><div><button class="pf-btn2" data-ge="close">${esc(ax('done'))}</button> <button class="pf-btn" data-aw="fill">${esc(ax('addFill'))}</button></div></div></div>`;
+      return;
+    }
+    if (W.step === 0) body = awStep0();
+    else if (W.step === 1) body = awStep1();
+    else if (W.step === 2) body = awStep2();
+    else body = awStep3();
+    GR.sheet.innerHTML = `<div class="ge-form pf-f aw"><div class="gr-det-h"><h2>${esc(x('addCar'))}</h2><button class="iconbtn" data-ge="close" aria-label="✕">✕</button></div>
+      <div class="aw-bar"><i style="width:${(W.step + 1) * 25}%"></i></div>
+      <div id="awCard">${awCard()}</div>
+      <div class="pf-muted pf-small aw-step">${esc(ax('step', { n: W.step + 1, t: 4 }))}</div>
+      <h2 class="aw-q">${esc(titles[W.step])}</h2>
+      ${body}
+      <div class="ge-msg" id="geMsg" role="status"></div>
+      <div class="ge-foot">${W.step > 0 ? `<button class="pf-btn2" data-aw="back">${esc(ax('back'))}</button>` : '<span></span>'}
+        <button class="pf-btn" data-aw="next" id="geSave">${esc(W.step === 3 ? ax('saveCar') : ax('next'))}</button></div>
+      <p class="pf-muted pf-small">${esc(x('syncNote'))}</p></div>`;
+    GR.sheet.scrollTop = 0;
+    const f = W.step === 0 && !W.chosen ? $('awQ') : null; if (f && matchMedia('(pointer:fine)').matches) f.focus();
+  }
+
+  function awStep0() {
+    if (W.chosen) return `<div class="aw-chosen">✅ <b>${esc(W.make)} ${esc(W.model)}</b> <button class="linkbtn" data-aw="change">${esc(ax('change'))}</button></div>`;
+    return `<input id="awQ" value="${esc(W.q)}" placeholder="${esc(ax('hint'))}" autocomplete="off" enterkeyhint="search">
+      <div id="awHits">${awHits()}</div>
+      ${W.manual ? `${two(inp('awMake', x('make'), W.make, 'autocomplete="off" maxlength="40" list="awMakes"'), inp('awModel', x('model'), W.model, 'autocomplete="off" maxlength="40" list="awModels"'))}
+        <datalist id="awMakes">${Object.keys((W.cat || {}).makes || {}).map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
+        <datalist id="awModels">${awModelOptions()}</datalist>`
+        : `<button class="linkbtn" data-aw="manual">✎ ${esc(ax('manual'))}</button>`}`;
+  }
+  function awModelOptions() { const c = W.cat; if (!c) return ''; const mk = canonMake(c, W.make); return ((mk && c.makes[mk]) || []).map((m) => `<option value="${esc(m)}">`).join(''); }
+  function awHits() {
+    if (!W.q.trim()) return `<div class="pf-muted pf-small aw-lab">${esc(ax('popular'))}</div><div class="ge-chips">${POPULAR.map((m) => `<button data-aw="make" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
+    if (!W.cat) return `<div class="pf-muted pf-small">…</div>`;
+    if (!W.hits.length) return `<div class="pf-muted pf-small aw-lab">${esc(ax('none'))}</div>`;
+    return `<div class="ge-stlist aw-hits">${W.hits.map((h, i) => {
+      let t, s;
+      if (h.v) { const [a, b] = vYears(h.v, h.g); t = `${h.make} ${h.model} · ${h.v.n}`; s = [h.g.g, `${a}–${b == null ? '' : b}`, h.v.hp ? hpT(h.v.hp) : '', GR.fuelTypeLabel(FUEL_OF[h.v.f] || 'petrol')].filter(Boolean).join(' · '); }
+      else if (h.g) { t = `${h.make} ${h.g.g}`; s = `${gYears(h.g)} · ${ax('pickNext')}`; }
+      else { t = `${h.make} ${h.model}`; s = ax('pickNext'); }
+      return `<button data-aw="hit" data-i="${i}"><b>${h.v ? '⚡ ' : '🚗 '}${esc(t)}</b><span>${esc(s)}</span></button>`; }).join('')}</div>`;
+  }
+
+  function yearChoices() {
+    const now = new Date().getFullYear(); let a, b;
+    if (W.v) [a, b] = vYears(W.v, W.g); else if (W.g) [a, b] = W.g.y; else if (W.gens.length) { a = Math.min(...W.gens.map((g) => g.y[0])); b = Math.max(...W.gens.map((g) => g.y[1] == null ? now : g.y[1])); } else { a = now - 30; b = now; }
+    if (b == null || b > now + 1) b = Math.min(b == null ? now : b, now + 1); if (a < 1950) a = 1950;
+    const out = []; for (let y = b; y >= a; y--) out.push(y); return out;
+  }
+  function awStep1() {
+    const y = awYear(), cov = gensForYear(), g = curGen();
+    const vers = g && y ? g.v.filter((v) => fits(v, g, y)) : [];
+    let h = `<div class="pf-muted pf-small aw-lab">${esc(ax('yearQ'))}</div>
+      <div class="aw-years">${yearChoices().map((n) => `<button class="${y === n ? 'on' : ''}" data-aw="year" data-y="${n}">${n}</button>`).join('')}</div>
+      ${inp('awYear', x('year'), W.year, 'inputmode="numeric" maxlength="4" autocomplete="off"')}`;
+    if (y && W.gens.length) {
+      if (cov.length > 1) h += `<div class="pf-muted pf-small aw-lab">${esc(ax('genQ'))}</div><div class="ge-chips">${cov.map((c) => `<button class="${g && g.g === c.g ? 'on' : ''}" data-aw="gen" data-g="${esc(c.g)}">${esc(c.g)} · ${gYears(c)}</button>`).join('')}</div>`;
+      if (g) {
+        h += `<div class="pf-muted pf-small aw-lab">${esc(ax('versionHint'))}</div>`;
+        if (!vers.length) h += `<p>${esc(ax('noVersions'))}</p>`;
+        else h += `<div class="aw-vers">${vers.map((v, i) => {
+          const eng = (v.e || '').replace(/\s+(EA|evo|EVO)\S*.*$/, '').trim();
+          const sub = [eng && !v.n.includes(eng) ? eng : '', v.hp ? hpT(v.hp) : '', GR.fuelTypeLabel(FUEL_OF[v.f] || 'petrol'), (v.t || []).map((t) => (ax('gear') || {})[t] || t).join(' / ')].filter(Boolean).join(' · ');
+          const on = W.v && W.v.n === v.n && W.g && W.g.g === g.g;
+          return `<button class="${on ? 'on' : ''}" data-aw="ver" data-i="${i}"><b>${esc(v.n)}</b><span>${esc(sub)}</span></button>`; }).join('')}
+          <button class="${W.notSure && !W.v ? 'on' : ''}" data-aw="notsure"><b>❔ ${esc(ax('notSure'))}</b></button></div>`;
+      }
+    } else if (y && W.chosen) h += `<p class="pf-muted">${esc(ax('noVersions'))}</p>`;
+    return h;
+  }
+  function awStep2() {
+    const ideas = W.chosen ? nickIdeas(W.make, W.model) : [];
+    const fromV = W.v && !W.fuelOpen;
+    return `${inp('awKm', ax('km'), W.km, 'inputmode="numeric" autocomplete="off"')}<div class="pf-muted pf-small">${esc(ax('kmHint'))}</div>
+      ${inp('awPlate', x('plate'), W.plate, 'maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="AB-1234"')}
+      ${inp('awNick', x('nickname'), W.nick, 'maxlength="30" autocomplete="off"')}
+      ${ideas.length ? `<div class="ge-chips aw-ideas"><span class="pf-muted pf-small">${esc(ax('ideas'))}</span>${ideas.map((n) => `<button data-aw="nick" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+      ${fromV ? `<div class="aw-chosen">⛽ ${esc(ax('fuelFrom', { f: GR.fuelTypeLabel(W.fuel) }))} <button class="linkbtn" data-aw="fuelopen">${esc(ax('change'))}</button></div>`
+        : `<label>${esc(x('fuelType'))}</label><div class="ge-chips">${FUELS.map((f) => `<button class="${W.fuel === f ? 'on' : ''}" data-aw="fuel" data-f="${f}">${esc(GR.fuelTypeLabel(f))}</button>`).join('')}</div>`}
+      ${W.more ? inp('awSince', x('ownedSince'), W.since, 'type="date"') : `<button class="linkbtn" data-aw="more">▾ ${esc(ax('more'))}</button>`}`;
+  }
+  function awStep3() {
+    return `<p>${esc(ax('photoHint'))}</p>
+      <div class="aw-photo">${W.url ? `<img src="${esc(W.url)}" alt="">` : '📷'}</div>
+      <label class="pf-btn2 ge-file">${esc(W.photo ? x('changePhoto') : ax('pickPhoto'))}<input type="file" id="awFile" accept="image/*" hidden></label>
+      ${W.photo ? ` <button class="linkbtn" data-aw="nophoto">${esc(x('removePhoto'))}</button>` : ''}`;
+  }
+
+  async function awChoose(h) {
+    const c = W.cat; W.make = h.make; W.model = h.model; W.gens = gensOf(c, h.make, h.model); W.chosen = true; W.manual = false; W.q = ''; W.hits = []; W.notSure = false;
+    W.g = h.g ? W.gens.find((g) => g.g === h.g.g) || null : null;
+    W.v = h.v && W.g ? W.g.v.find((v) => v.n === h.v.n) || null : null;
+    if (h.year) W.year = String(h.year);
+    else { const y = awYear(); const ok = y && (W.v ? fits(W.v, W.g, y) : (!W.g || covers(W.g, y))); if (!ok) W.year = '';
+      if (W.v) { const [a, b] = vYears(W.v, W.g); if (a === b) W.year = String(a); } }
+    if (W.v) W.fuel = FUEL_OF[W.v.f] || 'petrol';
+    W.step = 1; awDraw();
+  }
+  function awUseManual() {
+    const c = W.cat || { makes: {}, detail: {} };
+    W.make = canonMake(c, W.make) || W.make.trim(); W.model = canonModel(c, W.make, W.model) || W.model.trim();
+    W.gens = gensOf(c, W.make, W.model); W.g = null; W.v = null; W.chosen = true;
+  }
+  function awYearSet(v) {
+    W.year = String(v); const y = awYear();
+    if (y) { if (W.v && !fits(W.v, W.g, y)) W.v = null; if (W.g && !covers(W.g, y)) W.g = null; const cov = gensForYear(); if (!W.g && cov.length === 1) W.g = cov[0]; }
+  }
+  function awEnter() {
+    if (document.activeElement && document.activeElement.id === 'awQ') { if (W.hits[0]) awChoose(W.hits[0]); return; }
+    awNext();
+  }
+  async function awNext() {
+    if (W.step === 0) {
+      if (!W.chosen && W.manual && W.make.trim() && W.model.trim()) awUseManual();
+      if (!W.chosen) { msg(ax('pickFirst')); return; }
+      W.step = 1;
+    } else if (W.step === 1) {
+      if (!awYear()) { msg(x('bad', { f: x('year') })); return; }
+      if (!W.g) { const c = gensForYear(); if (c.length === 1) W.g = c[0]; }
+      W.step = 2;
+    } else if (W.step === 2) {
+      const km = intIn(W.km); if (km != null && (isNaN(km) || km < 0)) { msg(x('bad', { f: ax('km') })); return; }
+      W.step = 3;
+    } else { await awSave(); return; }
+    awDraw();
+  }
+  function specsFrom(id, carId, v, g) {
+    return { id, carId, generation: g.g, chassis: g.c || '', version: v.n, body: g.b && g.b.length === 1 ? g.b[0] : '', engine: v.e || '',
+      cc: v.cc > 0 ? v.cc : null, hp: v.hp > 0 ? v.hp : null, nm: v.nm > 0 ? v.nm : null, gearbox: v.t && v.t.length === 1 ? v.t[0] : '',
+      drive: v.d || '', accel: v.s ?? null, topSpeed: v.v ?? null, weight: v.kg ?? null, tunedHp: null, tunedNm: null, tuning: '', colour: '', vin: '',
+      tyresFront: '', tyresRear: '', fromCatalog: true };
+  }
+  async function awSave() {
+    if (W.busy) return; W.busy = true;
+    const b = $('geSave'); if (b) { b.disabled = true; b.textContent = x('saving'); }
+    try {
+      const id = newId(), km = intIn(W.km) || 0, since = fromDay(W.since) || new Date();
+      const out = { id, nickname: W.nick.trim(), make: W.make, model: W.model, year: awYear(), mileage: km, plate: W.plate.trim().toUpperCase(), fuel: W.fuel,
+        photoFile: null, ownedSince: iso(sameDay(since, new Date()) ? new Date() : since) };
+      await call('web_save_car', { p_car: out });
+      if (W.photo) { out.photoFile = await upload(id, W.photo); await call('web_save_car', { p_car: out }); }
+      await saveItem(id, 'mileage', { id: newId(), carId: id, km, date: iso(since), source: 'initial', correctedFromKm: null, correctionReason: null, correctedAt: null });
+      // technical details from the picked version (needs web_edit.sql with the 'specs' kind; the car is saved either way)
+      if (W.v && W.g) { try { await saveItem(id, 'specs', specsFrom(newId(), id, W.v, W.g)); } catch (e) { console.warn('specs not saved', e); } }
+      try { localStorage.setItem('mk_garage_car', id); } catch (_) {}
+      GR.selectCar(id); await GR.refresh();
+      W.done = { id, name: out.nickname || `${out.make} ${out.model}` };
+      awDraw();
+    } catch (e) { console.error(e); msg(e && e.message === 'photo' ? x('ePhoto') : errText(e)); if (b) { b.disabled = false; b.textContent = ax('saveCar'); } }
+    finally { W.busy = false; }
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-aw]'); if (!b) return;
+    e.preventDefault();
+    const a = b.dataset.aw;
+    msg('');
+    if (a === 'make') { W.q = b.dataset.m + ' '; W.hits = W.cat ? carSearch(W.cat, W.q) : []; awDraw(); const q = $('awQ'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
+    else if (a === 'hit') { const h = W.hits[+b.dataset.i]; if (h) awChoose(h); }
+    else if (a === 'manual') { W.manual = true; awDraw(); const m = $('awMake'); if (m) m.focus(); }
+    else if (a === 'change') { W.chosen = false; W.manual = false; awDraw(); }
+    else if (a === 'year') { awYearSet(b.dataset.y); awDraw(); }
+    else if (a === 'gen') { W.g = W.gens.find((g) => g.g === b.dataset.g) || null; if (W.v && W.g && !W.g.v.includes(W.v)) W.v = null; awDraw(); }
+    else if (a === 'ver') { const g = curGen(), y = awYear(); const v = g ? g.v.filter((q) => fits(q, g, y))[+b.dataset.i] : null;
+      if (v) { W.v = v; W.g = g; W.notSure = false; W.fuel = FUEL_OF[v.f] || 'petrol'; W.fuelOpen = false; } awDraw(); }
+    else if (a === 'notsure') { W.v = null; W.notSure = true; awDraw(); }
+    else if (a === 'nick') { W.nick = b.dataset.n; const el = $('awNick'); if (el) el.value = W.nick; awRefreshCard(); }
+    else if (a === 'fuel') { W.fuel = b.dataset.f; awDraw(); }
+    else if (a === 'fuelopen') { W.fuelOpen = true; awDraw(); }
+    else if (a === 'more') { W.more = true; awDraw(); }
+    else if (a === 'nophoto') { if (W.url) URL.revokeObjectURL(W.url); W.photo = null; W.url = null; awDraw(); }
+    else if (a === 'back') { W.step = Math.max(0, W.step - 1); awDraw(); }
+    else if (a === 'next') awNext();
+    else if (a === 'fill') { const car = GR.currentCar(); GR.closeSheet(); if (car && FORMS.fuel) FORMS.fuel(car, null); }
+  });
+  let awT = null;
+  document.addEventListener('input', (e) => {
+    const id = e.target.id; if (!id || !id.startsWith('aw')) return;
+    if (id === 'awQ') { W.q = e.target.value; clearTimeout(awT); awT = setTimeout(() => { W.hits = W.cat ? carSearch(W.cat, W.q) : []; const h = $('awHits'); if (h) h.innerHTML = awHits(); }, 150); }
+    else if (id === 'awMake') { W.make = e.target.value; const dl = $('awModels'); if (dl) dl.innerHTML = awModelOptions(); }
+    else if (id === 'awModel') W.model = e.target.value;
+    else if (id === 'awYear') { awYearSet(e.target.value); if (awYear() || !e.target.value) { const pos = e.target.selectionStart; awDraw(); const el = $('awYear'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } } }
+    else if (id === 'awKm') W.km = e.target.value;
+    else if (id === 'awPlate') { const longer = e.target.value.length > W.plate.length; W.plate = plateFmt(e.target, longer); awRefreshCard(); }
+    else if (id === 'awNick') { W.nick = e.target.value; awRefreshCard(); }
+    else if (id === 'awSince') W.since = e.target.value;
+  });
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'awFile' || !e.target.files[0]) return;
+    if (W.url) URL.revokeObjectURL(W.url);
+    W.photo = e.target.files[0]; W.url = URL.createObjectURL(W.photo); awDraw();
+  });
 
   // ------------------------------------------------------------ fill-up
   let STATIONS = null;
