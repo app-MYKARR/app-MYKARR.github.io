@@ -1229,7 +1229,7 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const list = $('annList'); loading(list);
     let rows;
     try { rows = await rpc('admin_announcements'); } catch (e) { failed(list, e); return; }
-    const plat = new Map(); try { (await rpc('admin_announcement_platforms')).forEach((p) => plat.set(p.id, p.platforms)); } catch (_) {}
+    const plat = new Map(), builds = new Map(); try { (await rpc('admin_announcement_platforms')).forEach((p) => { plat.set(p.id, p.platforms); if (p.below_build) builds.set(p.id, p.below_build); }); } catch (_) {}
     const devOf = (a) => { const p = plat.get(a.id); return p && p.length === 1 ? p[0] : /^https:\/\/play\.google\.com\//.test(a.link_url || '') ? 'android' : ''; };
     if (!rows.length) { list.innerHTML = '<div class="none">No banners yet.</div>'; return; }
     list.innerHTML = '<div class="list">' + rows.map((a, i) => {
@@ -1238,14 +1238,14 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
       const icon = ANN_ICON[a.kind] || 'ℹ️';
       return `<div class="item click" data-i="${i}"><div style="font-size:22px;${live ? '' : 'opacity:.4'}">${icon}</div><div class="main">
         <div class="t">${esc(a['title_' + l])}</div>
-        <div class="s">${status} · ${day(a.created_at)}${devOf(a) ? ' · ' + (devOf(a) === 'ios' ? '🍎 iPhone' : '🤖 Android') : ''} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
+        <div class="s">${status} · ${day(a.created_at)}${devOf(a) ? ' · ' + (devOf(a) === 'ios' ? '🍎 iPhone' : '🤖 Android') : ''}${builds.get(a.id) ? ' · 🔢 build < ' + builds.get(a.id) : ''} · ${LANGS.filter((x) => (a['title_' + x] || '').trim()).map((x) => x.toUpperCase()).join('/')}</div></div>
         <div class="acts">${live ? `<button class="btn2 btnsm" data-end="${a.id}">End now</button>` : ''}</div></div>`;
     }).join('') + '</div>';
     list.querySelectorAll('[data-end]').forEach((b) => b.onclick = async (e) => {
       e.stopPropagation();
       if (await act(() => rpc('admin_end_announcement', { p_id: +b.dataset.end }), 'Ended')) loaders.news();
     });
-    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i], platforms: plat.get(rows[+it.dataset.i].id) }));
+    list.querySelectorAll('.item').forEach((it) => it.onclick = () => editMessage({ mode: 'banner', banner: rows[+it.dataset.i], platforms: plat.get(rows[+it.dataset.i].id), belowBuild: builds.get(rows[+it.dataset.i].id) }));
   };
 
   // Banner looks (supabase/announcement_kinds.sql; the app has the same list in announcement_banner.dart).
@@ -1404,7 +1404,9 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
     const local = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
     openModal(`<div class="f"><h2 style="margin:0 0 6px;font-size:20px">${a ? 'Edit banner' : tpl ? esc(tpl.name) : 'New message'}</h2>
       <label>What is it</label><div class="seg" id="mMode" style="display:inline-flex"><button data-m="banner">📰 Home banner</button><button data-m="push">📲 Push</button><button data-m="both">📰 + 📲 Both</button></div>
-      <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', ANN_KINDS.map(([k, i, n]) => [k, i + ' ' + n]), 'k')}</div>
+      <div id="mBannerOpts"><label>Banner look</label>${chips('anKind', ANN_KINDS.map(([k, i, n]) => [k, i + ' ' + n]), 'k')}
+        <div class="row" style="gap:8px;align-items:center;margin-top:10px"><label for="mHideBuild" style="margin:0">Hide in apps that already have build</label><input type="number" id="mHideBuild" min="1" max="99999" style="width:90px" placeholder="never" value="${o.belowBuild || ''}"></div>
+        <div class="muted" style="font-size:12px" id="mHideHint">For a "new version" banner: the number after the + of the new version (1.1.4+8 → 8). Phones that have it don't see the banner, and neither does the website. Works in apps from build 8 on.</div></div>
       <label>Which phones</label>${chips('mDevice', AUD_DEVICE, 'v')}
       <div class="muted" style="font-size:12px" id="mDevHint">For the banner: the app and the website on that kind of phone. A computer shows only banners for all phones. A banner linking to Google Play is Android only by itself.</div>
       <label>Language</label><div class="seg" id="anLang" style="display:inline-flex">${LANGS.map((l) => `<button data-l="${l}">${l.toUpperCase()}${l === 'lv' ? ' *' : ''}</button>`).join('')}</div>
@@ -1524,6 +1526,8 @@ EM_FEED + '\n\nДаже одно предложение помогает. Каж
           if (!id) { q('#anSave').disabled = false; return; }
           // which phones see it (device_targeting.sql); older servers without it just show it to everyone
           try { await rpc('admin_set_announcement_platforms', { p_id: typeof id === 'number' ? id : a ? a.id : id, p_platforms: device ? [device] : [] }); } catch (_) {}
+          const hb = parseInt(q('#mHideBuild').value, 10);
+          if (hb > 0 || (o.belowBuild && !(hb > 0))) { try { await rpc('admin_set_announcement_build', { p_id: typeof id === 'number' ? id : a ? a.id : id, p_build: hb > 0 ? hb : null }); } catch (_) {} }
         }
         if (hasPush()) {
           const { title, body } = texts();

@@ -1643,4 +1643,8 @@ window.ADM_LV = {"MYKARR admin":"MYKARR admins",
 "Which phones":"Kuriem telefoniem",
 "For the banner: the app and the website on that kind of phone. A computer shows only banners for all phones. A banner linking to Google Play is Android only by itself.":"Banerim: lietotne un vietne šāda veida telefonā. Datorā redz tikai banerus visiem telefoniem. Baneris ar saiti uz Google Play pats par sevi ir tikai Android.",
 "🍎 iPhone":"🍎 iPhone",
-"🤖 Android":"🤖 Android"};
+"🤖 Android":"🤖 Android",
+"Hide in apps that already have build":"Slēpt lietotnēs, kurām jau ir versija (build)",
+"never":"nekad",
+"For a \"new version\" banner: the number after the + of the new version (1.1.4+8 → 8). Phones that have it don't see the banner, and neither does the website. Works in apps from build 8 on.":"Banerim \"jauna versija\": skaitlis aiz + jaunajā versijā (1.1.4+8 → 8). Telefoni, kuriem tā jau ir, baneri neredz, un arī mājaslapa ne. Darbojas lietotnēs no 8. build.",
+"🔢 build < {1}":"🔢 build < {1}"};
